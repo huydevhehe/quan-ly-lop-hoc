@@ -11,6 +11,9 @@
 -- (quiz_topics/quiz_questions khong co school_id/created_by rieng, da chia se toan cuc).
 
 drop policy if exists "quiz_topics_admin_write" on public.quiz_topics;
+drop policy if exists "quiz_topics_staff_insert" on public.quiz_topics;
+drop policy if exists "quiz_topics_staff_update" on public.quiz_topics;
+drop policy if exists "quiz_topics_staff_delete" on public.quiz_topics;
 
 create policy "quiz_topics_staff_insert" on public.quiz_topics
     for insert to authenticated

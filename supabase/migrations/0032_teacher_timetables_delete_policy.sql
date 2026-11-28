@@ -5,6 +5,7 @@
 -- THUC TE 0 dong nao bi xoa - giao vien bam xoa, UI bao "Da luu" nhung du lieu cu
 -- van con nguyen trong database. Da kiem chung bang curl voi tai khoan giao vien that.
 
+drop policy if exists "teacher_timetables_delete" on public.teacher_timetables;
 create policy "teacher_timetables_delete" on public.teacher_timetables
     for delete to authenticated
     using (teacher_id = auth.uid());

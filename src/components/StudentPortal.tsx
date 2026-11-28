@@ -359,7 +359,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 border border-blue-500/30 text-blue-700 bg-blue-50/60 hover:bg-blue-100 hover:text-blue-800 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
-            <span>Đăng nhập Giáo viên</span>
+            <span>Đăng nhập</span>
           </button>
         </div>
       </header>

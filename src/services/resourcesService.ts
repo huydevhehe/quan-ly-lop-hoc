@@ -48,6 +48,16 @@ export async function createResource(input: Omit<Resource, 'id'>): Promise<strin
   const { data: sessionData } = await supabase.auth.getSession();
   const uid = sessionData?.session?.user?.id || null;
 
+  let schoolId: string | null = null;
+  if (uid) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('school_id')
+      .eq('id', uid)
+      .maybeSingle();
+    schoolId = profile?.school_id || null;
+  }
+
   const { data, error } = await supabase
     .from('resources')
     .insert({
@@ -58,6 +68,7 @@ export async function createResource(input: Omit<Resource, 'id'>): Promise<strin
       thumbnail_url: input.thumbnailUrl?.trim() || null,
       is_active: input.isActive ?? false,
       created_by: uid,
+      school_id: schoolId,
     })
     .select('id')
     .single();

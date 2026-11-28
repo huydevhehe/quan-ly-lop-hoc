@@ -15,11 +15,10 @@ interface LoginModalProps {
 export const LoginModal: React.FC<LoginModalProps> = ({
   isOpen,
   onClose,
-  accounts,
+  accounts: _accounts,
   currentUser,
   onLoginSuccess,
 }) => {
-  const [loginMode, setLoginMode] = useState<'admin' | 'teacher'>('admin');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -55,9 +54,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  const adminAcc = accounts.find((a) => a.role === 'admin') || accounts[0];
-  const teacherAcc = accounts.find((a) => a.role === 'teacher');
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -68,8 +64,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <LogIn className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800 text-base">Đăng nhập tài khoản</h3>
-              <p className="text-xs text-slate-500">Quản trị viên · Giáo viên · Học sinh</p>
+              <h3 className="font-bold text-slate-800 text-base">Đăng nhập hệ thống</h3>
+              <p className="text-xs text-slate-500">Dành cho Giáo viên & Quản trị viên</p>
             </div>
           </div>
           <button
@@ -81,7 +77,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </div>
 
         {/* Current status banner */}
-        <div className="px-6 pt-4 pb-2">
+        <div className="px-6 pt-4 pb-1">
           {currentUser.role === 'admin' || currentUser.role === 'teacher' ? (
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
               <span className="text-slate-500">Đang đăng nhập với:</span>
@@ -95,43 +91,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           ) : (
             <div className="p-3 bg-blue-50/80 rounded-xl border border-blue-200/80 text-xs text-blue-800 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>Vui lòng nhập tài khoản Giáo viên hoặc Quản trị viên để đăng nhập.</span>
+              <span>Nhập tài khoản và mật khẩu của bạn để truy cập hệ thống.</span>
             </div>
           )}
-        </div>
-
-        {/* Switch tab for admin / teacher */}
-        <div className="px-6 pt-2">
-          <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                setLoginMode('admin');
-                setUsername(adminAcc?.username || '');
-                setPassword('');
-                setErrorMessage('');
-              }}
-              className={`flex-1 py-1.5 rounded-lg transition-all ${
-                loginMode === 'admin' ? 'bg-white text-rose-700 shadow-2xs font-bold' : 'text-slate-600'
-              }`}
-            >
-              🛡️ Quản trị viên
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setLoginMode('teacher');
-                setUsername(teacherAcc?.username || '');
-                setPassword('');
-                setErrorMessage('');
-              }}
-              className={`flex-1 py-1.5 rounded-lg transition-all ${
-                loginMode === 'teacher' ? 'bg-white text-purple-700 shadow-2xs font-bold' : 'text-slate-600'
-              }`}
-            >
-              👨‍🏫 Giáo viên
-            </button>
-          </div>
         </div>
 
         {/* Form Body */}
@@ -144,7 +106,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
-              Tên đăng nhập
+              Tên đăng nhập hoặc Email
             </label>
             <div className="relative">
               <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -152,6 +114,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                placeholder="Nhập tên đăng nhập (vd: trungkien) hoặc email..."
                 className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl font-mono focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                 required
               />
@@ -177,9 +140,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           <button
             type="submit"
-            className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+            disabled={isSubmitting}
+            className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
-            Đăng nhập ngay
+            {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập ngay'}
           </button>
         </form>
       </div>
