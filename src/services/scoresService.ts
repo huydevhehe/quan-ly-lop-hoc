@@ -49,20 +49,19 @@ export async function getClassScores(
 /**
  * Lưu hoặc cập nhật điểm của học sinh theo học kỳ.
  * Validate khoảng điểm 0-10 cả ở FE và qua Postgres Check Constraint.
+ * Hỗ trợ lưu từng điểm đơn lẻ (Lý thuyết hoặc Thực hành) ngay khi giáo viên nhập.
  */
 export async function saveScore(
   studentId: string,
   semester: Semester,
-  theoryScore: number,
-  practiceScore: number
+  theoryScore: number | null,
+  practiceScore: number | null
 ): Promise<void> {
-  if (
-    theoryScore < 0 ||
-    theoryScore > 10 ||
-    practiceScore < 0 ||
-    practiceScore > 10
-  ) {
-    throw new Error('Điểm số phải nằm trong khoảng từ 0 đến 10');
+  if (theoryScore !== null && (theoryScore < 0 || theoryScore > 10)) {
+    throw new Error('Điểm lý thuyết phải nằm trong khoảng từ 0 đến 10');
+  }
+  if (practiceScore !== null && (practiceScore < 0 || practiceScore > 10)) {
+    throw new Error('Điểm thực hành phải nằm trong khoảng từ 0 đến 10');
   }
 
   const { error } = await supabase
@@ -79,6 +78,44 @@ export async function saveScore(
 
   if (error) {
     throw new Error(`Không thể lưu điểm: ${error.message}`);
+  }
+}
+
+export interface BulkScoreInput {
+  studentId: string;
+  semester: Semester;
+  theoryScore: number | null;
+  practiceScore: number | null;
+}
+
+/**
+ * Lưu toàn bộ bảng điểm của lớp xuống database cùng lúc (dùng khi bấm "Lưu bảng điểm")
+ */
+export async function saveBulkScores(items: BulkScoreInput[]): Promise<void> {
+  if (items.length === 0) return;
+
+  for (const it of items) {
+    if (it.theoryScore !== null && (it.theoryScore < 0 || it.theoryScore > 10)) {
+      throw new Error('Điểm lý thuyết phải nằm trong khoảng từ 0 đến 10');
+    }
+    if (it.practiceScore !== null && (it.practiceScore < 0 || it.practiceScore > 10)) {
+      throw new Error('Điểm thực hành phải nằm trong khoảng từ 0 đến 10');
+    }
+  }
+
+  const payload = items.map((it) => ({
+    student_id: it.studentId,
+    semester: it.semester,
+    theory_score: it.theoryScore,
+    practice_score: it.practiceScore,
+  }));
+
+  const { error } = await supabase
+    .from('scores')
+    .upsert(payload, { onConflict: 'student_id,semester' });
+
+  if (error) {
+    throw new Error(`Không thể lưu bảng điểm: ${error.message}`);
   }
 }
 

@@ -9,7 +9,7 @@ vi.mock('../../lib/supabaseClient', () => {
 });
 
 import { supabase } from '../../lib/supabaseClient';
-import { getClassScores, saveScore, getClassStats } from '../scoresService';
+import { getClassScores, saveScore, saveBulkScores, getClassStats } from '../scoresService';
 
 describe('scoresService', () => {
   beforeEach(() => {
@@ -18,29 +18,47 @@ describe('scoresService', () => {
 
   it('saveScore bao loi khi diem ngoai khoang 0-10', async () => {
     await expect(saveScore('s1', 'hk1', 15, 5)).rejects.toThrow(
-      'Điểm số phải nằm trong khoảng từ 0 đến 10'
+      'Điểm lý thuyết phải nằm trong khoảng từ 0 đến 10'
     );
     await expect(saveScore('s1', 'hk1', -1, 5)).rejects.toThrow(
-      'Điểm số phải nằm trong khoảng từ 0 đến 10'
+      'Điểm lý thuyết phải nằm trong khoảng từ 0 đến 10'
     );
     await expect(saveScore('s1', 'hk1', 8, 12)).rejects.toThrow(
-      'Điểm số phải nằm trong khoảng từ 0 đến 10'
+      'Điểm thực hành phải nằm trong khoảng từ 0 đến 10'
     );
   });
 
-  it('saveScore upsert dung du lieu vao bang scores', async () => {
+  it('saveScore upsert dung du lieu vao bang scores ke ca khi co 1 cot null', async () => {
     const upsertMock = vi.fn().mockResolvedValue({ error: null });
     (supabase.from as any).mockReturnValue({ upsert: upsertMock });
 
-    await saveScore('s1', 'hk1', 8.5, 9.0);
+    await saveScore('s1', 'hk1', 8.5, null);
 
     expect(upsertMock).toHaveBeenCalledWith(
       {
         student_id: 's1',
         semester: 'hk1',
         theory_score: 8.5,
-        practice_score: 9.0,
+        practice_score: null,
       },
+      { onConflict: 'student_id,semester' }
+    );
+  });
+
+  it('saveBulkScores upsert danh sach diem thanh cong', async () => {
+    const upsertMock = vi.fn().mockResolvedValue({ error: null });
+    (supabase.from as any).mockReturnValue({ upsert: upsertMock });
+
+    await saveBulkScores([
+      { studentId: 's1', semester: 'hk1', theoryScore: 8.0, practiceScore: 9.0 },
+      { studentId: 's2', semester: 'hk1', theoryScore: 7.5, practiceScore: null },
+    ]);
+
+    expect(upsertMock).toHaveBeenCalledWith(
+      [
+        { student_id: 's1', semester: 'hk1', theory_score: 8.0, practice_score: 9.0 },
+        { student_id: 's2', semester: 'hk1', theory_score: 7.5, practice_score: null },
+      ],
       { onConflict: 'student_id,semester' }
     );
   });

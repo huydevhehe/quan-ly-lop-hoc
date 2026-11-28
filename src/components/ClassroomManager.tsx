@@ -38,7 +38,7 @@ import {
   getWeekEvaluations,
   saveWeekEvaluation,
 } from '../services/attendanceService';
-import { getClassScores, saveScore } from '../services/scoresService';
+import { getClassScores, saveScore, saveBulkScores } from '../services/scoresService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getMyTimetable, saveMyTimetable, deleteMyTimetable } from '../services/timetableService';
 import { RandomPickerModal } from './RandomPickerModal';
@@ -1170,9 +1170,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     }));
 
     if (stId) {
-      const ltNum = ltStr !== '' ? parseFloat(ltStr) : null;
-      const thNum = thStr !== '' ? parseFloat(thStr) : null;
-      if (ltNum !== null && thNum !== null && !isNaN(ltNum) && !isNaN(thNum)) {
+      const ltNum = ltStr !== '' && !isNaN(parseFloat(ltStr)) ? parseFloat(ltStr) : null;
+      const thNum = thStr !== '' && !isNaN(parseFloat(thStr)) ? parseFloat(thStr) : null;
+      if (ltNum !== null || thNum !== null) {
         const semParam = currentTerm === 'hk1' ? 'hk1' : 'ca_nam';
         const timerKey = `${stId}_${semParam}`;
         if (gradeSaveTimersRef.current[timerKey]) {
@@ -1188,9 +1188,40 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     }
   };
 
-  const handleSaveAllGrades = () => {
-    setSaveGradeSuccess(true);
-    setTimeout(() => setSaveGradeSuccess(false), 1500);
+  const handleSaveAllGrades = async () => {
+    if (!currentClassId || classStudents.length === 0) {
+      alert('Không có học sinh trong lớp để lưu điểm!');
+      return;
+    }
+    const semParam = currentTerm === 'hk1' ? 'hk1' : 'ca_nam';
+    const itemsToSave: { studentId: string; semester: 'hk1' | 'ca_nam'; theoryScore: number | null; practiceScore: number | null }[] = [];
+
+    for (const st of classStudents) {
+      const g = gradeData[st.id] || gradeData[st.code];
+      const ltNum = g?.lt !== undefined && g?.lt !== '' && !isNaN(parseFloat(String(g.lt))) ? parseFloat(String(g.lt)) : null;
+      const thNum = g?.th !== undefined && g?.th !== '' && !isNaN(parseFloat(String(g.th))) ? parseFloat(String(g.th)) : null;
+      if (ltNum !== null || thNum !== null) {
+        itemsToSave.push({
+          studentId: st.id,
+          semester: semParam,
+          theoryScore: ltNum,
+          practiceScore: thNum,
+        });
+      }
+    }
+
+    if (itemsToSave.length === 0) {
+      alert('Chưa có điểm nào được nhập để lưu!');
+      return;
+    }
+
+    try {
+      await saveBulkScores(itemsToSave);
+      setSaveGradeSuccess(true);
+      setTimeout(() => setSaveGradeSuccess(false), 2000);
+    } catch (err: any) {
+      alert(`Không thể lưu bảng điểm: ${err.message || 'Lỗi không xác định'}`);
+    }
   };
 
   // Action: Export Student List to Excel

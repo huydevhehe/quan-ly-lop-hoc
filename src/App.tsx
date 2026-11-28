@@ -345,6 +345,14 @@ export default function App() {
       setIsRoomModalOpen(true);
       return;
     }
+    // selectedClassId có thể bị rỗng dù tài khoản đã có lớp (sau khi bấm "về danh sách", đổi
+    // tài khoản...) — luôn tái sử dụng lớp đã có sẵn thay vì tạo mới, tránh đẻ thêm "Phòng chung"
+    // trùng lặp mỗi lần mở modal mã phòng khi chưa chọn lớp nào.
+    if (classrooms.length > 0) {
+      setSelectedClassId(classrooms[0].id);
+      setIsRoomModalOpen(true);
+      return;
+    }
     try {
       const newClass = await createClass({ name: 'Phòng chung', grade: 1 });
       const cls = await listMyClasses();
