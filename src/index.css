@@ -27,47 +27,51 @@
 }
 
 .btn-option {
-  transition: all 0.2s;
-  border: 1px solid #e5e7eb;
-  padding: 6px 14px;
-  border-radius: 20px;
+  transition: all 0.15s;
+  border: 2px solid #e5e7eb;
+  padding: 7px 16px;
+  border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: #4b5563;
   background: white;
   cursor: pointer;
+  box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.06);
 }
 .btn-option:hover {
-  border-color: #0070f3;
-  color: #0070f3;
-  background: #eff6ff;
+  border-color: #60a5fa;
+  color: #1d4ed8;
+  background: #eaf2ff;
 }
 .btn-option.selected {
-  border-color: #0070f3;
+  border-color: #1d4ed8;
   color: white;
-  background: #0070f3;
+  background: #2563eb;
+  box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.15);
+  transform: translateY(1px);
 }
 
 .grade-input {
   width: 80px;
   text-align: center;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
   padding: 6px;
   outline: none;
-  font-weight: 600;
+  font-weight: 700;
 }
 .grade-input:focus {
-  border-color: #0070f3;
-  box-shadow: 0 0 0 2px rgba(0, 112, 243, 0.2);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 .grade-total {
   width: 60px;
   text-align: center;
-  font-weight: 700;
-  background: #f3f4f6;
+  font-weight: 800;
+  background: #eafff4;
+  color: #047857;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 .grade-rank {
   width: 60px;

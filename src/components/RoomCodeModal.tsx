@@ -37,21 +37,21 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-3xl shadow-2xl border-[3px] border-[#bfdbfe] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+        <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-[#eaf2ff] bg-[#eaf2ff]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-2xl bg-[#2563eb] text-white flex items-center justify-center shadow-xs">
               <Users className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800 text-base">Phòng học trực tuyến</h3>
-              <p className="text-xs text-slate-500">Dành cho học sinh kết nối trong lớp</p>
+              <h3 className="font-extrabold text-[#1d4ed8] text-base">🏫 Phòng học trực tuyến</h3>
+              <p className="text-xs text-slate-500 font-semibold">Dành cho học sinh kết nối trong lớp</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-xl text-blue-400 hover:text-blue-700 hover:bg-white transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -60,16 +60,16 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
         {/* Modal Body */}
         <div className="p-6 text-center space-y-5">
           <div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Mã phòng học của {teacherName}
+            <span className="text-xs font-extrabold text-[#2563eb] uppercase tracking-wider">
+              🔑 Mã phòng học của {teacherName}
             </span>
             <div className="mt-2 flex items-center justify-center gap-3">
-              <div className="px-6 py-2.5 bg-blue-50 border-2 border-blue-200 rounded-xl text-3xl font-mono font-extrabold text-blue-600 tracking-widest shadow-inner">
+              <div className="px-6 py-3 bg-gradient-to-br from-[#60a5fa] to-[#2563eb] border-[3px] border-[#bfdbfe] rounded-2xl text-3xl font-mono font-extrabold text-white tracking-widest shadow-[0_4px_0_0_#1d4ed8]">
                 {roomCode}
               </div>
               <button
                 onClick={handleCopyCode}
-                className="p-3 bg-white border border-slate-200 hover:border-blue-300 rounded-xl text-slate-600 hover:text-blue-600 transition-colors shadow-2xs"
+                className="p-3 bg-white border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-2xl text-[#2563eb] transition-colors shadow-xs"
                 title="Sao chép mã"
               >
                 {copied ? <Check className="w-5 h-5 text-emerald-600" /> : <Copy className="w-5 h-5" />}
@@ -78,10 +78,10 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
           </div>
 
           {/* QR Code Representation (SVG clean QR pattern) */}
-          <div className="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-xl border border-slate-200">
-            <div className="bg-white p-3 rounded-lg shadow-xs border border-slate-200">
+          <div className="flex flex-col items-center justify-center p-4 bg-[#eaf2ff] rounded-2xl border-2 border-[#bfdbfe]">
+            <div className="bg-white p-3 rounded-2xl shadow-xs border-2 border-[#bfdbfe]">
               <svg
-                className="w-44 h-44 text-slate-800"
+                className="w-44 h-44 text-[#1d4ed8]"
                 viewBox="0 0 100 100"
                 fill="currentColor"
               >
@@ -110,8 +110,8 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
                 <rect x="84" y="78" width="10" height="14" />
               </svg>
             </div>
-            <p className="text-xs text-slate-500 mt-2">
-              Học sinh dùng điện thoại hoặc máy tính bảng quét mã để vào phòng
+            <p className="text-xs text-slate-500 font-semibold mt-2">
+              📱 Học sinh dùng điện thoại hoặc máy tính bảng quét mã để vào phòng
             </p>
           </div>
 
@@ -119,22 +119,22 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
           <div className="space-y-2">
             <button
               onClick={handleCopyLink}
-              className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs"
+              className="w-full py-3 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5"
             >
               <Share2 className="w-4 h-4" />
-              {copiedLink ? 'Đã sao chép link tham gia!' : 'Sao chép đường link cho học sinh'}
+              {copiedLink ? '🎉 Đã sao chép link tham gia!' : 'Sao chép đường link cho học sinh'}
             </button>
 
             <button
               onClick={onRegenerateCode}
-              className="w-full py-2 px-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2 px-4 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-2 border-[#bfdbfe] rounded-2xl text-xs font-bold transition-colors flex items-center justify-center gap-2"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
+              <RefreshCw className="w-3.5 h-3.5" />
               Tạo mã phòng học ngẫu nhiên mới
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-xs text-emerald-600 bg-emerald-50 py-1.5 px-3 rounded-lg">
+          <div className="flex items-center justify-center gap-2 text-xs text-[#047857] font-bold bg-[#eafff4] border-2 border-[#a7f3d0] py-2 px-3 rounded-2xl">
             <ShieldCheck className="w-4 h-4" />
             <span>Phòng học được bảo vệ, chỉ học sinh có mã mới tham gia được</span>
           </div>

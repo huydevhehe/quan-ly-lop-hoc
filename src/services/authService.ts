@@ -4,17 +4,62 @@ import { UserAccount } from '../types';
 export type AuthResult = { profile: UserAccount } | { error: string };
 export type StudentJoinResult = { classId: string } | { error: string };
 
+export const AUTO_EMAIL_SUFFIX = '@qllh.edu.vn';
+
 /**
- * Đăng nhập dành cho Giáo viên / Quản trị viên bằng email & mật khẩu qua Supabase Auth
+ * Cắt bỏ đuôi nội bộ @qllh.edu.vn nếu có để chỉ giữ lại tên đăng nhập thuần túy (trungkien, ngocdu).
+ * Nếu người dùng cố tình nhập email thật (ví dụ @gmail.com) thì giữ nguyên.
  */
-export async function signInStaff(email: string, password: string): Promise<AuthResult> {
-  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
+export function normalizeStaffUsername(raw: string): string {
+  if (!raw) return '';
+  if (raw.toLowerCase().endsWith(AUTO_EMAIL_SUFFIX)) {
+    return raw.slice(0, -AUTO_EMAIL_SUFFIX.length);
+  }
+  return raw;
+}
+
+/**
+ * Xử lý chuỗi đăng nhập: nếu người dùng gõ email (@gmail...) thì giữ nguyên;
+ * nếu gõ tên đăng nhập ngắn thì ghép ngầm đuôi @qllh.edu.vn để Supabase Auth hiểu.
+ */
+export function resolveStaffLoginEmail(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.includes('@')) {
+    return trimmed;
+  }
+  return `${trimmed.toLowerCase()}${AUTO_EMAIL_SUFFIX}`;
+}
+
+/**
+ * Đăng nhập dành cho Giáo viên / Quản trị viên bằng tên đăng nhập hoặc email & mật khẩu
+ */
+export async function signInStaff(usernameOrEmail: string, password: string): Promise<AuthResult> {
+  const emailToUse = resolveStaffLoginEmail(usernameOrEmail);
+  const trimmedPassword = password.trim();
+
+  // Thử đăng nhập bằng password trước, nếu thất bại thử tiếp với trimmedPassword (chống dính dấu cách thừa do copy/gõ)
+  let authData: any = null;
+  let authError: any = null;
+
+  const res1 = await supabase.auth.signInWithPassword({
+    email: emailToUse,
     password,
   });
 
-  if (authError || !authData.user) {
-    return { error: 'Sai email hoặc mật khẩu' };
+  if (res1.error && password !== trimmedPassword) {
+    const res2 = await supabase.auth.signInWithPassword({
+      email: emailToUse,
+      password: trimmedPassword,
+    });
+    authData = res2.data;
+    authError = res2.error;
+  } else {
+    authData = res1.data;
+    authError = res1.error;
+  }
+
+  if (authError || !authData?.user) {
+    return { error: 'Sai tên đăng nhập hoặc mật khẩu' };
   }
 
   // Lấy profile tương ứng từ database (bảng profiles)
@@ -28,9 +73,10 @@ export async function signInStaff(email: string, password: string): Promise<Auth
     return { error: 'Không tìm thấy hồ sơ người dùng trong hệ thống' };
   }
 
+  const rawUsername = profile.email || usernameOrEmail;
   const mappedUser: UserAccount = {
     id: profile.id,
-    username: profile.email || email,
+    username: normalizeStaffUsername(rawUsername),
     fullName: profile.full_name || 'Người dùng',
     role: profile.role as 'admin' | 'teacher',
     status: 'active',
@@ -113,9 +159,10 @@ export async function restoreSession(): Promise<UserAccount | null> {
     return null;
   }
 
+  const rawUsername = profile.email || session.user.email || '';
   return {
     id: profile.id,
-    username: profile.email || session.user.email || '',
+    username: normalizeStaffUsername(rawUsername),
     fullName: profile.full_name || 'Người dùng',
     role: profile.role,
     status: 'active',

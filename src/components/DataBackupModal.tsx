@@ -346,23 +346,23 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         onChange={handleFileSelect}
       />
 
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative border border-slate-100 space-y-6">
+      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative border-[3px] border-[#a7f3d0] space-y-6">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between border-b-2 border-[#eafff4] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-sm">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                  BẢO MẬT & BẢO TOÀN DỮ LIỆU
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#047857] bg-[#eafff4] border-2 border-[#a7f3d0] px-2 py-0.5 rounded-full">
+                  🔒 BẢO MẬT & BẢO TOÀN DỮ LIỆU
                 </span>
                 <span className="text-[11px] text-slate-400">·</span>
                 <span className="text-[11px] font-semibold text-slate-500">Lưu trữ qua từng năm</span>
               </div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight mt-0.5">
-                Trung tâm Quản lý & Sao lưu Dữ liệu
+              <h3 className="text-xl font-black text-[#047857] tracking-tight mt-0.5">
+                ☁️ Trung tâm Quản lý & Sao lưu Dữ liệu
               </h3>
             </div>
           </div>
@@ -378,60 +378,60 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         {/* Toast Alert */}
         {toastMessage && (
           <div
-            className={`p-3.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-fadeIn ${
+            className={`p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fadeIn border-[3px] ${
               toastMessage.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : 'bg-rose-50 text-rose-800 border border-rose-200'
+                ? 'bg-[#eafff4] text-[#047857] border-[#a7f3d0]'
+                : 'bg-[#fff0f3] text-[#be123c] border-[#fecdd3]'
             }`}
           >
             {toastMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-[#be123c] shrink-0" />
             )}
             <span>{toastMessage.text}</span>
           </div>
         )}
 
         {/* Current Database Summary Box */}
-        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+        <div className="bg-[#eafff4] rounded-3xl p-4 border-[3px] border-[#a7f3d0] space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-[#0070F3]" />
+            <span className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+              <Database className="w-4 h-4 text-[#047857]" />
               Cơ sở dữ liệu đang lưu trong hệ thống:
             </span>
-            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-extrabold text-[#047857] bg-white border-2 border-[#a7f3d0] px-2 py-0.5 rounded-full">
               ✓ Đang lưu an toàn
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
-              <p className="text-[11px] text-slate-500 font-semibold">Năm học</p>
+            <div className="bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] text-center">
+              <p className="text-[11px] text-slate-500 font-semibold">📅 Năm học</p>
               <p className="text-base font-black text-slate-900 mt-0.5">{currentYear}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">({yearsList.length} niên khóa)</p>
             </div>
-            <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
-              <p className="text-[11px] text-slate-500 font-semibold">Tổng số lớp</p>
-              <p className="text-base font-black text-[#0070F3] mt-0.5">{classesCount} lớp</p>
+            <div className="bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] text-center">
+              <p className="text-[11px] text-slate-500 font-semibold">🏫 Tổng số lớp</p>
+              <p className="text-base font-black text-[#1d4ed8] mt-0.5">{classesCount} lớp</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Tất cả các khối</p>
             </div>
-            <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
-              <p className="text-[11px] text-slate-500 font-semibold">Tổng học sinh</p>
-              <p className="text-base font-black text-emerald-600 mt-0.5">{studentsCount} em</p>
+            <div className="bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] text-center">
+              <p className="text-[11px] text-slate-500 font-semibold">👧 Tổng học sinh</p>
+              <p className="text-base font-black text-[#047857] mt-0.5">{studentsCount} em</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Kèm điểm & nhận xét</p>
             </div>
           </div>
         </div>
 
         {/* Action 1: Tải file sao lưu về máy tính & Khôi phục từ file */}
-        <div className="p-4 rounded-2xl border border-blue-200 bg-blue-50/40 space-y-3">
+        <div className="p-4 rounded-3xl border-[3px] border-[#bfdbfe] bg-[#eaf2ff] space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileJson className="w-4 h-4 text-blue-600" />
-              <h4 className="text-sm font-bold text-slate-900">Sao lưu & Khôi phục bằng File (.JSON)</h4>
+              <FileJson className="w-4 h-4 text-[#1d4ed8]" />
+              <h4 className="text-sm font-extrabold text-[#1d4ed8]">💾 Sao lưu & Khôi phục bằng File (.JSON)</h4>
             </div>
-            <span className="text-[11px] font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-extrabold text-[#1d4ed8] bg-white border-2 border-[#bfdbfe] px-2 py-0.5 rounded-full">
               Khuyên dùng
             </span>
           </div>
@@ -444,7 +444,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
               type="button"
               onClick={handleExportBackup}
               disabled={isExporting || isRestoring}
-              className="px-4 py-2.5 bg-[#0070F3] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? 'Đang lấy dữ liệu từ Supabase...' : 'Tải file sao lưu về máy (.json)'}</span>
@@ -454,22 +454,22 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isExporting || isRestoring}
-              className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2.5 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-[3px] border-[#bfdbfe] rounded-2xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Upload className="w-4 h-4 text-slate-500" />
+              <Upload className="w-4 h-4" />
               <span>{isRestoring ? 'Đang khôi phục lên Supabase...' : 'Khôi phục từ file sao lưu'}</span>
             </button>
           </div>
         </div>
 
         {/* Action 2: Đám mây Supabase */}
-        <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-3">
+        <div className="p-4 rounded-3xl border-[3px] border-[#a7f3d0] bg-[#eafff4] space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Cloud className="w-4 h-4 text-emerald-600" />
-              <h4 className="text-sm font-bold text-slate-900">Lưu trữ đám mây Supabase (Tự động)</h4>
+              <Cloud className="w-4 h-4 text-[#047857]" />
+              <h4 className="text-sm font-extrabold text-[#047857]">☁️ Lưu trữ đám mây Supabase (Tự động)</h4>
             </div>
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-extrabold text-[#047857] bg-white border-2 border-[#a7f3d0] px-2 py-0.5 rounded-full">
               PostgreSQL + Row-Level Security
             </span>
           </div>
@@ -478,22 +478,22 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
             Mọi thao tác quản lý lớp học, điểm danh và bảng điểm được lưu trực tiếp vào cơ sở dữ liệu Supabase được mã hóa và phân quyền theo tài khoản giáo viên.
           </p>
 
-          <div className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-sm shadow-emerald-300"></span>
             <span>{cloudStatus}</span>
           </div>
         </div>
 
         {/* Footer info */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="pt-2 border-t-2 border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span className="flex items-center gap-1">
-            <Lock className="w-3.5 h-3.5 text-emerald-600" />
+            <Lock className="w-3.5 h-3.5 text-[#047857]" />
             Cơ chế bảo vệ dữ liệu chống ghi đè khi cập nhật tính năng mới đã được kích hoạt.
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition cursor-pointer"
+            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-extrabold transition cursor-pointer"
           >
             Đóng
           </button>

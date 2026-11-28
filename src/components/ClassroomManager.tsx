@@ -95,12 +95,13 @@ const GRADE_ACCENT_COLORS: Record<number, {
   iconText: string;
   button: string;
   buttonHover: string;
+  emoji: string;
 }> = {
-  1: { cardBg: 'bg-sky-50/70', border: 'border-sky-200', badgeBg: 'bg-sky-100', badgeText: 'text-sky-700', iconText: 'text-sky-600', button: 'bg-sky-500', buttonHover: 'hover:bg-sky-600' },
-  2: { cardBg: 'bg-emerald-50/70', border: 'border-emerald-200', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', iconText: 'text-emerald-600', button: 'bg-emerald-500', buttonHover: 'hover:bg-emerald-600' },
-  3: { cardBg: 'bg-amber-50/70', border: 'border-amber-200', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', iconText: 'text-amber-600', button: 'bg-amber-500', buttonHover: 'hover:bg-amber-600' },
-  4: { cardBg: 'bg-violet-50/70', border: 'border-violet-200', badgeBg: 'bg-violet-100', badgeText: 'text-violet-700', iconText: 'text-violet-600', button: 'bg-violet-500', buttonHover: 'hover:bg-violet-600' },
-  5: { cardBg: 'bg-rose-50/70', border: 'border-rose-200', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700', iconText: 'text-rose-600', button: 'bg-rose-500', buttonHover: 'hover:bg-rose-600' },
+  1: { cardBg: 'bg-sky-50', border: 'border-sky-300', badgeBg: 'bg-sky-100', badgeText: 'text-sky-700', iconText: 'text-sky-600', button: 'bg-sky-500', buttonHover: 'hover:bg-sky-600', emoji: '🐣' },
+  2: { cardBg: 'bg-emerald-50', border: 'border-emerald-300', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', iconText: 'text-emerald-600', button: 'bg-emerald-500', buttonHover: 'hover:bg-emerald-600', emoji: '🌱' },
+  3: { cardBg: 'bg-amber-50', border: 'border-amber-300', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', iconText: 'text-amber-600', button: 'bg-amber-500', buttonHover: 'hover:bg-amber-600', emoji: '🌟' },
+  4: { cardBg: 'bg-violet-50', border: 'border-violet-300', badgeBg: 'bg-violet-100', badgeText: 'text-violet-700', iconText: 'text-violet-600', button: 'bg-violet-500', buttonHover: 'hover:bg-violet-600', emoji: '🚀' },
+  5: { cardBg: 'bg-rose-50', border: 'border-rose-300', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700', iconText: 'text-rose-600', button: 'bg-rose-500', buttonHover: 'hover:bg-rose-600', emoji: '🏆' },
 };
 
 function getGradeAccentColor(gradeLabel: string) {
@@ -1908,14 +1909,14 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
           {/* Stat Cards (3 cards) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex items-center justify-between">
+            <div className="bg-[#eaf2ff] border-[3px] border-[#bfdbfe] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex items-center justify-between">
               <div>
-                <p className="text-xs text-slate-500 font-bold uppercase mb-1">NĂM HỌC HIỆN TẠI</p>
+                <p className="text-xs text-[#1d4ed8] font-extrabold uppercase mb-1">📅 NĂM HỌC HIỆN TẠI</p>
                 <div className="flex items-center gap-2">
                   <select
                     value={currentYear}
                     onChange={(e) => setCurrentYear(e.target.value)}
-                    className="text-2xl font-black text-[#0070f3] bg-transparent outline-none cursor-pointer"
+                    className="text-2xl font-black text-[#1d4ed8] bg-transparent outline-none cursor-pointer"
                   >
                     {yearsData.map((yr) => (
                       <option key={yr} value={yr}>
@@ -1925,27 +1926,27 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                   </select>
                 </div>
               </div>
-              <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-[#0070f3] text-xl shadow-2xs">
+              <div className="w-14 h-14 bg-[#1d4ed8] rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
                 <Calendar className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex items-center justify-between">
+            <div className="bg-[#eafff4] border-[3px] border-[#a7f3d0] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex items-center justify-between">
               <div>
-                <p className="text-xs text-slate-500 font-bold uppercase mb-1">TỔNG SỐ LỚP</p>
-                <p className="text-2xl font-black text-emerald-600">{filteredClasses.length}</p>
+                <p className="text-xs text-[#047857] font-extrabold uppercase mb-1">🏫 TỔNG SỐ LỚP</p>
+                <p className="text-2xl font-black text-[#047857]">{filteredClasses.length}</p>
               </div>
-              <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 text-xl shadow-2xs">
+              <div className="w-14 h-14 bg-[#047857] rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
                 <Users className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex items-center justify-between">
+            <div className="bg-[#fff7e8] border-[3px] border-[#fde68a] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex items-center justify-between">
               <div>
-                <p className="text-xs text-slate-500 font-bold uppercase mb-1">TỔNG HỌC SINH</p>
-                <p className="text-2xl font-black text-amber-500">{currentYearStudentsCount}</p>
+                <p className="text-xs text-[#b45309] font-extrabold uppercase mb-1">🎓 TỔNG HỌC SINH</p>
+                <p className="text-2xl font-black text-[#b45309]">{currentYearStudentsCount}</p>
               </div>
-              <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 text-xl shadow-2xs">
+              <div className="w-14 h-14 bg-[#b45309] rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
                 <GraduationCap className="w-6 h-6" />
               </div>
             </div>
@@ -1961,9 +1962,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 {canManage && (
                   <button
                     onClick={handleOpenCreateClassModal}
-                    className="px-5 py-2.5 bg-[#0070f3] text-white rounded-xl text-sm font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                    className="px-5 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-sm font-extrabold flex items-center gap-2 transition-all shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" /> Tạo lớp mới
+                    <Plus className="w-4 h-4" /> ➕ Tạo lớp mới
                   </button>
                 )}
               </div>
@@ -2018,7 +2019,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 return (
                   <div
                     key={cls.id}
-                    className={`${gradeColor.cardBg} border-2 ${gradeColor.border} rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all relative group`}
+                    className={`${gradeColor.cardBg} border-[3px] ${gradeColor.border} rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all relative group`}
                   >
                     {canManage && (
                       <div className="absolute top-4 right-4 flex gap-1.5 transition-opacity">
@@ -2157,36 +2158,36 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setSubTab('week')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-extrabold transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
                     subTab === 'week'
-                      ? 'bg-blue-50 text-[#0070f3] border-2 border-blue-300 shadow-2xs'
-                      : 'text-slate-800 hover:bg-slate-100 font-bold'
+                      ? 'bg-[#2563eb] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
                   }`}
                 >
-                  <Calendar className="w-4 h-4 text-[#0070f3]" />
-                  <span>Tuần</span>
+                  <Calendar className="w-4 h-4" />
+                  <span>📅 Tuần</span>
                 </button>
                 <button
                   onClick={() => setSubTab('student')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-extrabold transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
                     subTab === 'student'
-                      ? 'bg-blue-50 text-[#0070f3] border-2 border-blue-300 shadow-2xs'
-                      : 'text-slate-800 hover:bg-slate-100 font-bold'
+                      ? 'bg-[#059669] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
                   }`}
                 >
-                  <Users className="w-4 h-4 text-[#0070f3]" />
-                  <span>Học sinh</span>
+                  <Users className="w-4 h-4" />
+                  <span>🧒 Học sinh</span>
                 </button>
                 <button
                   onClick={() => setSubTab('grade')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-extrabold transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
                     subTab === 'grade'
-                      ? 'bg-blue-50 text-[#0070f3] border-2 border-blue-300 shadow-2xs'
-                      : 'text-slate-800 hover:bg-slate-100 font-bold'
+                      ? 'bg-[#d97706] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
                   }`}
                 >
-                  <GraduationCap className="w-4 h-4 text-[#0070f3]" />
-                  <span>Điểm</span>
+                  <GraduationCap className="w-4 h-4" />
+                  <span>🎯 Điểm</span>
                 </button>
               </div>
 
@@ -2296,9 +2297,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
               {/* 2 Stat Boxes for current week */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-                  <h5 className="text-sm font-black text-slate-950 uppercase tracking-wider mb-2">
-                    Điểm danh Tuần {currentWeek}
+                <div className="bg-[#eaf2ff] border-[3px] border-[#bfdbfe] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+                  <h5 className="text-sm font-black text-[#1d4ed8] uppercase tracking-wider mb-2">
+                    📋 Điểm danh Tuần {currentWeek}
                   </h5>
                   <p className="text-slate-950 font-black text-sm">
                     {presentWeekCount > 0 || absentWeekCount > 0
@@ -2306,9 +2307,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                       : 'Chưa lưu điểm danh tuần này.'}
                   </p>
                 </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-                  <h5 className="text-sm font-black text-slate-950 uppercase tracking-wider mb-2">
-                    Đánh giá Tuần {currentWeek}
+                <div className="bg-[#fff7e8] border-[3px] border-[#fde68a] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+                  <h5 className="text-sm font-black text-[#b45309] uppercase tracking-wider mb-2">
+                    ⭐ Đánh giá Tuần {currentWeek}
                   </h5>
                   <p className="text-slate-950 font-black text-sm">
                     {goodRankCount > 0
@@ -2319,7 +2320,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
               </div>
 
               {/* Box 2: Attendance & Student Evaluation Area */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs min-h-[380px]">
+              <div className="bg-white border-[3px] border-slate-200 rounded-3xl p-6 shadow-[0_3px_0_0_rgba(0,0,0,0.04)] min-h-[380px]">
                 {/* Search student autocomplete */}
                 <div className="mb-6 relative">
                   <label className="block text-sm font-bold text-slate-900 mb-2">Học sinh</label>
@@ -2399,14 +2400,14 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                             {canManage && (
                               <button
                                 onClick={handleSaveStudentEval}
-                                className={`text-sm font-bold px-5 py-2 rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs whitespace-nowrap shrink-0 ${
+                                className={`text-sm font-extrabold px-5 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 whitespace-nowrap shrink-0 ${
                                   saveEvalSuccess
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-[#0070f3] hover:bg-blue-700 text-white'
+                                    ? 'bg-[#059669] hover:bg-[#047857] text-white'
+                                    : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white'
                                 }`}
                               >
                                 {saveEvalSuccess ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-                                <span>{saveEvalSuccess ? 'Đã lưu đánh giá' : 'Lưu đánh giá'}</span>
+                                <span>{saveEvalSuccess ? '✅ Đã lưu đánh giá' : '💾 Lưu đánh giá'}</span>
                               </button>
                             )}
                           </div>
@@ -2479,10 +2480,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           {/* SUB-TAB 2: HỌC SINH (QUẢN LÝ DANH SÁCH & XUẤT EXCEL) */}
           {/* ==================================================== */}
           {subTab === 'student' && (
-            <div className="bg-white rounded-2xl shadow-2xs border border-slate-200 p-6 space-y-6">
+            <div className="bg-white rounded-3xl shadow-[0_3px_0_0_rgba(0,0,0,0.04)] border-[3px] border-[#a7f3d0] p-6 space-y-6">
               <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 border-b border-slate-100 pb-5">
                 <div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-1">Danh sách học sinh</h3>
+                  <h3 className="text-2xl font-extrabold text-[#047857] mb-1">🧒 Danh sách học sinh</h3>
                   <p className="text-sm text-slate-600 font-medium">Thêm học sinh mới để quản lý.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -2636,11 +2637,11 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           {/* SUB-TAB 3: ĐIỂM (BẢNG ĐIỂM HỌC KỲ 1 & CUỐI NĂM) */}
           {/* ==================================================== */}
           {subTab === 'grade' && (
-            <div className="bg-white rounded-2xl shadow-2xs border border-slate-200 p-6 space-y-6">
+            <div className="bg-white rounded-3xl shadow-[0_3px_0_0_rgba(0,0,0,0.04)] border-[3px] border-[#fde68a] p-6 space-y-6">
               <div className="flex flex-col xl:flex-row justify-between xl:items-center gap-4 border-b border-slate-100 pb-5">
                 <div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-1">
-                    Điểm học tập · {currentClass?.name}
+                  <h3 className="text-2xl font-extrabold text-[#b45309] mb-1">
+                    🎯 Điểm học tập · {currentClass?.name}
                   </h3>
                   <p className="text-sm text-slate-500">
                     Nhập điểm Lý thuyết, Thực hành để tự động tính Tổng điểm (làm tròn) và Xếp loại (Tổng 9 - 10: T, ngược lại: H).

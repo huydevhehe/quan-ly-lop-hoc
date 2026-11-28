@@ -26,6 +26,18 @@ import { ActiveTab, StudentPermissions, UserAccount } from '../types';
 import { listMyClasses } from '../services/classesService';
 import { listSchoolYears } from '../services/schoolYearsService';
 
+// Mau sac vui nhon theo tung muc dieu huong, dong bo voi THEME cua HomeDashboard.tsx
+const NAV_COLORS: Record<string, { activeBg: string; activeText: string; iconIdle: string }> = {
+  home: { activeBg: 'bg-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]' },
+  classroom: { activeBg: 'bg-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]' },
+  reports: { activeBg: 'bg-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]' },
+  quiz: { activeBg: 'bg-[#eafff4]', activeText: 'text-[#047857]', iconIdle: 'text-[#059669]' },
+  resources: { activeBg: 'bg-[#f5f0ff]', activeText: 'text-[#6d28d9]', iconIdle: 'text-[#7c3aed]' },
+  games: { activeBg: 'bg-[#fff7e8]', activeText: 'text-[#b45309]', iconIdle: 'text-[#d97706]' },
+  utilities: { activeBg: 'bg-[#fff0f3]', activeText: 'text-[#be123c]', iconIdle: 'text-[#e11d48]' },
+  admin: { activeBg: 'bg-[#fff1f0]', activeText: 'text-[#b91c1c]', iconIdle: 'text-[#dc2626]' },
+};
+
 interface SidebarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
@@ -214,12 +226,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-[260px] bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-[260px] bg-white border-r-[3px] border-[#bfdbfe] flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand / Logo Header */}
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
+        <div className="h-16 px-5 flex items-center justify-between border-b-[3px] border-[#eaf2ff] shrink-0">
           <div
             onClick={() => {
               setActiveTab('home');
@@ -227,14 +239,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             className="flex items-center gap-1.5 cursor-pointer select-none group"
           >
-            <span className="text-2xl font-black tracking-tight text-[#0070f3]">
+            <span className="text-2xl">🎒</span>
+            <span className="text-2xl font-black tracking-tight text-[#1d4ed8]">
               QLLH
             </span>
           </div>
 
           <button
             onClick={() => setIsMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors"
+            className="lg:hidden p-1.5 rounded-xl text-blue-700 hover:bg-blue-50 transition-colors"
             title="Đóng menu"
           >
             <X className="w-5 h-5" />
@@ -242,7 +255,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <button
             onClick={() => setActiveTab('home')}
-            className="hidden lg:flex p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+            className="hidden lg:flex p-1.5 rounded-xl text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors"
             title="Menu"
           >
             <Menu className="w-5 h-5" />
@@ -250,28 +263,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation Items */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
+            const navColor = NAV_COLORS[item.id as string] || NAV_COLORS.home;
 
             return (
               <div key={item.label}>
                 <button
                   onClick={() => handleNavClick(item)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
                     isActive
-                      ? 'bg-blue-50 text-[#0070f3] font-black shadow-xs'
-                      : 'text-slate-900 hover:text-[#0070f3] hover:bg-slate-50'
+                      ? `${navColor.activeBg} ${navColor.activeText} font-black shadow-sm border-2 border-current/20`
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <span className={isActive ? 'text-[#0070f3]' : 'text-slate-700'}>
+                  <span className={isActive ? navColor.activeText : navColor.iconIdle}>
                     {item.icon}
                   </span>
                   <span className="truncate">{item.label}</span>
                   {item.isDropdown && (
                     <ChevronDown
-                      className={`w-4 h-4 ml-auto text-slate-600 transition-transform ${
-                        isYearDropdownOpen ? 'rotate-180 text-[#0070f3]' : ''
+                      className={`w-4 h-4 ml-auto transition-transform ${
+                        isYearDropdownOpen ? `rotate-180 ${navColor.activeText}` : 'text-slate-400'
                       }`}
                     />
                   )}
@@ -279,9 +293,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {/* Submenu for Năm học (matching reference code structure) */}
                 {item.isDropdown && isYearDropdownOpen && (
-                  <div className="pl-4 pr-1 py-2 space-y-2.5 text-xs bg-slate-50/80 rounded-xl my-1 border border-slate-200">
+                  <div className="pl-4 pr-1 py-2.5 space-y-2.5 text-xs bg-[#eaf2ff] rounded-2xl my-1 border-2 border-[#bfdbfe]">
                     {/* Year select row */}
-                    <div className="flex justify-between items-center text-xs font-black text-slate-950 px-2 pt-1">
+                    <div className="flex justify-between items-center text-xs font-black text-[#1d4ed8] px-2 pt-1">
                       <select
                         value={selectedYear}
                         onChange={(e) => {
@@ -289,7 +303,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           localStorage.setItem('qllh_current_year', e.target.value);
                           setActiveTab('classroom');
                         }}
-                        className="bg-transparent outline-none cursor-pointer text-slate-950 text-xs font-black"
+                        className="bg-transparent outline-none cursor-pointer text-[#1d4ed8] text-xs font-black"
                       >
                         {sidebarYears.map((y) => (
                           <option key={y} value={y}>
@@ -298,7 +312,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         ))}
                       </select>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] text-slate-700 font-black bg-white px-2 py-0.5 rounded-full border border-slate-200">
+                        <span className="text-[11px] text-[#1d4ed8] font-black bg-white px-2 py-0.5 rounded-full border-2 border-[#bfdbfe]">
                           {classesInCurrentYear.length}
                         </span>
                         {isAdmin && sidebarYears.length > 1 && (
@@ -309,7 +323,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               if (onDeleteYear) onDeleteYear(selectedYear);
                               setActiveTab('classroom');
                             }}
-                            className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                            className="p-1 text-blue-400 hover:text-rose-600 transition cursor-pointer"
                             title="Xóa năm học này"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -319,7 +333,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
 
                     {/* Quick class select dropdown with prominent blue border */}
-                    <div className="border border-[#0070f3] rounded-[1rem] p-1 bg-white relative shadow-2xs transition-all duration-200 mx-1">
+                    <div className="border-2 border-[#2563eb] rounded-2xl p-1 bg-white relative shadow-sm transition-all duration-200 mx-1">
                       <select
                         value={selectedClassId || ''}
                         onChange={(e) => {
@@ -329,16 +343,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setIsMobileOpen(false);
                           }
                         }}
-                        className="w-full py-1.5 px-3 text-[13px] font-bold outline-none text-[#0070f3] bg-transparent cursor-pointer appearance-none truncate pr-6"
+                        className="w-full py-1.5 px-3 text-[13px] font-bold outline-none text-[#2563eb] bg-transparent cursor-pointer appearance-none truncate pr-6"
                       >
-                        <option value="">Chọn lớp nhanh...</option>
+                        <option value="">🏫 Chọn lớp nhanh...</option>
                         {classesInCurrentYear.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.name} · Khối {c.grade}
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 absolute top-3 right-3 text-[#0070f3] pointer-events-none" />
+                      <ChevronDown className="w-3.5 h-3.5 absolute top-3 right-3 text-[#2563eb] pointer-events-none" />
                     </div>
 
                     {classesInCurrentYear.length === 0 && (
@@ -350,7 +364,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setActiveTab('classroom');
                             setIsMobileOpen(false);
                           }}
-                          className="w-full py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 text-[#0070f3] border border-blue-200 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                          className="w-full py-2 px-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>+ Tạo lớp mới</span>
@@ -370,9 +384,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setActiveTab('classroom');
                             setIsMobileOpen(false);
                           }}
-                          className="flex-1 py-1 px-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-lg text-[11px] font-bold text-slate-800 hover:text-[#0070f3] transition shadow-2xs cursor-pointer text-center flex items-center justify-center gap-1"
+                          className="flex-1 py-1 px-2 bg-white hover:bg-blue-50 border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-xl text-[11px] font-bold text-[#1d4ed8] transition shadow-xs cursor-pointer text-center flex items-center justify-center gap-1"
                         >
-                          <Edit className="w-3 h-3 text-[#0070f3]" />
+                          <Edit className="w-3 h-3" />
                           <span>Sửa lớp</span>
                         </button>
                         <button
@@ -384,9 +398,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setActiveTab('classroom');
                             setIsMobileOpen(false);
                           }}
-                          className="flex-1 py-1 px-2 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 rounded-lg text-[11px] font-bold text-slate-800 hover:text-rose-600 transition shadow-2xs cursor-pointer text-center flex items-center justify-center gap-1"
+                          className="flex-1 py-1 px-2 bg-white hover:bg-rose-50 border-2 border-rose-200 hover:border-rose-400 rounded-xl text-[11px] font-bold text-rose-600 transition shadow-xs cursor-pointer text-center flex items-center justify-center gap-1"
                         >
-                          <Trash2 className="w-3 h-3 text-rose-500" />
+                          <Trash2 className="w-3 h-3" />
                           <span>Xóa lớp</span>
                         </button>
                       </div>
@@ -401,13 +415,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setActiveTab('classroom');
                             setIsMobileOpen(false);
                           }}
-                          className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                          className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                             activeTab === 'classroom' && targetSubTab === 'week'
-                              ? 'bg-blue-100/90 text-[#0070f3] font-black'
-                              : 'text-slate-800 hover:bg-slate-100'
+                              ? 'bg-white text-[#1d4ed8] font-black shadow-xs border-2 border-[#bfdbfe]'
+                              : 'text-slate-700 hover:bg-white/60'
                           }`}
                         >
-                          <i className="fas fa-clipboard-check w-3.5 text-center text-[#0070f3]"></i>
+                          <span>📅</span>
                           <span>Tuần</span>
                         </button>
                         <button
@@ -416,13 +430,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setActiveTab('classroom');
                             setIsMobileOpen(false);
                           }}
-                          className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                          className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                             activeTab === 'classroom' && targetSubTab === 'student'
-                              ? 'bg-blue-100/90 text-[#0070f3] font-black'
-                              : 'text-slate-800 hover:bg-slate-100'
+                              ? 'bg-white text-[#1d4ed8] font-black shadow-xs border-2 border-[#bfdbfe]'
+                              : 'text-slate-700 hover:bg-white/60'
                           }`}
                         >
-                          <i className="fas fa-user-friends w-3.5 text-center text-[#0070f3]"></i>
+                          <span>🧑‍🎓</span>
                           <span>Học sinh</span>
                         </button>
                         <button
@@ -431,13 +445,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setActiveTab('classroom');
                             setIsMobileOpen(false);
                           }}
-                          className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                          className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                             activeTab === 'classroom' && targetSubTab === 'grade'
-                              ? 'bg-blue-100/90 text-[#0070f3] font-black'
-                              : 'text-slate-800 hover:bg-slate-100'
+                              ? 'bg-white text-[#1d4ed8] font-black shadow-xs border-2 border-[#bfdbfe]'
+                              : 'text-slate-700 hover:bg-white/60'
                           }`}
                         >
-                          <i className="fas fa-graduation-cap w-3.5 text-center text-[#0070f3]"></i>
+                          <span>🏆</span>
                           <span>Điểm</span>
                         </button>
                       </div>
@@ -451,50 +465,48 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Bottom Section: Mã phòng học & User info */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/50 space-y-2.5">
+        <div className="p-4 border-t-[3px] border-[#eaf2ff] bg-white space-y-2.5">
           {/* Backup toan bo du lieu - phong khi can khoi phuc lai tu may khac hoac lo mat du lieu */}
           {onOpenBackup && (
             <button
               type="button"
               onClick={onOpenBackup}
-              className="w-full p-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/60 text-slate-700 hover:text-emerald-700 transition-all shadow-2xs flex items-center justify-center gap-2 text-xs font-bold cursor-pointer"
+              className="w-full p-2.5 rounded-2xl bg-[#eafff4] border-2 border-[#a7f3d0] hover:border-[#34d399] text-[#047857] transition-all shadow-xs flex items-center justify-center gap-2 text-xs font-bold cursor-pointer"
               title="Tải về 1 file sao lưu toàn bộ dữ liệu (lớp, học sinh, điểm, điểm danh...) hoặc khôi phục từ file đã lưu"
             >
               <DatabaseBackup className="w-3.5 h-3.5" />
-              <span>Sao lưu / Khôi phục dữ liệu</span>
+              <span>💾 Sao lưu / Khôi phục dữ liệu</span>
             </button>
           )}
 
           {/* Room Code Box */}
           <div
             onClick={onOpenRoomModal}
-            className="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs hover:border-blue-300 transition-all cursor-pointer group"
+            className="p-3 bg-gradient-to-br from-[#60a5fa] to-[#2563eb] rounded-2xl border-2 border-[#bfdbfe] shadow-sm hover:shadow-md transition-all cursor-pointer group"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                MÃ PHÒNG HỌC
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+                🔑 MÃ PHÒNG HỌC
               </span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="p-1 rounded text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                  className="p-1 rounded-lg text-white/90 hover:bg-white/20 transition-colors"
                   title="Sao chép mã phòng"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
-                <QrCode className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                <QrCode className="w-3.5 h-3.5 text-white/90" />
               </div>
             </div>
 
             <div className="mt-1 flex items-center justify-between">
-              <div className="border-l-3 border-blue-600 pl-2">
-                <span className="text-xl font-extrabold text-blue-600 tracking-wider font-mono">
-                  {roomCode}
-                </span>
-              </div>
-              <span className="text-[10px] text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded-full">
-                Đang mở
+              <span className="text-xl font-extrabold text-white tracking-wider font-mono drop-shadow-sm">
+                {roomCode}
+              </span>
+              <span className="text-[10px] text-emerald-700 font-black bg-white px-1.5 py-0.5 rounded-full">
+                ● Đang mở
               </span>
             </div>
 
@@ -502,7 +514,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onSwitchToStudentPortal}
-                className="mt-2.5 w-full py-1.5 px-2 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-xl text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="mt-2.5 w-full py-1.5 px-2 bg-white hover:bg-blue-50 text-[#1d4ed8] rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <span>👁️ Xem Cổng Học sinh</span>
               </button>
@@ -515,7 +527,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onLogout || onOpenLogin}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 text-rose-700 border border-rose-200/90 shadow-2xs transition-all cursor-pointer group"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#fff0f3] hover:bg-rose-100 text-rose-700 border-2 border-[#fecdd3] hover:border-rose-400 shadow-xs transition-all cursor-pointer group"
               title="Đăng xuất và mở trang đăng nhập"
             >
               <div className="flex items-center gap-2.5">

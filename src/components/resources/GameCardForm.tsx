@@ -103,9 +103,9 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-slate-50 border border-slate-200 rounded-3xl p-5 space-y-4">
-      <div className="flex items-center gap-2.5 text-slate-800 font-bold text-sm pb-2 border-b border-slate-200/60">
-        <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+    <form onSubmit={handleSubmit} className="bg-[#fff7e8] border-[3px] border-[#fde68a] rounded-3xl p-5 space-y-4">
+      <div className="flex items-center gap-2.5 text-slate-800 font-bold text-sm pb-2 border-b border-[#fde68a]/60">
+        <div className="w-9 h-9 rounded-2xl bg-[#b45309] text-white flex items-center justify-center shadow-sm">
           <Gamepad2 className="w-4 h-4" />
         </div>
         <div>
@@ -216,7 +216,7 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition-colors disabled:opacity-50"
+          className="px-5 py-2 bg-[#d97706] hover:bg-[#b45309] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide flex items-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-50 disabled:shadow-none"
         >
           {isSubmitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />

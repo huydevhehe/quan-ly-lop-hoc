@@ -6,7 +6,6 @@ import {
   RotateCcw,
   Sparkles,
   Clock,
-  HelpCircle,
   ChevronRight,
   ChevronLeft,
   Trophy,
@@ -14,12 +13,11 @@ import {
   Video,
   Gamepad2,
   ArrowRight,
-  Check,
   X,
   AlertTriangle,
   GraduationCap,
-  FileSpreadsheet,
   ExternalLink,
+  Brain,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { QuizSubmission, Classroom, Resource, Student } from '../types';
@@ -37,6 +35,33 @@ interface StudentPortalProps {
   onOpenTeacherLogin: () => void;
   onRecordSubmission?: (sub: QuizSubmission) => void;
 }
+
+// Bang mau "vui nhon" dung chung cho toan Student Portal (dong bo voi HomeDashboard THEME).
+const THEME = {
+  blue: {
+    bg: 'bg-[#eaf2ff]',
+    border: 'border-[#bfdbfe]',
+    hoverBorder: 'hover:border-[#60a5fa]',
+    title: 'text-[#1d4ed8]',
+    button: 'bg-[#2563eb] hover:bg-[#1d4ed8]',
+  },
+  purple: {
+    bg: 'bg-[#f5f0ff]',
+    border: 'border-[#ddd6fe]',
+    hoverBorder: 'hover:border-[#a78bfa]',
+    title: 'text-[#6d28d9]',
+    button: 'bg-[#7c3aed] hover:bg-[#6d28d9]',
+  },
+  orange: {
+    bg: 'bg-[#fff7e8]',
+    border: 'border-[#fde68a]',
+    hoverBorder: 'hover:border-[#fbbf24]',
+    title: 'text-[#b45309]',
+    button: 'bg-[#d97706] hover:bg-[#b45309]',
+  },
+} as const;
+
+const GRADE_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#e11d48'];
 
 export const StudentPortal: React.FC<StudentPortalProps> = ({
   roomCode,
@@ -315,21 +340,22 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   // Grade count for display badge
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans">
+    <div className="min-h-screen bg-gradient-to-b from-[#eef6ff] via-[#fdf6ff] to-[#fff8ec] text-slate-800 flex flex-col font-sans">
       {/* ======================================================== */}
-      {/* TOP HEADER (Identical to reference screenshot) */}
+      {/* TOP HEADER */}
       {/* ======================================================== */}
-      <header className="bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+      <header className="bg-white border-b-4 border-[#bfdbfe] px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-40 shadow-sm">
         {/* Left: Logo & Slogan */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#0284c7] text-white flex items-center justify-center shadow-xs">
-            <BookOpen className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#2563eb] text-white flex items-center justify-center shadow-[0_3px_0_0_#1d4ed8]">
+            <BookOpen className="w-5.5 h-5.5" />
           </div>
           <div>
-            <h1 className="font-bold text-[#0369a1] text-base sm:text-lg leading-tight">
-              Kiến thức tin học
+            <h1 className="font-extrabold text-[#1d4ed8] text-base sm:text-lg leading-tight flex items-center gap-1.5">
+              <span>Kiến thức tin học</span>
+              <span>🎈</span>
             </h1>
-            <p className="text-xs text-slate-500 font-medium">
+            <p className="text-xs text-slate-500 font-semibold">
               Kết nối tri thức với cuộc sống
             </p>
           </div>
@@ -338,16 +364,16 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         {/* Right Action buttons */}
         <div className="flex items-center gap-3">
           {currentView !== 'code_entry' && (
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full font-medium">
+            <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 bg-amber-50 border-2 border-amber-200 px-3 py-1.5 rounded-full font-bold">
               <span>Lớp của:</span>
-              <span className="font-bold text-slate-800">{teacherUsername}</span>
-              <span className="text-slate-300">|</span>
+              <span className="font-extrabold text-slate-800">{teacherUsername}</span>
+              <span className="text-amber-300">|</span>
               <button
                 onClick={() => {
                   setCurrentView('code_entry');
                   setEnteredCode('');
                 }}
-                className="text-rose-600 hover:text-rose-700 font-bold hover:underline"
+                className="text-rose-600 hover:text-rose-700 font-extrabold hover:underline"
               >
                 Đổi mã lớp
               </button>
@@ -356,7 +382,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
           <button
             onClick={onOpenTeacherLogin}
-            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 border border-blue-500/30 text-blue-700 bg-blue-50/60 hover:bg-blue-100 hover:text-blue-800 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 border-2 border-[#bfdbfe] text-[#1d4ed8] bg-[#eaf2ff] hover:bg-[#dbeafe] rounded-2xl text-xs sm:text-sm font-extrabold transition-all shadow-[0_2px_0_0_#bfdbfe] active:shadow-none active:translate-y-0.5 cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
             <span>Đăng nhập</span>
@@ -365,20 +391,21 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       </header>
 
       {/* ======================================================== */}
-      {/* VIEW 1: LANDING CODE ENTRY (MATCHES IMAGE 1) */}
+      {/* VIEW 1: LANDING CODE ENTRY */}
       {/* ======================================================== */}
       {currentView === 'code_entry' && (
         <div className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            {/* Blue Curved Header with Book Icon */}
-            <div className="bg-[#0ea5e9] text-white p-7 text-center relative flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center mb-3 shadow-inner">
-                <BookOpen className="w-7 h-7 text-white" />
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border-4 border-[#bfdbfe] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Candy Gradient Header with Book Icon */}
+            <div className="bg-gradient-to-br from-[#38bdf8] to-[#0ea5e9] text-white p-7 text-center relative flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-white/25 backdrop-blur-xs flex items-center justify-center mb-3 shadow-inner">
+                <BookOpen className="w-8 h-8 text-white" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Nhập mã lớp học
+              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+                <span>Nhập mã lớp học</span>
+                <span>🔑</span>
               </h2>
-              <p className="text-xs sm:text-sm text-sky-950 font-medium mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-sky-50 font-semibold mt-1 leading-snug">
                 Nhập mã code từ Giáo viên của em để làm bài tập và xem bài giảng
               </p>
             </div>
@@ -386,7 +413,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             {/* White Body Form */}
             <form onSubmit={handleVerifyCode} className="p-6 sm:p-8 space-y-5">
               <div>
-                <label className="block text-sm font-bold text-slate-800 mb-2">
+                <label className="block text-sm font-extrabold text-slate-800 mb-2">
                   Mã code Giáo viên
                 </label>
                 <input
@@ -397,20 +424,20 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     setCodeError('');
                   }}
                   placeholder="VÍ DỤ: A1B2C3"
-                  className="w-full py-3.5 px-6 text-center text-lg sm:text-xl font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 bg-white border-2 border-sky-200 focus:border-sky-500 rounded-full focus:outline-hidden focus:ring-4 focus:ring-sky-100 transition-all uppercase"
+                  className="w-full py-3.5 px-6 text-center text-lg sm:text-xl font-mono font-black tracking-widest text-slate-800 placeholder-slate-400 bg-white border-[3px] border-sky-200 focus:border-sky-500 rounded-full focus:outline-hidden focus:ring-4 focus:ring-sky-100 transition-all uppercase"
                   autoFocus
                 />
               </div>
 
               {codeError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center animate-in shake">
+                <div className="p-3 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-700 text-xs font-bold text-center animate-in shake">
                   {codeError}
                 </div>
               )}
 
               <button
                 type="submit"
-                className="w-full py-3.5 px-6 bg-[#10b981] hover:bg-[#059669] text-white rounded-full font-bold text-base shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-6 bg-[#10b981] hover:bg-[#059669] text-white rounded-full font-extrabold text-base shadow-[0_4px_0_0_#047857] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Vào lớp học</span>
                 <span className="text-lg">🚀</span>
@@ -419,12 +446,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {/* Quick helper for students — chỉ hiện khi có mã phòng thật (vd giáo viên đang xem thử Cổng Học sinh) */}
               {roomCode && (
                 <div className="pt-2 text-center">
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-400 font-medium">
                     Mã phòng học hiện tại của {teacherUsername}:{' '}
                     <button
                       type="button"
                       onClick={() => setEnteredCode(roomCode)}
-                      className="font-mono font-bold text-sky-600 hover:underline bg-sky-50 px-2 py-0.5 rounded border border-sky-100"
+                      className="font-mono font-extrabold text-sky-600 hover:underline bg-sky-50 px-2 py-0.5 rounded-lg border-2 border-sky-100"
                     >
                       {roomCode}
                     </button>
@@ -437,26 +464,26 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       )}
 
       {/* ======================================================== */}
-      {/* VIEW 2: STUDENT HUB & GRADE PICKER (MATCHES IMAGE 2) */}
+      {/* VIEW 2: STUDENT HUB & GRADE PICKER */}
       {/* ======================================================== */}
       {currentView === 'hub' && (
-        <div className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
+        <div className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
           {/* Mobile switcher for teacher name & change code */}
-          <div className="sm:hidden flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 text-xs">
-            <span className="text-slate-500">
+          <div className="sm:hidden flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-amber-200 text-xs">
+            <span className="text-slate-500 font-semibold">
               Lớp: <strong className="text-slate-800">{teacherUsername}</strong>
             </span>
             <button
               onClick={() => setCurrentView('code_entry')}
-              className="text-rose-600 font-bold hover:underline"
+              className="text-rose-600 font-extrabold hover:underline"
             >
               Đổi mã lớp
             </button>
           </div>
 
           {/* Grade Selector Container */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
-            <h3 className="text-center font-bold text-slate-800 text-sm sm:text-base flex items-center justify-center gap-2">
+          <div className="bg-white rounded-3xl p-5 sm:p-6 border-[3px] border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] space-y-4">
+            <h3 className="text-center font-extrabold text-slate-800 text-sm sm:text-base flex items-center justify-center gap-2">
               <span className="text-lg">🎒</span>
               <span>Chọn Khối lớp của em để học và làm bài tập</span>
             </h3>
@@ -469,8 +496,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 { grade: 3, label: 'Khối 3', icon: '📐' },
                 { grade: 4, label: 'Khối 4', icon: '💻' },
                 { grade: 5, label: 'Khối 5', icon: '🚀' },
-              ].map((item) => {
+              ].map((item, idx) => {
                 const isSelected = selectedGrade === item.grade;
+                const color = GRADE_COLORS[idx % GRADE_COLORS.length];
                 return (
                   <button
                     key={item.grade}
@@ -478,10 +506,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       setSelectedGrade(item.grade);
                       soundManager.playStarSound();
                     }}
-                    className={`py-3 px-4 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    style={isSelected ? { backgroundColor: color, boxShadow: `0 3px 0 0 ${color}cc` } : undefined}
+                    className={`py-3 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:translate-y-0.5 ${
                       isSelected
-                        ? 'bg-[#0284c7] text-white shadow-md shadow-sky-500/25 scale-[1.03]'
-                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'text-white scale-[1.04]'
+                        : 'bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <span className="text-base">{item.icon}</span>
@@ -493,9 +522,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
 
           {/* Big Hero Card: Luyện tập trực tuyến (Rich blue gradient) */}
-          <div className="relative rounded-3xl bg-gradient-to-r from-[#0ea5e9] via-[#0284c7] to-[#2563eb] text-white p-6 sm:p-10 shadow-xl overflow-hidden space-y-6">
+          <div className="relative rounded-3xl bg-gradient-to-r from-[#38bdf8] via-[#0ea5e9] to-[#2563eb] text-white p-6 sm:p-10 shadow-[0_6px_0_0_#1d4ed8] border-4 border-white/40 overflow-hidden space-y-6">
             {/* Top pill badge */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold tracking-wide uppercase">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-md text-white text-xs font-extrabold tracking-wide uppercase">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>LUYỆN TẬP TRỰC TUYẾN</span>
             </div>
@@ -503,64 +532,93 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             {/* Headline & Description */}
             <div className="space-y-1.5">
               <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-                Bài tập Kiến thức tin học
+                Bài tập Kiến thức tin học 🎉
               </h2>
-              <p className="text-sky-100 text-sm sm:text-base font-medium">
+              <p className="text-sky-50 text-sm sm:text-base font-bold">
                 Học vui – Luyện tập dễ – Kiểm tra ngay!
               </p>
             </div>
 
             {/* Metadata Tags */}
-            <div className="flex flex-wrap gap-2 text-xs font-semibold">
-              <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs flex items-center gap-1.5 text-white">
+            <div className="flex flex-wrap gap-2 text-xs font-bold">
+              <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>📚</span>
                 <span>Môn: Tin học</span>
               </div>
-              <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs flex items-center gap-1.5 text-white">
+              <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>🎓</span>
                 <span>Lớp: {selectedGrade}</span>
               </div>
-              <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs flex items-center gap-1.5 text-white">
+              <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>📖</span>
                 <span>Sách: Kết nối tri thức</span>
               </div>
-              <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs flex items-center gap-1.5 text-white">
+              <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>📝</span>
                 <span>Số câu: tối đa 10 câu</span>
               </div>
-              <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs flex items-center gap-1.5 text-white">
+              <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>⏱️</span>
                 <span>Thời gian: 15 phút</span>
               </div>
             </div>
 
-            {/* 3 Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              {/* Start Quiz button (Vibrant Orange) */}
+            {/* Start Quiz button (Vibrant Orange) */}
+            <div className="pt-2">
               <button
                 onClick={handlePrepareQuiz}
                 disabled={isPreparingExam}
-                className="px-6 sm:px-8 py-3.5 bg-[#ea580c] hover:bg-[#c2410c] text-white rounded-full font-bold text-sm sm:text-base shadow-lg shadow-orange-600/30 active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-6 sm:px-8 py-3.5 bg-[#ea580c] hover:bg-[#c2410c] text-white rounded-full font-extrabold text-sm sm:text-base shadow-[0_4px_0_0_#9a3412] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
+                <Brain className="w-5 h-5" />
                 <span>{isPreparingExam ? 'Đang tải đề...' : 'Bắt đầu làm bài'}</span>
               </button>
+            </div>
+          </div>
 
-              {/* Digital Resources button */}
+          {/* Fun colorful cards: Hoc lieu so & Giai tri - giong "Vui Hoc Tin Hoc" */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div
+              onClick={() => setIsResourcesListOpen(true)}
+              className={`group relative ${THEME.purple.bg} rounded-3xl p-5 border-[3px] ${THEME.purple.border} ${THEME.purple.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer`}
+            >
+              <div className="flex items-start justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm transition-transform duration-150 group-hover:scale-110 group-hover:rotate-3">
+                  <Video className="w-6 h-6 text-white" />
+                </div>
+                <span className="text-3xl leading-none">🎬</span>
+              </div>
+              <h3 className={`text-lg font-extrabold ${THEME.purple.title} mt-4`}>Học liệu số</h3>
+              <p className="text-xs text-slate-600 mt-1.5 font-medium">
+                Video bài giảng và trang web học tập thú vị cho Khối {selectedGrade}
+              </p>
               <button
-                onClick={() => setIsResourcesListOpen(true)}
-                className="px-5 sm:px-6 py-3.5 bg-white/20 hover:bg-white/30 text-white rounded-full font-bold text-xs sm:text-sm backdrop-blur-xs transition-all flex items-center gap-2 cursor-pointer"
+                className={`mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${THEME.purple.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5`}
               >
-                <Video className="w-4 h-4" />
-                <span>Học liệu số</span>
+                <span>Khám phá ngay</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </button>
+            </div>
 
-              {/* Games button */}
+            <div
+              onClick={() => setIsGameModalOpen(true)}
+              className={`group relative ${THEME.orange.bg} rounded-3xl p-5 border-[3px] ${THEME.orange.border} ${THEME.orange.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer`}
+            >
+              <div className="flex items-start justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm transition-transform duration-150 group-hover:scale-110 group-hover:rotate-3">
+                  <Gamepad2 className="w-6 h-6 text-white" />
+                </div>
+                <span className="text-3xl leading-none">🎮</span>
+              </div>
+              <h3 className={`text-lg font-extrabold ${THEME.orange.title} mt-4`}>Giải trí</h3>
+              <p className="text-xs text-slate-600 mt-1.5 font-medium">
+                Trò chơi vui nhộn để thư giãn sau giờ học căng thẳng
+              </p>
               <button
-                onClick={() => setIsGameModalOpen(true)}
-                className="px-5 sm:px-6 py-3.5 bg-white/20 hover:bg-white/30 text-white rounded-full font-bold text-xs sm:text-sm backdrop-blur-xs transition-all flex items-center gap-2 cursor-pointer"
+                className={`mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${THEME.orange.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5`}
               >
-                <Gamepad2 className="w-4 h-4" />
-                <span>Giải trí</span>
+                <span>Chơi ngay</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </button>
             </div>
           </div>
@@ -572,11 +630,14 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isTopicPickerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-sky-50 to-blue-50 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#bfdbfe] w-full max-w-md overflow-hidden">
+            <div className="p-6 bg-gradient-to-r from-[#eaf2ff] to-[#dbeafe] border-b-2 border-[#bfdbfe] flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-slate-800 text-base">Chọn chủ đề thi</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="font-extrabold text-slate-800 text-base flex items-center gap-1.5">
+                  <span>🧠</span>
+                  <span>Chọn chủ đề thi</span>
+                </h3>
+                <p className="text-xs text-slate-500 font-semibold">
                   Khối {selectedGrade} - Chọn đúng 1 chủ đề để bắt đầu làm bài
                 </p>
               </div>
@@ -594,11 +655,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   key={topic.id}
                   type="button"
                   onClick={() => handleChooseTopic(topic.id)}
-                  className="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50/60 transition-all flex items-center justify-between gap-3 cursor-pointer"
+                  className="w-full text-left p-4 rounded-2xl border-[3px] border-slate-200 hover:border-sky-500 hover:bg-sky-50/60 transition-all flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <h4 className="font-bold text-sm text-slate-800 truncate">{topic.name}</h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{topic.questionCount} câu hỏi</p>
+                    <h4 className="font-extrabold text-sm text-slate-800 truncate">{topic.name}</h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5 font-semibold">{topic.questionCount} câu hỏi</p>
                   </div>
                   <ArrowRight className="w-4 h-4 text-sky-500 shrink-0" />
                 </button>
@@ -613,18 +674,18 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isNameModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#bfdbfe] w-full max-w-md overflow-hidden">
             {/* Modal Header */}
-            <div className="p-6 bg-gradient-to-r from-sky-50 to-blue-50 border-b border-slate-100 flex items-center justify-between">
+            <div className="p-6 bg-gradient-to-r from-[#eaf2ff] to-[#dbeafe] border-b-2 border-[#bfdbfe] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-2xl bg-sky-600 text-white flex items-center justify-center font-bold shadow-[0_2px_0_0_#0369a1]">
                   📝
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-800 text-base">
+                  <h3 className="font-extrabold text-slate-800 text-base">
                     Thông tin học sinh làm bài
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 font-semibold">
                     Bài thi trắc nghiệm Tin học - Khối {selectedGrade}
                   </p>
                 </div>
@@ -640,11 +701,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             {/* Form */}
             <form onSubmit={handleStartExam} className="p-6 space-y-4">
               {/* Chuyển đổi: học sinh trong lớp <-> thí sinh tự do */}
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              <div className="flex items-center bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
                 <button
                   type="button"
                   onClick={() => setIsFreeEntry(false)}
-                  className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-xl transition-all cursor-pointer ${
                     !isFreeEntry ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500'
                   }`}
                 >
@@ -653,7 +714,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsFreeEntry(true)}
-                  className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-xl transition-all cursor-pointer ${
                     isFreeEntry ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500'
                   }`}
                 >
@@ -664,7 +725,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {isFreeEntry ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
                       Họ và tên của em <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -672,13 +733,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       value={freeStudentName}
                       onChange={(e) => setFreeStudentName(e.target.value)}
                       placeholder="Nhập họ và tên của em"
-                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-500 bg-white"
+                      className="w-full px-4 py-2.5 text-sm border-2 border-slate-200 rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-sky-500 bg-white"
                       required
                       autoFocus
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
                       Trường của em
                     </label>
                     <input
@@ -686,13 +747,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       value={freeSchoolName}
                       onChange={(e) => setFreeSchoolName(e.target.value)}
                       placeholder="Nhập tên trường của em"
-                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-500 bg-white"
+                      className="w-full px-4 py-2.5 text-sm border-2 border-slate-200 rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-sky-500 bg-white"
                     />
                   </div>
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
                     Em là bạn nào trong lớp? <span className="text-rose-500">*</span>
                   </label>
                   {rosterStudents.length > 0 ? (
@@ -701,7 +762,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       <select
                         value={studentName}
                         onChange={(e) => setStudentName(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-500 bg-white appearance-none"
+                        className="w-full pl-10 pr-4 py-2.5 text-sm border-2 border-slate-200 rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-sky-500 bg-white appearance-none"
                         required
                         autoFocus
                       >
@@ -714,7 +775,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </select>
                     </div>
                   ) : (
-                    <div className="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+                    <div className="p-3 bg-rose-50 rounded-2xl border-2 border-rose-200 text-rose-700 text-xs flex items-start gap-2 font-semibold">
                       <AlertTriangle className="w-4 h-4 shrink-0 text-rose-500 mt-0.5" />
                       <p>
                         Lớp này chưa có danh sách học sinh nên chưa thể làm bài. Em báo Thầy/Cô thêm danh sách lớp trước nhé, hoặc chọn "Thí sinh tự do" ở trên!
@@ -724,7 +785,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 </div>
               )}
 
-              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
+              <div className="p-3 bg-amber-50 rounded-2xl border-2 border-amber-200 text-amber-800 text-xs flex items-start gap-2 font-semibold">
                 <Sparkles className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
                 <p>
                   Bài thi có <strong>15 phút</strong> làm bài. Điểm số của em sẽ tự động được gửi về bảng điểm của Thầy Cô!
@@ -735,14 +796,14 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsNameModalOpen(false)}
-                  className="flex-1 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                  className="flex-1 py-2.5 text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-2xl transition-colors"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={isFreeEntry ? !freeStudentName.trim() : !studentName.trim() || rosterStudents.length === 0}
-                  className="flex-1 py-2.5 bg-[#ea580c] hover:bg-[#c2410c] disabled:opacity-40 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2.5 bg-[#ea580c] hover:bg-[#c2410c] disabled:opacity-40 text-white text-xs font-extrabold rounded-2xl shadow-[0_3px_0_0_#9a3412] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>Vào thi ngay</span>
                   <ArrowRight className="w-4 h-4" />
@@ -759,20 +820,20 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {currentView === 'quiz_active' && activeQuizList.length > 0 && (
         <div className="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-4">
           {/* Top Bar with Timer & Progress */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
+          <div className="bg-white p-4 rounded-2xl border-[3px] border-[#bfdbfe] shadow-2xs flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs">
+              <div className="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-xs">
                 K{selectedGrade}
               </div>
               <div>
-                <p className="text-xs text-slate-400">Học sinh:</p>
-                <p className="font-bold text-xs text-slate-800">{studentName}</p>
+                <p className="text-xs text-slate-400 font-semibold">Học sinh:</p>
+                <p className="font-extrabold text-xs text-slate-800">{studentName}</p>
               </div>
             </div>
 
             {/* Timer countdown */}
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-extrabold ${
                 timeRemaining <= 60
                   ? 'bg-rose-500 text-white animate-pulse'
                   : 'bg-slate-900 text-emerald-400'
@@ -789,7 +850,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 }
               }}
               disabled={isSubmittingExam}
-              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-2xs cursor-pointer transition-colors disabled:opacity-50"
+              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-[0_2px_0_0_#047857] active:shadow-none active:translate-y-0.5 cursor-pointer transition-all disabled:opacity-50"
             >
               {isSubmittingExam ? 'Đang nộp...' : 'Nộp bài thi'}
             </button>
@@ -797,19 +858,19 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
           {/* Question Card */}
           {activeQuizList[currentQIndex] && (
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-              <div className="flex items-center justify-between text-xs text-slate-400 border-b border-slate-100 pb-3">
-                <span className="font-semibold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-md">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border-[3px] border-[#bfdbfe] shadow-sm space-y-6">
+              <div className="flex items-center justify-between text-xs text-slate-400 border-b-2 border-slate-100 pb-3">
+                <span className="font-extrabold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">
                   Câu hỏi {currentQIndex + 1} / {activeQuizList.length}
                 </span>
               </div>
 
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed">
                 {activeQuizList[currentQIndex].content}
               </h3>
 
               {activeQuizList[currentQIndex].imageUrl && (
-                <div className="rounded-2xl overflow-hidden border border-slate-200 max-h-72 flex items-center justify-center bg-slate-50">
+                <div className="rounded-2xl overflow-hidden border-2 border-slate-200 max-h-72 flex items-center justify-center bg-slate-50">
                   <img
                     src={activeQuizList[currentQIndex].imageUrl}
                     alt="Hình minh họa câu hỏi"
@@ -835,14 +896,14 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         }));
                         soundManager.playTick();
                       }}
-                      className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 cursor-pointer ${
+                      className={`w-full text-left p-4 rounded-2xl border-[3px] transition-all flex items-center gap-3.5 cursor-pointer ${
                         isSelected
-                          ? 'border-sky-500 bg-sky-50/80 text-sky-950 font-semibold ring-2 ring-sky-200'
+                          ? 'border-sky-500 bg-sky-50/80 text-sky-950 font-bold ring-2 ring-sky-200'
                           : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700'
                       }`}
                     >
                       <div
-                        className={`w-8 h-8 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-8 h-8 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 transition-colors ${
                           isSelected
                             ? 'bg-sky-600 text-white shadow-xs'
                             : 'bg-slate-100 text-slate-600'
@@ -857,12 +918,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               </div>
 
               {/* Navigation buttons */}
-              <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-4 border-t-2 border-slate-100">
                 <button
                   type="button"
                   onClick={() => setCurrentQIndex((prev) => Math.max(0, prev - 1))}
                   disabled={currentQIndex === 0}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors flex items-center gap-1.5"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Câu trước</span>
@@ -875,7 +936,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setCurrentQIndex(idx)}
-                      className={`w-7 h-7 rounded-lg text-xs font-bold transition-all ${
+                      className={`w-7 h-7 rounded-lg text-xs font-extrabold transition-all ${
                         currentQIndex === idx
                           ? 'bg-sky-600 text-white ring-2 ring-sky-300'
                           : studentAnswers[idx] !== undefined
@@ -892,7 +953,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   <button
                     type="button"
                     onClick={() => setCurrentQIndex((prev) => Math.min(activeQuizList.length - 1, prev + 1))}
-                    className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 shadow-[0_2px_0_0_#0369a1] active:shadow-none active:translate-y-0.5"
                   >
                     <span>Câu sau</span>
                     <ChevronRight className="w-4 h-4" />
@@ -902,7 +963,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     type="button"
                     onClick={handleSubmitExam}
                     disabled={isSubmittingExam}
-                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs disabled:opacity-50"
+                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold transition-all shadow-[0_2px_0_0_#047857] active:shadow-none active:translate-y-0.5 disabled:opacity-50"
                   >
                     {isSubmittingExam ? 'Đang nộp...' : 'Nộp bài'}
                   </button>
@@ -918,44 +979,44 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {currentView === 'quiz_result' && latestSubmission && (
         <div className="flex-1 max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl text-center space-y-6 animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border-4 border-amber-200 shadow-xl text-center space-y-6 animate-in zoom-in-95 duration-200">
             {/* Trophy Icon */}
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-50 text-amber-500 border-4 border-amber-200 shadow-lg mx-auto">
               <Trophy className="w-10 h-10" />
             </div>
 
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
-                Đã nộp bài thành công
+              <span className="text-xs uppercase font-extrabold tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                🎉 Đã nộp bài thành công
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
                 Chúc mừng em {latestSubmission.studentName}!
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <p className="text-xs sm:text-sm text-slate-500 mt-1 font-semibold">
                 Lớp {latestSubmission.className || 'Tự do'} · Môn Tin học Khối {latestSubmission.grade}
               </p>
             </div>
 
             {/* Score Showcase */}
-            <div className="grid grid-cols-3 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
-              <div className="p-3 bg-white rounded-xl shadow-2xs">
-                <p className="text-[11px] text-slate-400 font-medium">Điểm số</p>
+            <div className="grid grid-cols-3 gap-3 p-4 bg-slate-50 rounded-2xl border-2 border-slate-200/80">
+              <div className="p-3 bg-white rounded-2xl shadow-2xs border-2 border-sky-100">
+                <p className="text-[11px] text-slate-400 font-bold">Điểm số</p>
                 <p className="text-2xl sm:text-3xl font-black text-sky-600">
                   {latestSubmission.score}
                   <span className="text-xs text-slate-400 font-normal"> / 10</span>
                 </p>
               </div>
 
-              <div className="p-3 bg-white rounded-xl shadow-2xs">
-                <p className="text-[11px] text-slate-400 font-medium">Số câu đúng</p>
+              <div className="p-3 bg-white rounded-2xl shadow-2xs border-2 border-emerald-100">
+                <p className="text-[11px] text-slate-400 font-bold">Số câu đúng</p>
                 <p className="text-2xl sm:text-3xl font-black text-emerald-600">
                   {latestSubmission.correctAnswers}
                   <span className="text-xs text-slate-400 font-normal"> / {latestSubmission.totalQuestions}</span>
                 </p>
               </div>
 
-              <div className="p-3 bg-white rounded-xl shadow-2xs">
-                <p className="text-[11px] text-slate-400 font-medium">Thời gian làm</p>
+              <div className="p-3 bg-white rounded-2xl shadow-2xs border-2 border-indigo-100">
+                <p className="text-[11px] text-slate-400 font-bold">Thời gian làm</p>
                 <p className="text-xl sm:text-2xl font-black text-indigo-600 mt-1">
                   {formatTime(latestSubmission.durationSeconds)}
                 </p>
@@ -964,12 +1025,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
             {/* Classification banner */}
             <div
-              className={`p-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 ${
+              className={`p-4 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 border-2 ${
                 latestSubmission.score >= 9
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   : latestSubmission.score >= 5
-                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  ? 'bg-blue-50 text-blue-800 border-blue-200'
+                  : 'bg-amber-50 text-amber-800 border-amber-200'
               }`}
             >
               <Award className="w-5 h-5 shrink-0" />
@@ -985,7 +1046,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             {/* Lưu ý: không hiện lại đáp án đúng từng câu ở đây để tránh lộ đề cho bạn làm sau */}
             {(
               <div className="text-left pt-2">
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500 text-center">
+                <div className="p-3 bg-slate-50 rounded-2xl border-2 border-slate-200 text-xs text-slate-500 text-center font-semibold">
                   Đáp án chi tiết sẽ được Thầy Cô công bố trên lớp để tránh lộ đề cho các bạn làm sau nhé!
                 </div>
               </div>
@@ -997,13 +1058,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 onClick={() => {
                   setCurrentView('hub');
                 }}
-                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold rounded-2xl transition-colors cursor-pointer"
               >
                 Về trang chủ học sinh
               </button>
               <button
                 onClick={handlePrepareQuiz}
-                className="flex-1 py-3 bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 py-3 bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold rounded-2xl shadow-[0_3px_0_0_#9a3412] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Luyện tập lại bài này</span>
@@ -1018,12 +1079,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isResourcesListOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-sky-50">
+          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#ddd6fe] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="p-5 border-b-2 border-[#ddd6fe] flex items-center justify-between bg-[#f5f0ff]">
               <div className="flex items-center gap-2">
-                <Video className="w-5 h-5 text-sky-600" />
-                <h3 className="font-bold text-slate-800 text-base">
-                  Kho Học liệu số Tin học - Khối {selectedGrade}
+                <Video className="w-5 h-5 text-[#6d28d9]" />
+                <h3 className="font-extrabold text-slate-800 text-base">
+                  🎬 Kho Học liệu số Tin học - Khối {selectedGrade}
                 </h3>
               </div>
               <button
@@ -1036,7 +1097,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
             <div className="p-6 overflow-y-auto space-y-4">
               {activeVideosList.length === 0 && activeLinksList.length === 0 ? (
-                <div className="text-center py-8 text-slate-400 text-xs">
+                <div className="text-center py-8 text-slate-400 text-xs font-semibold">
                   Chưa có học liệu nào cho Khối {selectedGrade}. Thầy cô sẽ tải lên sớm!
                 </div>
               ) : (
@@ -1044,7 +1105,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {activeVideosList.map((res) => (
                     <div
                       key={res.id}
-                      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-sky-300 transition-all flex flex-col justify-between"
+                      className="bg-white rounded-2xl border-[3px] border-[#ddd6fe] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#a78bfa] transition-all flex flex-col justify-between"
                     >
                       <div
                         onClick={() => setActiveResourceModal(res)}
@@ -1057,16 +1118,16 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           referrerPolicy="no-referrer"
                         />
                         <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                          <div className="w-11 h-11 rounded-full bg-white/90 text-sky-600 flex items-center justify-center shadow-lg">
-                            <Play className="w-4.5 h-4.5 fill-sky-600 ml-0.5" />
+                          <div className="w-11 h-11 rounded-full bg-white/90 text-[#6d28d9] flex items-center justify-center shadow-lg">
+                            <Play className="w-4.5 h-4.5 fill-[#6d28d9] ml-0.5" />
                           </div>
                         </div>
                       </div>
                       <div className="p-3.5 space-y-2">
-                        <h4 className="font-bold text-slate-800 text-xs line-clamp-1">{res.title}</h4>
+                        <h4 className="font-extrabold text-slate-800 text-xs line-clamp-1">{res.title}</h4>
                         <button
                           onClick={() => setActiveResourceModal(res)}
-                          className="w-full px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+                          className="w-full px-3 py-1.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_2px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
                         >
                           <Play className="w-3.5 h-3.5 fill-white" />
                           <span>Xem bài giảng</span>
@@ -1078,10 +1139,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {activeLinksList.map((link) => (
                     <div
                       key={link.id}
-                      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-sky-300 transition-all flex flex-col justify-between"
+                      className="bg-white rounded-2xl border-[3px] border-[#ddd6fe] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#a78bfa] transition-all flex flex-col justify-between"
                     >
                       <a href={link.url} target="_blank" rel="noopener noreferrer">
-                        <div className="relative aspect-video w-full bg-sky-50 overflow-hidden cursor-pointer flex items-center justify-center">
+                        <div className="relative aspect-video w-full bg-[#f5f0ff] overflow-hidden cursor-pointer flex items-center justify-center">
                           {link.thumbnailUrl ? (
                             <img
                               src={link.thumbnailUrl}
@@ -1090,17 +1151,17 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
-                            <ExternalLink className="w-12 h-12 text-sky-300" />
+                            <ExternalLink className="w-12 h-12 text-[#c4b5fd]" />
                           )}
                         </div>
                       </a>
                       <div className="p-3.5 space-y-2">
-                        <h4 className="font-bold text-slate-800 text-xs line-clamp-1">{link.title}</h4>
+                        <h4 className="font-extrabold text-slate-800 text-xs line-clamp-1">{link.title}</h4>
                         <a
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+                          className="w-full px-3 py-1.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_2px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Mở link</span>
@@ -1118,9 +1179,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* Video Player Modal */}
       {activeResourceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#ddd6fe] w-full max-w-2xl overflow-hidden">
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
-              <h4 className="font-bold text-sm truncate">{activeResourceModal.title}</h4>
+              <h4 className="font-extrabold text-sm truncate">{activeResourceModal.title}</h4>
               <button
                 onClick={() => setActiveResourceModal(null)}
                 className="text-slate-400 hover:text-white"
@@ -1164,15 +1225,15 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* Mini Game Modal */}
       {isGameModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#fde68a] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="p-4 sm:p-5 border-b-2 border-[#fde68a] flex items-center justify-between bg-[#fff7e8]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold">
                   🎮
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-800 text-base">Góc Giải Trí Tin Học</h3>
-                  <p className="text-[11px] text-slate-500">
+                  <h3 className="font-extrabold text-slate-800 text-base">Góc Giải Trí Tin Học</h3>
+                  <p className="text-[11px] text-slate-500 font-semibold">
                     Trò chơi luyện gõ 10 ngón phím và thử thách trí tuệ máy tính vui nhộn
                   </p>
                 </div>
@@ -1188,10 +1249,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             <div className="p-6 overflow-y-auto space-y-4">
               {activeGamesList.length === 0 ? (
                 <div className="text-center py-8 space-y-3">
-                  <div className="w-14 h-14 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto text-2xl">
+                  <div className="w-14 h-14 rounded-full bg-[#fff7e8] text-[#d97706] flex items-center justify-center mx-auto text-2xl">
                     🕹️
                   </div>
-                  <p className="text-slate-500 text-xs">
+                  <p className="text-slate-500 text-xs font-semibold">
                     Hiện chưa có trò chơi nào được kích hoạt. Hãy đón chờ thầy cô mở game nhé!
                   </p>
                 </div>
@@ -1200,7 +1261,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {activeGamesList.map((game) => (
                     <div
                       key={game.id}
-                      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-purple-300 transition-all flex flex-col justify-between"
+                      className="bg-white rounded-2xl border-[3px] border-[#fde68a] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#fbbf24] transition-all flex flex-col justify-between"
                     >
                       <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
                         <img
@@ -1214,7 +1275,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         />
                       </div>
                       <div className="p-3.5 space-y-2">
-                        <h4 className="font-bold text-slate-800 text-xs line-clamp-1">{game.title}</h4>
+                        <h4 className="font-extrabold text-slate-800 text-xs line-clamp-1">{game.title}</h4>
                         <button
                           onClick={() => {
                             if (!game.url) {
@@ -1228,7 +1289,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               alert('Không thể mở trò chơi: Địa chỉ web không hợp lệ.');
                             }
                           }}
-                          className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                          className="w-full py-2 bg-[#d97706] hover:bg-[#b45309] text-white rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_2px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Chơi trò chơi</span>
@@ -1240,10 +1301,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               )}
             </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+            <div className="p-4 bg-[#fff7e8] border-t-2 border-[#fde68a] flex items-center justify-end">
               <button
                 onClick={() => setIsGameModalOpen(false)}
-                className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-extrabold transition-colors cursor-pointer"
               >
                 Đóng
               </button>

@@ -136,58 +136,58 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fff0f3] p-5 rounded-3xl border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0070F3] bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
-              Hộp công cụ tiện ích
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#be123c] bg-white px-2.5 py-0.5 rounded-full border-2 border-[#fecdd3]">
+              🧰 Hộp công cụ tiện ích
             </span>
             <span className="text-xs text-slate-400">·</span>
             <span className="text-xs text-slate-500 font-medium">Hỗ trợ giảng dạy & Đánh giá</span>
           </div>
-          <h2 className="text-2xl font-black text-slate-900 mt-1">Tiện ích giảng dạy</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-2xl font-extrabold text-[#be123c] mt-1">🧰 Tiện ích giảng dạy</h2>
+          <p className="text-xs text-slate-600 mt-0.5 font-medium">
             Thẻ nhận xét học sinh tự động (Excel), đồng hồ đếm ngược và liên kết tiện ích
           </p>
         </div>
 
         {/* Tab switchers - Thẻ Nhận xét (Excel) placed first and prominent */}
-        <div className="flex items-center flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80">
+        <div className="flex items-center flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#fecdd3]">
           <button
             onClick={() => setActiveTab('comments')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'comments'
-                ? 'bg-white text-[#0070F3] shadow-sm ring-2 ring-blue-100'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                ? 'bg-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                : 'text-slate-600 hover:text-[#be123c] hover:bg-rose-50'
             }`}
           >
-            <Award className="w-4 h-4 text-[#0070F3]" />
+            <Award className="w-4 h-4" />
             <span>Thẻ Nhận xét (Excel)</span>
-            <span className="text-[10px] bg-blue-100 text-[#0070F3] px-1.5 py-0.5 rounded-full font-black">
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${activeTab === 'comments' ? 'bg-white/25 text-white' : 'bg-rose-100 text-[#be123c]'}`}>
               Tự động
             </span>
           </button>
           <button
             onClick={() => setActiveTab('timer')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'timer'
-                ? 'bg-white text-rose-600 shadow-sm ring-2 ring-rose-100'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                ? 'bg-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                : 'text-slate-600 hover:text-[#be123c] hover:bg-rose-50'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>Đồng hồ đếm ngược</span>
+            <span>⏰ Đồng hồ đếm ngược</span>
           </button>
           <button
             onClick={() => setActiveTab('links')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'links'
-                ? 'bg-white text-indigo-600 shadow-sm ring-2 ring-indigo-100'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                ? 'bg-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                : 'text-slate-600 hover:text-[#be123c] hover:bg-rose-50'
             }`}
           >
             <Link2 className="w-3.5 h-3.5" />
-            <span>Liên kết tiện ích</span>
+            <span>🔗 Liên kết tiện ích</span>
           </button>
         </div>
       </div>
@@ -195,13 +195,13 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
       {/* TAB 1: COUNTDOWN TIMER */}
       {activeTab === 'timer' && (
         <div
-          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs flex flex-col items-center transition-all bg-gradient-to-br from-indigo-50 via-fuchsia-50 to-amber-50 ${
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center transition-all bg-gradient-to-br from-rose-50 via-fuchsia-50 to-amber-50 ${
             isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none p-12 justify-center' : ''
           }`}
         >
           <div className="w-full flex items-center justify-between mb-4">
-            <span className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-500 bg-clip-text text-transparent">
-              ĐỒNG HỒ ĐẾM NGƯỢC LỚP HỌC
+            <span className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-[#e11d48] via-fuchsia-500 to-amber-500 bg-clip-text text-transparent">
+              ⏰ ĐỒNG HỒ ĐẾM NGƯỢC LỚP HỌC
             </span>
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
@@ -238,10 +238,10 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsTimerRunning(!isTimerRunning)}
-              className={`px-8 py-3.5 rounded-2xl text-white font-bold text-base shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer ${
+              className={`px-8 py-3.5 rounded-2xl text-white font-extrabold text-base shadow-[0_4px_0_0_rgba(0,0,0,0.18)] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer ${
                 isTimerRunning
                   ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600'
-                  : 'bg-gradient-to-r from-fuchsia-600 to-rose-600 hover:from-fuchsia-700 hover:to-rose-700'
+                  : 'bg-gradient-to-r from-fuchsia-600 to-[#e11d48] hover:from-fuchsia-700 hover:to-[#be123c]'
               }`}
             >
               {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-white" />}
@@ -253,7 +253,7 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                 setIsTimerRunning(false);
                 setTimerSeconds(initialSeconds);
               }}
-              className="p-3.5 rounded-2xl bg-white/80 hover:bg-white text-slate-700 transition-colors shadow-2xs border border-slate-200"
+              className="p-3.5 rounded-2xl bg-white hover:bg-rose-50 text-[#be123c] transition-colors shadow-[0_3px_0_0_rgba(0,0,0,0.1)] active:shadow-none active:translate-y-0.5 border-2 border-[#fecdd3]"
               title="Đặt lại thời gian ban đầu"
             >
               <RotateCcw className="w-5 h-5" />
@@ -278,10 +278,10 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                 <button
                   key={p.val}
                   onClick={() => handleSetTimer(p.val)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                     initialSeconds === p.val && !isTimerRunning
-                      ? 'bg-gradient-to-r from-fuchsia-500 to-amber-500 text-white shadow-sm'
-                      : 'bg-white/70 text-slate-600 hover:bg-white border border-slate-200'
+                      ? 'bg-gradient-to-r from-fuchsia-500 to-[#e11d48] text-white shadow-sm'
+                      : 'bg-white text-slate-600 hover:bg-rose-50 border-2 border-[#fecdd3]'
                   }`}
                 >
                   {p.label}
@@ -325,14 +325,14 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
             onCancel={editingLink ? () => setEditingLink(null) : undefined}
           />
 
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs space-y-4">
-            <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-indigo-600" />
-              <span>Danh sách liên kết web tiện ích đã lưu</span>
+          <div className="bg-[#fff0f3] rounded-3xl p-6 border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] space-y-4">
+            <h3 className="font-extrabold text-[#be123c] text-sm flex items-center gap-2">
+              <Link2 className="w-4 h-4" />
+              <span>🔗 Danh sách liên kết web tiện ích đã lưu</span>
             </h3>
 
             {utilityLinks.length === 0 ? (
-              <p className="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+              <p className="text-center py-8 text-xs text-slate-500 font-medium bg-white border-2 border-dashed border-[#fecdd3] rounded-2xl">
                 Chưa có liên kết tiện ích nào được lưu. Hãy nhập liên kết ở biểu mẫu phía trên.
               </p>
             ) : (
@@ -340,7 +340,7 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                 {utilityLinks.map((link) => (
                   <div
                     key={link.id}
-                    className="rounded-2xl border border-slate-200 hover:border-indigo-300 bg-white hover:shadow-xs transition-all flex flex-col justify-between overflow-hidden"
+                    className="rounded-2xl border-[3px] border-[#fecdd3] hover:border-[#fb7185] bg-white hover:shadow-[0_4px_0_0_rgba(0,0,0,0.06)] transition-all flex flex-col justify-between overflow-hidden"
                   >
                     <a
                       href={link.url}
@@ -357,14 +357,14 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-indigo-50">
-                          <ExternalLink className="w-6 h-6 text-indigo-400" />
+                        <div className="w-full h-full flex items-center justify-center bg-rose-50">
+                          <ExternalLink className="w-6 h-6 text-[#fb7185]" />
                         </div>
                       )}
                     </a>
 
                     <div className="p-4">
-                      <h4 className="font-bold text-slate-800 text-xs leading-snug line-clamp-2">
+                      <h4 className="font-extrabold text-slate-800 text-xs leading-snug line-clamp-2">
                         {link.title}
                       </h4>
                       <p className="text-[11px] text-slate-400 mt-1 truncate font-mono">
@@ -373,10 +373,10 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                     </div>
 
                     {isAdmin && (
-                      <div className="flex items-center justify-end gap-3 px-4 pb-3 pt-1 border-t border-slate-100">
+                      <div className="flex items-center justify-end gap-3 px-4 pb-3 pt-1 border-t-2 border-rose-100">
                         <button
                           onClick={() => setEditingLink(link)}
-                          className="text-[11px] font-bold text-indigo-500 hover:text-indigo-700 flex items-center gap-1 cursor-pointer"
+                          className="text-[11px] font-extrabold text-[#e11d48] hover:text-[#be123c] flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Sửa</span>
@@ -389,7 +389,7 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                               fetchUtilityLinks();
                             }
                           }}
-                          className="text-[11px] font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
+                          className="text-[11px] font-extrabold text-rose-700 hover:text-rose-900 flex items-center gap-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Xóa</span>

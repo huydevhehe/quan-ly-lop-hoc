@@ -102,11 +102,13 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-      <div className="flex items-center gap-2 text-slate-800 font-bold text-xs pb-1">
-        <Link2 className="w-4 h-4 text-emerald-600" />
+    <form onSubmit={handleSubmit} className="bg-[#eef2ff] border-[3px] border-indigo-200 rounded-3xl p-4 space-y-3">
+      <div className="flex items-center gap-2 text-indigo-700 font-extrabold text-xs pb-1">
+        <span className="w-7 h-7 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0">
+          <Link2 className="w-3.5 h-3.5 text-white" />
+        </span>
         <span>
-          {isEditing ? 'Sửa liên kết trang web' : 'Lưu liên kết trang web'}{' '}
+          🔗 {isEditing ? 'Sửa liên kết trang web' : 'Lưu liên kết trang web'}{' '}
           {type === 'video' ? 'bài giảng' : 'tiện ích / tài liệu'}
         </span>
       </div>
@@ -222,7 +224,7 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
         <button
           type="submit"
           disabled={isSaving}
-          className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wide flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-50 disabled:shadow-none"
         >
           {isSaving ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

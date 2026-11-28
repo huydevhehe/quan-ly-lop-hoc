@@ -197,7 +197,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       return;
     }
     const target = accounts.find((a) => a.id === id);
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa tài khoản "${target?.fullName || id}" (${target?.username}) không? Hành động này không thể hoàn tác.`)) {
+    if (!window.confirm(`Bạn có chắc chắn muốn xóa tài khoản "${target?.fullName || id}" (${displayUsername(target?.username || '')}) không? Hành động này không thể hoàn tác.`)) {
       return;
     }
     const result = await adminService.deleteStaffAccount(id);
@@ -255,7 +255,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
     const email = newUsername.includes('@') ? newUsername.trim() : `${newUsername.trim().toLowerCase()}@qllh.edu.vn`;
 
-    if (accounts.some((a) => a.username.toLowerCase() === email.toLowerCase())) {
+    if (accounts.some((a) => displayUsername(a.username).toLowerCase() === newUsername.trim().toLowerCase())) {
       alert('Tên đăng nhập này đã tồn tại! Vui lòng chọn tên khác.');
       return;
     }
@@ -317,107 +317,106 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fff1f0] p-5 rounded-3xl border-[3px] border-[#fecaca] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
-              Khu vực Quản trị tối cao
+            <span className="text-xs font-extrabold uppercase tracking-wider text-white bg-[#dc2626] px-2.5 py-1 rounded-full">
+              🔥 Khu vực Quản trị tối cao
             </span>
             <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs text-slate-500">Chỉ tài khoản Quản trị viên có quyền</span>
+            <span className="text-xs text-slate-500 font-medium">Chỉ tài khoản Quản trị viên có quyền</span>
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mt-1 flex items-center gap-2">
-            <span>Bảng Quản trị & Phân quyền</span>
-            <ShieldCheck className="w-6 h-6 text-rose-600" />
+          <h2 className="text-2xl font-extrabold text-[#b91c1c] mt-1.5 flex items-center gap-2">
+            <span>🛡️ Bảng Quản trị & Phân quyền</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5 font-medium">
             Tạo tài khoản giáo viên, phân quyền truy cập các mục cho Giáo viên
           </p>
         </div>
 
         {/* Tab selector */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+        <div className="flex items-center flex-wrap gap-1.5 bg-white/70 p-1.5 rounded-2xl border-2 border-[#fecaca]">
           <button
             onClick={() => setActiveTab('permissions')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'permissions' ? 'bg-white text-rose-600 shadow-2xs font-bold' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'permissions' ? 'bg-[#dc2626] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-slate-600 hover:bg-rose-50'
             }`}
           >
-            Quyền xem của Giáo viên
+            🎚️ Quyền xem
           </button>
           <button
             onClick={() => setActiveTab('accounts')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'accounts' ? 'bg-white text-blue-600 shadow-2xs font-bold' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'accounts' ? 'bg-[#2563eb] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-slate-600 hover:bg-blue-50'
             }`}
           >
-            Quản lý tài khoản ({accounts.length})
+            👥 Tài khoản ({accounts.length})
           </button>
           <button
             onClick={() => setActiveTab('schools')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'schools' ? 'bg-white text-purple-600 shadow-2xs font-bold' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'schools' ? 'bg-[#7c3aed] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-slate-600 hover:bg-purple-50'
             }`}
           >
-            Quản lý trường ({schools.length})
+            🏫 Trường ({schools.length})
           </button>
           <button
             onClick={() => setActiveTab('security')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'security' ? 'bg-white text-amber-600 shadow-2xs font-bold' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'security' ? 'bg-[#d97706] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-slate-600 hover:bg-amber-50'
             }`}
           >
-            Đổi mật khẩu Admin
+            🔑 Đổi mật khẩu
           </button>
         </div>
       </div>
 
       {saveToast && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-700 flex items-center gap-2 animate-in fade-in">
+        <div className="p-3 bg-emerald-50 border-2 border-emerald-200 rounded-2xl text-xs font-bold text-emerald-700 flex items-center gap-2 animate-in fade-in">
           <Check className="w-4 h-4 text-emerald-600" />
-          <span>Đã lưu cài đặt phân quyền cho Giáo viên thành công! Thay đổi có hiệu lực ngay lập tức.</span>
+          <span>✅ Đã lưu cài đặt phân quyền cho Giáo viên thành công! Thay đổi có hiệu lực ngay lập tức.</span>
         </div>
       )}
 
       {/* TAB 1: PERMISSION MATRIX CHO GIÁO VIÊN */}
       {activeTab === 'permissions' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-[3px] border-[#fecaca] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] space-y-6">
           <div>
-            <span className="text-xs font-bold text-rose-600 uppercase tracking-wider">
-              MA TRẬN PHÂN QUYỀN TRUY CẬP GIÁO VIÊN
+            <span className="text-xs font-extrabold text-[#b91c1c] uppercase tracking-wider">
+              🎚️ MA TRẬN PHÂN QUYỀN TRUY CẬP GIÁO VIÊN
             </span>
-            <h3 className="text-xl font-bold text-slate-900 mt-1">
+            <h3 className="text-xl font-extrabold text-slate-900 mt-1">
               Chỉ định các mục Giáo viên được phép xem và sử dụng khi truy cập
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1 font-medium">
               Khi tài khoản Giáo viên đăng nhập, các mục bạn TẮT ở đây sẽ bị ẩn khỏi thanh menu. Quản trị viên <strong>luôn có toàn quyền truy cập tất cả các mục</strong>.
             </p>
           </div>
 
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Permission item 1 */}
-            <div className="p-4 sm:p-5 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-              <div className="flex items-start gap-3.5 max-w-xl">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="p-4 sm:p-5 flex items-center justify-between rounded-2xl bg-[#eaf2ff] border-[3px] border-[#bfdbfe] hover:border-[#60a5fa] transition-colors">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#1d4ed8] text-white flex items-center justify-center shrink-0 shadow-sm">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Quản lý lớp học & Bảng sao thi đua
+                  <h4 className="font-extrabold text-[#1d4ed8] text-sm">
+                    🏫 Quản lý lớp học & Bảng sao thi đua
                   </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5 font-medium">
                     Cho phép giáo viên truy cập danh sách lớp, sơ đồ lớp học, điểm danh, cộng/trừ sao thi đua và quản lý điểm số.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => handleTogglePermission('canViewClassroom')}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  permissions.canViewClassroom ? 'bg-blue-600' : 'bg-slate-300'
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ml-2 ${
+                  permissions.canViewClassroom ? 'bg-[#2563eb]' : 'bg-slate-300'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
                     permissions.canViewClassroom ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -425,28 +424,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
 
             {/* Permission item 2 */}
-            <div className="p-4 sm:p-5 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-              <div className="flex items-start gap-3.5 max-w-xl">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="p-4 sm:p-5 flex items-center justify-between rounded-2xl bg-[#eafff4] border-[3px] border-[#a7f3d0] hover:border-[#34d399] transition-colors">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-sm">
                   <GraduationCap className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Câu hỏi trắc nghiệm Tin học
+                  <h4 className="font-extrabold text-[#047857] text-sm">
+                    🧠 Câu hỏi trắc nghiệm Tin học
                   </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5 font-medium">
                     Cho phép giáo viên quản lý ngân hàng câu hỏi, trình chiếu bài tập trên lớp và theo dõi lịch sử kết quả làm bài của học sinh.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => handleTogglePermission('canViewQuiz')}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  permissions.canViewQuiz ? 'bg-emerald-600' : 'bg-slate-300'
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ml-2 ${
+                  permissions.canViewQuiz ? 'bg-[#059669]' : 'bg-slate-300'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
                     permissions.canViewQuiz ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -454,28 +453,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
 
             {/* Permission item 3 */}
-            <div className="p-4 sm:p-5 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-              <div className="flex items-start gap-3.5 max-w-xl">
-                <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="p-4 sm:p-5 flex items-center justify-between rounded-2xl bg-[#f5f0ff] border-[3px] border-[#ddd6fe] hover:border-[#a78bfa] transition-colors">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#6d28d9] text-white flex items-center justify-center shrink-0 shadow-sm">
                   <Video className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Học liệu số (Video bài giảng Khối 1 - 5)
+                  <h4 className="font-extrabold text-[#6d28d9] text-sm">
+                    🎬 Học liệu số (Video bài giảng Khối 1 - 5)
                   </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5 font-medium">
                     Cho phép giáo viên truy cập thư viện video bài giảng điện tử và tải tài liệu/phiếu bài tập giảng dạy.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => handleTogglePermission('canViewResources')}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  permissions.canViewResources ? 'bg-purple-600' : 'bg-slate-300'
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ml-2 ${
+                  permissions.canViewResources ? 'bg-[#7c3aed]' : 'bg-slate-300'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
                     permissions.canViewResources ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -483,28 +482,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
 
             {/* Permission item 4 */}
-            <div className="p-4 sm:p-5 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-              <div className="flex items-start gap-3.5 max-w-xl">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="p-4 sm:p-5 flex items-center justify-between rounded-2xl bg-[#fff7e8] border-[3px] border-[#fde68a] hover:border-[#fbbf24] transition-colors">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#b45309] text-white flex items-center justify-center shrink-0 shadow-sm">
                   <Gamepad2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Khu giải trí & Trò chơi lớp học
+                  <h4 className="font-extrabold text-[#b45309] text-sm">
+                    🎮 Khu giải trí & Trò chơi lớp học
                   </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5 font-medium">
                     Cho phép giáo viên mở vòng quay may mắn, hộp quà bí mật và các trò chơi vận động giải trí cho học sinh trên lớp.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => handleTogglePermission('canViewGames')}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  permissions.canViewGames ? 'bg-amber-500' : 'bg-slate-300'
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ml-2 ${
+                  permissions.canViewGames ? 'bg-[#d97706]' : 'bg-slate-300'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
                     permissions.canViewGames ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -512,28 +511,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
 
             {/* Permission item 5 */}
-            <div className="p-4 sm:p-5 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-              <div className="flex items-start gap-3.5 max-w-xl">
-                <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="p-4 sm:p-5 flex items-center justify-between rounded-2xl bg-[#fff0f3] border-[3px] border-[#fecdd3] hover:border-[#fb7185] transition-colors sm:col-span-2">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#be123c] text-white flex items-center justify-center shrink-0 shadow-sm">
                   <Wrench className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Tiện ích giảng dạy (Đồng hồ chiếu bảng & Liên kết tiện ích)
+                  <h4 className="font-extrabold text-[#be123c] text-sm">
+                    🧰 Tiện ích giảng dạy (Đồng hồ chiếu bảng & Liên kết tiện ích)
                   </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5 font-medium">
                     Cho phép giáo viên sử dụng tiện ích đồng hồ đếm ngược chiếu bảng và lưu liên kết trang web tiện ích/tài liệu.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => handleTogglePermission('canViewUtilities')}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  permissions.canViewUtilities ? 'bg-rose-600' : 'bg-slate-300'
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ml-2 ${
+                  permissions.canViewUtilities ? 'bg-[#e11d48]' : 'bg-slate-300'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
                     permissions.canViewUtilities ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -545,16 +544,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* TAB 2: ACCOUNTS MANAGEMENT */}
       {activeTab === 'accounts' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-[3px] border-[#bfdbfe] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                DANH SÁCH TÀI KHOẢN NGƯỜI DÙNG
+              <span className="text-xs font-extrabold text-[#1d4ed8] uppercase tracking-wider">
+                👥 DANH SÁCH TÀI KHOẢN NGƯỜI DÙNG
               </span>
-              <h3 className="text-xl font-bold text-slate-900 mt-1">
+              <h3 className="text-xl font-extrabold text-slate-900 mt-1">
                 Tạo và quản lý tài khoản Giáo viên & Quản trị viên
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5 font-medium">
                 Cấp tài khoản có tên đăng nhập và mật khẩu riêng cho các thầy cô bộ môn
               </p>
             </div>
@@ -562,20 +561,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setShowAddAccountModal(true)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-4 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Thêm tài khoản Giáo viên</span>
+                <span>➕ Thêm tài khoản Giáo viên</span>
               </button>
             </div>
           </div>
 
           {/* Accounts Table */}
-          <div className="border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="border-[3px] border-[#bfdbfe] rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
+                  <tr className="bg-[#eaf2ff] border-b-2 border-[#bfdbfe] text-[#1d4ed8] font-extrabold uppercase tracking-wider">
                     <th className="py-3 px-4">Tên đăng nhập</th>
                     <th className="py-3 px-4">Họ và tên</th>
                     <th className="py-3 px-4">Vai trò</th>
@@ -586,7 +585,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {accounts.map((acc) => (
-                    <tr key={acc.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={acc.id} className="hover:bg-blue-50/40 transition-colors">
                       <td className="py-3.5 px-4 font-mono font-bold text-slate-800">
                         {displayUsername(acc.username)}
                       </td>
@@ -598,22 +597,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1 border-2 ${
                             acc.role === 'admin'
-                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                              ? 'bg-[#fff1f0] text-[#b91c1c] border-[#fecaca]'
                               : acc.role === 'teacher'
-                              ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                              : 'bg-blue-50 text-blue-700 border border-blue-200'
+                              ? 'bg-[#f5f0ff] text-[#6d28d9] border-[#ddd6fe]'
+                              : 'bg-[#eaf2ff] text-[#1d4ed8] border-[#bfdbfe]'
                           }`}
                         >
                           {acc.role === 'admin'
-                            ? 'Quản trị viên'
+                            ? '🛡️ Quản trị viên'
                             : acc.role === 'teacher'
-                            ? 'Giáo viên'
+                            ? '👨‍🏫 Giáo viên'
                             : 'Học sinh'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600">
+                      <td className="py-3.5 px-4 text-slate-600 font-medium">
                         {acc.role === 'teacher'
                           ? schools.find((s) => s.id === acc.schoolId)?.name || (
                               <span className="text-slate-400 italic">Chưa gán</span>
@@ -623,10 +622,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <td className="py-3.5 px-4 text-center">
                         <button
                           onClick={() => handleToggleAccountStatus(acc.id)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer border-2 ${
                             acc.status === 'active'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-rose-50 text-rose-700'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-rose-50 text-rose-700 border-rose-200'
                           }`}
                         >
                           {acc.status === 'active' ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
@@ -637,7 +636,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleStartEditAccount(acc)}
-                            className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-blue-600 hover:text-white hover:bg-blue-600 rounded-xl transition-colors cursor-pointer"
                             title="Sửa tài khoản này"
                           >
                             <Pencil className="w-4 h-4" />
@@ -645,7 +644,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           {acc.id !== currentUserId && acc.id !== 'u_admin' && (
                             <button
                               onClick={() => handleDeleteAccount(acc.id)}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-400 hover:text-white hover:bg-rose-600 rounded-xl transition-colors cursor-pointer"
                               title="Xóa tài khoản này"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -664,13 +663,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* TAB: QUẢN LÝ TRƯỜNG (multi-tenant) */}
       {activeTab === 'schools' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6 max-w-2xl mx-auto">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] space-y-6 max-w-2xl mx-auto">
           <div>
-            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider">
-              QUẢN LÝ TRƯỜNG
+            <span className="text-xs font-extrabold text-[#6d28d9] uppercase tracking-wider">
+              🏫 QUẢN LÝ TRƯỜNG
             </span>
-            <h3 className="text-xl font-bold text-slate-900 mt-1">Các trường trong hệ thống</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h3 className="text-xl font-extrabold text-slate-900 mt-1">Các trường trong hệ thống</h3>
+            <p className="text-xs text-slate-500 mt-0.5 font-medium">
               Mỗi giáo viên thuộc 1 trường và chỉ thấy lớp/học sinh của trường mình. Quản trị viên
               (bạn) luôn thấy toàn bộ dữ liệu của mọi trường.
             </p>
@@ -682,22 +681,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               value={newSchoolName}
               onChange={(e) => setNewSchoolName(e.target.value)}
               placeholder="Tên trường mới..."
-              className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl"
+              className="flex-1 px-3.5 py-2.5 text-sm border-[3px] border-[#ddd6fe] rounded-xl focus:outline-hidden focus:border-[#a78bfa]"
             />
             <button
               type="submit"
-              className="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl hover:bg-purple-700"
+              className="px-4 py-2.5 bg-[#7c3aed] text-white text-xs font-extrabold rounded-xl hover:bg-[#6d28d9] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
             >
-              + Thêm trường
+              ➕ Thêm trường
             </button>
           </form>
 
-          <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100">
+          <div className="border-[3px] border-[#ddd6fe] rounded-2xl divide-y divide-[#ede9fe] overflow-hidden">
             {schools.length === 0 ? (
-              <p className="py-6 px-4 text-center text-slate-400 text-xs">Chưa có trường nào.</p>
+              <p className="py-6 px-4 text-center text-slate-400 text-xs font-medium">Chưa có trường nào.</p>
             ) : (
               schools.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 py-3 px-4">
+                <div key={s.id} className="flex items-center justify-between gap-3 py-3 px-4 bg-[#f5f0ff]/40 hover:bg-[#f5f0ff] transition-colors">
                   {renamingSchoolId === s.id ? (
                     <form onSubmit={handleSaveRenameSchool} className="flex items-center gap-2 flex-1">
                       <input
@@ -705,7 +704,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         value={renamingSchoolName}
                         onChange={(e) => setRenamingSchoolName(e.target.value)}
                         autoFocus
-                        className="flex-1 px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg"
+                        className="flex-1 px-2.5 py-1.5 text-sm border-2 border-[#ddd6fe] rounded-lg"
                       />
                       <button type="submit" className="px-2.5 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg">
                         Lưu
@@ -720,10 +719,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </form>
                   ) : (
                     <>
-                      <span className="font-semibold text-slate-800 text-sm">{s.name}</span>
+                      <span className="font-extrabold text-[#6d28d9] text-sm">🏫 {s.name}</span>
                       <button
                         onClick={() => handleStartRenameSchool(s)}
-                        className="p-1.5 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-white hover:bg-[#7c3aed] rounded-xl transition-colors"
                         title="Đổi tên trường"
                       >
                         <Pencil className="w-4 h-4" />
@@ -739,23 +738,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* TAB 3: ADMIN SECURITY */}
       {activeTab === 'security' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs max-w-xl mx-auto space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-[3px] border-[#fde68a] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] max-w-xl mx-auto space-y-6">
           <div className="text-center space-y-1">
-            <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-2">
-              <Key className="w-6 h-6" />
+            <div className="w-14 h-14 bg-[#b45309] text-white rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-sm">
+              <Key className="w-7 h-7" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900">Đổi mật khẩu Quản trị viên</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-xl font-extrabold text-[#b45309]">🔑 Đổi mật khẩu Quản trị viên</h3>
+            <p className="text-xs text-slate-500 font-medium">
               Bảo vệ tài khoản Quản trị viên khi chia sẻ trang web cho học sinh
             </p>
           </div>
 
           {passwordChangeMsg && (
             <div
-              className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 ${
+              className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 border-2 ${
                 passwordChangeMsg.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-rose-50 text-rose-700 border-rose-200'
               }`}
             >
               {passwordChangeMsg.type === 'success' ? (
@@ -769,50 +768,50 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           <form onSubmit={handleChangeAdminPassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 mb-1">
                 Mật khẩu hiện tại
               </label>
               <input
                 type="password"
                 value={adminOldPassword}
                 onChange={(e) => setAdminOldPassword(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                className="w-full px-3.5 py-2.5 text-xs border-[3px] border-[#fde68a] rounded-xl focus:outline-hidden focus:border-[#fbbf24]"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 mb-1">
                 Mật khẩu mới của bạn
               </label>
               <input
                 type="password"
                 value={adminNewPassword}
                 onChange={(e) => setAdminNewPassword(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                className="w-full px-3.5 py-2.5 text-xs border-[3px] border-[#fde68a] rounded-xl focus:outline-hidden focus:border-[#fbbf24]"
                 placeholder="Nhập ít nhất 3 ký tự..."
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 mb-1">
                 Xác nhận lại mật khẩu mới
               </label>
               <input
                 type="password"
                 value={adminConfirmPassword}
                 onChange={(e) => setAdminConfirmPassword(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                className="w-full px-3.5 py-2.5 text-xs border-[3px] border-[#fde68a] rounded-xl focus:outline-hidden focus:border-[#fbbf24]"
                 required
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              className="w-full py-2.5 px-4 bg-[#d97706] hover:bg-[#b45309] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
             >
-              Cập nhật mật khẩu Quản trị
+              🔑 Cập nhật mật khẩu Quản trị
             </button>
           </form>
         </div>
@@ -821,16 +820,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Add Account Modal */}
       {showAddAccountModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-blue-600" />
-                <span>Thêm tài khoản người dùng mới</span>
+          <div className="bg-white rounded-3xl shadow-xl border-[3px] border-[#bfdbfe] w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b-2 border-slate-100">
+              <h3 className="font-extrabold text-[#1d4ed8] text-base flex items-center gap-2">
+                <UserPlus className="w-5 h-5" />
+                <span>➕ Thêm tài khoản người dùng mới</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddAccountModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-slate-400 hover:text-white hover:bg-slate-400 p-1.5 rounded-xl transition-colors"
               >
                 ✕
               </button>
@@ -846,7 +845,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Ví dụ: gv_ngoc, gv_minh, hs005..."
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl font-mono focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl font-mono focus:outline-hidden focus:border-[#60a5fa]"
                   required
                 />
               </div>
@@ -860,7 +859,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Ví dụ: Cô Nguyễn Hồng Ngọc"
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl focus:outline-hidden focus:border-[#60a5fa]"
                   required
                 />
               </div>
@@ -873,7 +872,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="text"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl font-mono"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl font-mono focus:outline-hidden focus:border-[#60a5fa]"
                   required
                 />
                 <span className="text-[11px] text-slate-400 mt-0.5 block">
@@ -888,7 +887,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as UserRole)}
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white font-medium"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl bg-white font-medium"
                 >
                   <option value="teacher">👨‍🏫 Giáo viên (Quản lý lớp, trắc nghiệm, bài giảng, tiện ích)</option>
                   <option value="admin">🛡️ Quản trị viên (Toàn quyền hệ thống & phân quyền)</option>
@@ -907,7 +906,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={newSchoolId}
                     onChange={(e) => setNewSchoolId(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white font-medium"
+                    className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl bg-white font-medium"
                     required
                   >
                     {schools.length === 0 && <option value="">Chưa có trường nào</option>}
@@ -923,17 +922,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-2 border-t-2 border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowAddAccountModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-2xs cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-extrabold bg-[#2563eb] text-white rounded-xl hover:bg-[#1d4ed8] transition-all shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 cursor-pointer"
                 >
                   Tạo tài khoản ngay
                 </button>
@@ -946,16 +945,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Edit Account Modal */}
       {editingAccount && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
-                <Pencil className="w-5 h-5 text-blue-600" />
-                <span>Chỉnh sửa tài khoản người dùng</span>
+          <div className="bg-white rounded-3xl shadow-xl border-[3px] border-[#bfdbfe] w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b-2 border-slate-100">
+              <h3 className="font-extrabold text-[#1d4ed8] text-base flex items-center gap-2">
+                <Pencil className="w-5 h-5" />
+                <span>✏️ Chỉnh sửa tài khoản người dùng</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingAccount(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-slate-400 hover:text-white hover:bg-slate-400 p-1.5 rounded-xl transition-colors"
               >
                 ✕
               </button>
@@ -970,7 +969,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="text"
                   value={editUsername}
                   disabled
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl font-mono bg-slate-50 text-slate-400 cursor-not-allowed"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl font-mono bg-slate-50 text-slate-400 cursor-not-allowed"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">Không đổi được email đăng nhập ở đây.</p>
               </div>
@@ -983,7 +982,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="text"
                   value={editFullName}
                   onChange={(e) => setEditFullName(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl focus:outline-hidden focus:border-[#60a5fa]"
                   required
                 />
               </div>
@@ -997,7 +996,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   value={editPassword}
                   onChange={(e) => setEditPassword(e.target.value)}
                   placeholder="Để trống nếu không đổi mật khẩu..."
-                  className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl font-mono"
+                  className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl font-mono focus:outline-hidden focus:border-[#60a5fa]"
                 />
               </div>
 
@@ -1008,7 +1007,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as UserRole)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-medium"
+                  className="w-full px-3 py-2.5 text-xs border-2 border-slate-200 rounded-xl bg-white font-medium"
                 >
                   <option value="teacher">👨‍🏫 Giáo viên</option>
                   <option value="admin">🛡️ Quản trị viên</option>
@@ -1023,7 +1022,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={editSchoolId}
                     onChange={(e) => setEditSchoolId(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white font-medium"
+                    className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl bg-white font-medium"
                   >
                     <option value="">-- Chưa gán trường --</option>
                     {schools.map((s) => (
@@ -1035,17 +1034,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-2 border-t-2 border-slate-100">
                 <button
                   type="button"
                   onClick={() => setEditingAccount(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-2xs cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-extrabold bg-[#2563eb] text-white rounded-xl hover:bg-[#1d4ed8] transition-all shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 cursor-pointer"
                 >
                   Lưu thay đổi
                 </button>

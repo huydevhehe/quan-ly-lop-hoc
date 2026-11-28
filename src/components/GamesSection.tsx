@@ -377,69 +377,69 @@ export const GamesSection: React.FC = () => {
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fff7e8] p-5 rounded-3xl border-[3px] border-[#fde68a] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
-              Khu vui chơi & Thư giãn
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#b45309] bg-white px-2.5 py-1 rounded-full border-2 border-[#fde68a]">
+              🎉 Khu vui chơi & Thư giãn
             </span>
-            <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs text-slate-500">Hoạt động trong lớp học</span>
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mt-1">Giải trí lớp học</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-2xl font-extrabold text-[#b45309] mt-2 flex items-center gap-2">
+            <span>🎮</span> Giải trí lớp học
+          </h2>
+          <p className="text-xs text-slate-600 mt-0.5 font-medium">
             Không gian trò chơi, vòng quay khen thưởng và hoạt động thư giãn sau giờ học
           </p>
         </div>
 
         {/* Tab switchers */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border-2 border-[#fde68a]">
           <button
             onClick={() => setActiveGame('wheel')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeGame === 'wheel' ? 'bg-white text-amber-700 shadow-2xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+              activeGame === 'wheel' ? 'bg-[#d97706] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-[#b45309] hover:bg-amber-50'
             }`}
           >
-            Vòng quay may mắn
+            🎡 Vòng quay may mắn
           </button>
           <button
             onClick={() => setActiveGame('mysteryBox')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeGame === 'mysteryBox' ? 'bg-white text-purple-700 shadow-2xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+              activeGame === 'mysteryBox' ? 'bg-[#e11d48] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-rose-600 hover:bg-rose-50'
             }`}
           >
-            Hộp quà bí mật
+            🎁 Hộp quà bí mật
           </button>
           <button
             onClick={() => setActiveGame('brainBreak')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeGame === 'brainBreak' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+              activeGame === 'brainBreak' ? 'bg-[#059669] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-emerald-700 hover:bg-emerald-50'
             }`}
           >
-            Vận động 2 phút
+            🤸 Vận động 2 phút
           </button>
           <button
             onClick={() => setActiveGame('cards')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeGame === 'cards' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+              activeGame === 'cards' ? 'bg-[#7c3aed] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-purple-700 hover:bg-purple-50'
             }`}
           >
-            Trò chơi trực tuyến ({customGames.length})
+            🕹️ Trò chơi trực tuyến ({customGames.length})
           </button>
         </div>
       </div>
 
       {/* GAME 1: LUCKY WHEEL */}
       {activeGame === 'wheel' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs flex flex-col items-center">
+        <div className="bg-[#fff7e8] rounded-3xl p-6 sm:p-8 border-[3px] border-[#fde68a] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center">
           <div className="text-center mb-6">
-            <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">
-              VÒNG QUAY MAY MẮN
+            <span className="text-xs font-extrabold text-[#b45309] uppercase tracking-wider bg-white px-3 py-1 rounded-full border-2 border-[#fde68a]">
+              🎡 VÒNG QUAY MAY MẮN
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+            <h3 className="text-xl sm:text-2xl font-black text-[#b45309] mt-2">
               Quay thưởng khen thưởng học sinh
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1 font-medium">
               Nhấn nút quay để chọn phần quà hoặc nhiệm vụ bất ngờ cho học sinh
             </p>
           </div>
@@ -459,9 +459,9 @@ export const GamesSection: React.FC = () => {
 
           {/* Winner announcement */}
           {wheelWinner && (
-            <div className="my-3 px-6 py-3 bg-gradient-to-r from-amber-50 to-yellow-100 border border-amber-300 rounded-2xl text-center animate-in zoom-in-95">
-              <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">
-                Kết quả quay thưởng
+            <div className="my-3 px-6 py-3 bg-gradient-to-r from-amber-100 to-yellow-200 border-[3px] border-amber-400 rounded-3xl text-center animate-in zoom-in-95 shadow-[0_3px_0_0_rgba(0,0,0,0.1)]">
+              <span className="text-xs font-extrabold text-amber-700 uppercase tracking-wider">
+                🏆 Kết quả quay thưởng
               </span>
               <p className="text-2xl font-black text-slate-900 mt-1">{wheelWinner}</p>
             </div>
@@ -472,14 +472,14 @@ export const GamesSection: React.FC = () => {
             <button
               onClick={handleSpinWheel}
               disabled={isSpinning}
-              className="px-8 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-50 text-white rounded-2xl font-black text-base shadow-lg transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+              className="px-8 py-3.5 bg-[#d97706] hover:bg-[#b45309] disabled:opacity-50 text-white rounded-2xl font-black text-base shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer"
             >
               <RotateCw className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
               <span>{isSpinning ? 'Đang quay vòng...' : 'Quay thưởng ngay!'}</span>
             </button>
             <button
               onClick={() => setShowWheelManageModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-amber-50 border-2 border-[#fde68a] text-[#b45309] rounded-xl text-xs font-extrabold transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
               <span>Quản lý ô thưởng ({wheelItems.length})</span>
@@ -490,15 +490,15 @@ export const GamesSection: React.FC = () => {
 
       {/* GAME 2: MYSTERY BOXES */}
       {activeGame === 'mysteryBox' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
+        <div className="bg-[#fff0f3] rounded-3xl p-6 sm:p-8 border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
           <div className="text-center mb-6">
-            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider">
-              HỘP QUÀ BÍ MẬT
+            <span className="text-xs font-extrabold text-[#be123c] uppercase tracking-wider bg-white px-3 py-1 rounded-full border-2 border-[#fecdd3]">
+              🎁 HỘP QUÀ BÍ MẬT
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+            <h3 className="text-xl sm:text-2xl font-black text-[#be123c] mt-2">
               Chọn 1 hộp quà may mắn
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1 font-medium">
               Cho học sinh phát biểu chọn một số từ 1 đến {mysteryRewards.length} và mở quà
             </p>
           </div>
@@ -510,28 +510,28 @@ export const GamesSection: React.FC = () => {
                 <div
                   key={i}
                   onClick={() => handleOpenBox(i)}
-                  className={`h-44 rounded-2xl border-2 p-4 flex flex-col items-center justify-center text-center transition-all cursor-pointer relative overflow-hidden ${
+                  className={`h-44 rounded-3xl border-[3px] p-4 flex flex-col items-center justify-center text-center transition-all cursor-pointer relative overflow-hidden ${
                     isOpened
-                      ? 'bg-gradient-to-b from-purple-50 to-indigo-50 border-purple-300 shadow-sm'
-                      : 'bg-gradient-to-b from-slate-50 to-slate-100 hover:from-purple-50 hover:to-purple-100 border-slate-200 hover:border-purple-300 shadow-2xs hover:scale-102'
+                      ? 'bg-gradient-to-b from-rose-50 to-pink-50 border-rose-300 shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
+                      : 'bg-white hover:from-rose-50 hover:to-rose-100 border-[#fecdd3] hover:border-rose-400 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5'
                   }`}
                 >
-                  <div className="absolute top-2.5 left-3 text-xs font-extrabold text-slate-400 font-mono">
+                  <div className="absolute top-2.5 left-3 text-xs font-extrabold text-rose-300 font-mono">
                     #{i + 1}
                   </div>
 
                   {isOpened ? (
                     <div className="animate-in zoom-in-90 duration-200 space-y-1">
                       <span className="text-3xl block">🎉</span>
-                      <p className="font-extrabold text-purple-900 text-sm">{reward.title}</p>
+                      <p className="font-extrabold text-rose-700 text-sm">{reward.title}</p>
                       <p className="text-[11px] text-slate-500 leading-tight">{reward.desc}</p>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center space-y-2">
-                      <div className="w-14 h-14 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md">
+                      <div className="w-14 h-14 rounded-2xl bg-[#e11d48] text-white flex items-center justify-center shadow-md">
                         <Gift className="w-7 h-7" />
                       </div>
-                      <span className="text-xs font-bold text-slate-700">Chạm để mở</span>
+                      <span className="text-xs font-extrabold text-rose-600">Chạm để mở</span>
                     </div>
                   )}
                 </div>
@@ -542,13 +542,13 @@ export const GamesSection: React.FC = () => {
           <div className="mt-6 flex items-center justify-center gap-2.5">
             <button
               onClick={() => setOpenedBoxes([])}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+              className="px-4 py-2 text-xs font-bold text-slate-600 bg-white border-2 border-slate-200 hover:bg-slate-50 rounded-xl transition-colors"
             >
-              Đặt lại tất cả các hộp quà
+              🔄 Đặt lại tất cả các hộp quà
             </button>
             <button
               onClick={() => setShowMysteryManageModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#e11d48] hover:bg-[#be123c] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
               <span>Quản lý nội dung hộp quà ({mysteryRewards.length})</span>
@@ -559,26 +559,26 @@ export const GamesSection: React.FC = () => {
 
       {/* GAME 3: BRAIN BREAK 2 MINUTES */}
       {activeGame === 'brainBreak' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs flex flex-col items-center text-center">
-          <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
-            GIỜ GIẢI LAO NĂNG ĐỘNG
+        <div className="bg-[#eafff4] rounded-3xl p-6 sm:p-8 border-[3px] border-[#a7f3d0] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center text-center">
+          <span className="text-xs font-extrabold text-[#047857] uppercase tracking-wider bg-white px-3 py-1 rounded-full border-2 border-[#a7f3d0]">
+            🤸 GIỜ GIẢI LAO NĂNG ĐỘNG
           </span>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+          <h3 className="text-xl sm:text-2xl font-black text-[#047857] mt-2">
             Vận động thư giãn 2 phút
           </h3>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-600 mt-1 font-medium">
             Giúp học sinh thư giãn mắt, cột sống và nạp lại năng lượng cho bài học tiếp theo
           </p>
 
           {/* Big Timer */}
           <div className="my-8 flex flex-col items-center">
-            <div className="w-48 h-48 rounded-full border-8 border-emerald-100 flex flex-col items-center justify-center bg-emerald-50/40 relative shadow-inner">
-              <span className="text-4xl font-mono font-black text-emerald-700 tracking-wider">
+            <div className="w-48 h-48 rounded-full border-8 border-[#a7f3d0] flex flex-col items-center justify-center bg-white relative shadow-[0_4px_0_0_rgba(0,0,0,0.08)]">
+              <span className="text-4xl font-mono font-black text-[#047857] tracking-wider">
                 {Math.floor(breakSeconds / 60)}:
                 {(breakSeconds % 60).toString().padStart(2, '0')}
               </span>
-              <span className="text-xs text-slate-500 mt-1 font-medium">
-                {isBreakRunning ? 'Đang đếm ngược' : 'Sẵn sàng'}
+              <span className="text-xs text-slate-500 mt-1 font-bold">
+                {isBreakRunning ? '⏳ Đang đếm ngược' : '✅ Sẵn sàng'}
               </span>
             </div>
           </div>
@@ -587,10 +587,10 @@ export const GamesSection: React.FC = () => {
           {(() => {
             const current = exercises[exerciseIndex] || exercises[0];
             return (
-              <div className="max-w-md w-full p-5 bg-emerald-50/70 border border-emerald-200 rounded-2xl text-left flex items-start gap-3">
+              <div className="max-w-md w-full p-5 bg-white border-2 border-[#a7f3d0] rounded-2xl text-left flex items-start gap-3">
                 <span className="text-3xl select-none">{current.icon}</span>
                 <div>
-                  <h4 className="font-bold text-emerald-900 text-sm">
+                  <h4 className="font-extrabold text-[#047857] text-sm">
                     Động tác: {current.title}
                   </h4>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -602,10 +602,10 @@ export const GamesSection: React.FC = () => {
           })()}
 
           {/* Action buttons */}
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => setIsBreakRunning(!isBreakRunning)}
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer"
             >
               <Activity className="w-4 h-4" />
               <span>{isBreakRunning ? 'Tạm dừng vận động' : 'Bắt đầu 2 phút vận động'}</span>
@@ -616,14 +616,14 @@ export const GamesSection: React.FC = () => {
                 setIsBreakRunning(false);
                 setBreakSeconds(120);
               }}
-              className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors"
+              className="px-4 py-2.5 bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-colors"
             >
-              Đặt lại 2 phút
+              🔄 Đặt lại 2 phút
             </button>
 
             <button
               onClick={() => setShowExerciseManageModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border-2 border-[#a7f3d0] hover:bg-emerald-50 text-[#047857] rounded-xl text-xs font-extrabold transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
               <span>Quản lý động tác ({exercises.length})</span>
@@ -635,13 +635,13 @@ export const GamesSection: React.FC = () => {
       {/* GAME 4: ONLINE GAME CARDS (16:9) */}
       {activeGame === 'cards' && (
         <div className="space-y-5 animate-in fade-in duration-150">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f5f0ff] p-4 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
             <div>
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <Gamepad2 className="w-4 h-4 text-indigo-600" />
-                <span>Kho thẻ trò chơi trực tuyến dành cho lớp học</span>
+              <h3 className="font-extrabold text-[#6d28d9] text-sm flex items-center gap-2">
+                <Gamepad2 className="w-4 h-4" />
+                <span>🕹️ Kho thẻ trò chơi trực tuyến dành cho lớp học</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5 font-medium">
                 Các game được kích hoạt sẽ hiển thị trên trang của học sinh
               </p>
             </div>
@@ -651,7 +651,7 @@ export const GamesSection: React.FC = () => {
                 setEditingGame(null);
                 setShowAddGameModal((prev) => !prev);
               }}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors shrink-0 cursor-pointer"
+              className="px-4 py-2 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Thêm thẻ game mới</span>
@@ -675,12 +675,12 @@ export const GamesSection: React.FC = () => {
           )}
 
           {customGames.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-3xl border border-dashed border-slate-200">
-              <Gamepad2 className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              <p className="text-slate-400 text-xs">Chưa có trò chơi nào được thêm.</p>
+            <div className="text-center py-12 bg-[#f5f0ff] rounded-3xl border-[3px] border-dashed border-[#ddd6fe]">
+              <Gamepad2 className="w-8 h-8 text-[#a78bfa] mx-auto mb-2" />
+              <p className="text-slate-500 text-xs font-medium">Chưa có trò chơi nào được thêm.</p>
               <button
                 onClick={() => setShowAddGameModal(true)}
-                className="mt-3 px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                className="mt-3 px-4 py-2 bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-extrabold rounded-xl shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
               >
                 + Thêm trò chơi đầu tiên
               </button>
@@ -690,7 +690,7 @@ export const GamesSection: React.FC = () => {
               {customGames.map((game) => (
                 <div
                   key={game.id}
-                  className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                  className="bg-white rounded-3xl border-[3px] border-[#ddd6fe] hover:border-[#a78bfa] overflow-hidden shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex flex-col justify-between"
                 >
                   <div>
                     {/* Aspect 16:9 Thumbnail */}
@@ -706,19 +706,19 @@ export const GamesSection: React.FC = () => {
                       />
                       <div className="absolute top-2.5 right-2.5">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold shadow-xs ${
                             game.isActive
-                              ? 'bg-emerald-500 text-white'
+                              ? 'bg-[#059669] text-white'
                               : 'bg-slate-800/80 text-slate-300'
                           }`}
                         >
-                          {game.isActive ? 'Đang mở cho HS' : 'Chưa kích hoạt'}
+                          {game.isActive ? '✅ Đang mở cho HS' : 'Chưa kích hoạt'}
                         </span>
                       </div>
                     </div>
 
                     <div className="p-4">
-                      <h4 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
+                      <h4 className="font-extrabold text-slate-900 text-sm leading-snug line-clamp-2">
                         {game.title}
                       </h4>
                       <p className="text-[11px] text-slate-400 mt-1 truncate font-mono">
@@ -728,7 +728,7 @@ export const GamesSection: React.FC = () => {
                   </div>
 
                   {/* Actions: Kích hoạt, Mở chơi, Xóa */}
-                  <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="p-3 bg-[#f5f0ff] border-t-2 border-[#ddd6fe] flex items-center justify-between gap-2">
                     <button
                       onClick={async () => {
                         try {
@@ -738,7 +738,7 @@ export const GamesSection: React.FC = () => {
                           alert(`Lỗi: ${err.message}`);
                         }
                       }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer ${
                         game.isActive
                           ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
                           : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
@@ -753,7 +753,7 @@ export const GamesSection: React.FC = () => {
                         href={game.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-1.5 rounded-xl bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        className="p-1.5 rounded-xl bg-white border-2 border-[#ddd6fe] text-[#7c3aed] hover:bg-purple-50 transition-colors"
                         title="Chơi thử game"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -801,7 +801,7 @@ export const GamesSection: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-3xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-base">Quản lý ô thưởng Vòng quay</h3>
+              <h3 className="font-extrabold text-[#b45309] text-base">🎡 Quản lý ô thưởng Vòng quay</h3>
               <button
                 onClick={() => setShowWheelManageModal(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
@@ -862,7 +862,7 @@ export const GamesSection: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-3xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-base">Quản lý nội dung Hộp quà bí mật</h3>
+              <h3 className="font-extrabold text-[#be123c] text-base">🎁 Quản lý nội dung Hộp quà bí mật</h3>
               <button
                 onClick={() => setShowMysteryManageModal(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
@@ -926,7 +926,7 @@ export const GamesSection: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-3xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-base">Quản lý động tác vận động giải lao</h3>
+              <h3 className="font-extrabold text-[#047857] text-base">🤸 Quản lý động tác vận động giải lao</h3>
               <button
                 onClick={() => setShowExerciseManageModal(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"

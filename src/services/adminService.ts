@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabaseClient';
 import { UserAccount } from '../types';
+import { normalizeStaffUsername } from './authService';
 
 export const adminService = {
   /**
@@ -17,7 +18,7 @@ export const adminService = {
 
     return (data || []).map((p: any) => ({
       id: p.id,
-      username: p.email || 'user',
+      username: normalizeStaffUsername(p.email || 'user'),
       fullName: p.full_name || 'Giáo viên',
       role: p.role as 'admin' | 'teacher',
       status: p.status === 'locked' ? 'locked' : 'active',

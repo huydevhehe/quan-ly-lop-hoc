@@ -182,16 +182,16 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-4">
+    <div className="bg-[#eafff4] rounded-3xl p-5 border-[3px] border-[#a7f3d0] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[#a7f3d0]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-            <Layers className="w-4 h-4" />
+          <div className="w-10 h-10 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-sm">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-slate-800 text-sm">Quản lý & Kích hoạt chủ đề thi</h3>
-            <p className="text-[11px] text-slate-500">
+            <h3 className="font-extrabold text-[#047857] text-sm">🗂️ Quản lý & Kích hoạt chủ đề thi</h3>
+            <p className="text-[11px] text-slate-600 font-medium">
               Tick chọn chủ đề để cho phép học sinh vào làm bài thi trực tuyến
             </p>
           </div>
@@ -201,14 +201,14 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
           {displayTopics.length > 0 && (
             <button
               onClick={handleToggleAll}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border-2 transition-all cursor-pointer ${
                 allActive
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  ? 'bg-[#059669] text-white border-[#047857] shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
               }`}
             >
               {allActive ? (
-                <CheckSquare className="w-4 h-4 text-emerald-600" />
+                <CheckSquare className="w-4 h-4" />
               ) : (
                 <Square className="w-4 h-4 text-slate-400" />
               )}
@@ -218,7 +218,7 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Thêm chủ đề</span>
@@ -228,12 +228,12 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
 
       {/* Topics List */}
       {loading ? (
-        <div className="flex items-center justify-center py-6 text-slate-400 text-xs gap-2">
-          <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+        <div className="flex items-center justify-center py-6 text-[#047857] text-xs font-bold gap-2">
+          <Loader2 className="w-4 h-4 animate-spin" />
           <span>Đang tải danh sách chủ đề...</span>
         </div>
       ) : displayTopics.length === 0 ? (
-        <div className="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+        <div className="text-center py-6 text-xs text-[#047857] font-bold border-2 border-dashed border-[#a7f3d0] rounded-2xl bg-white/60">
           Chưa có chủ đề nào cho khối lớp này. Bấm "+ Thêm chủ đề" để bắt đầu.
         </div>
       ) : (
@@ -244,12 +244,12 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
             return (
               <div
                 key={topic.id}
-                className={`p-3 rounded-2xl border transition-all flex flex-col gap-2 ${
+                className={`p-3 rounded-2xl border-[3px] transition-all flex flex-col gap-2 ${
                   topic.isForced
-                    ? 'border-amber-400 bg-amber-50/50 ring-1 ring-amber-400'
+                    ? 'border-amber-400 bg-[#fff7e8] shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
                     : isSelected
-                    ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                    ? 'border-[#34d399] bg-[#eafff4] shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
+                    : 'border-[#d1fae5] hover:border-[#a7f3d0] bg-white'
                 }`}
               >
                 {renamingTopicId === topic.id ? (
@@ -287,21 +287,21 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#047857] text-white shrink-0">
                           K{topic.grade}
                         </span>
                         <h4 className="text-xs font-bold text-slate-800 truncate" title={topic.name}>
                           {topic.name}
                         </h4>
                         {topic.isForced && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 flex items-center gap-1 shrink-0">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-white flex items-center gap-1 shrink-0">
                             <Lock className="w-2.5 h-2.5" />
                             Đang khóa
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        {topic.questionCount} câu hỏi
+                      <p className="text-[11px] text-[#047857] font-bold mt-0.5">
+                        📝 {topic.questionCount} câu hỏi
                       </p>
                     </div>
 
@@ -309,7 +309,7 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                       <button
                         type="button"
                         onClick={(e) => startRenameTopic(e, topic)}
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl text-[#1d4ed8] bg-white hover:bg-blue-50 border-2 border-blue-200 transition-all cursor-pointer"
                         title="Đổi tên chủ đề"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                         type="button"
                         onClick={(e) => handleDeleteTopic(e, topic)}
                         disabled={deletingTopicId === topic.id}
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer disabled:opacity-50"
+                        className="p-1.5 rounded-xl text-rose-600 bg-white hover:bg-rose-50 border-2 border-rose-200 transition-all cursor-pointer disabled:opacity-50"
                         title="Xóa chủ đề"
                       >
                         {deletingTopicId === topic.id ? (
@@ -331,15 +331,15 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                       <button
                         type="button"
                         onClick={(e) => handleToggleOne(e, topic)}
-                        className={`p-1.5 rounded-xl transition-all cursor-pointer ${
+                        className={`p-1.5 rounded-xl border-2 transition-all cursor-pointer ${
                           topic.isActive
-                            ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                            : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                            ? 'bg-[#059669] text-white border-[#047857] shadow-[0_2px_0_0_rgba(0,0,0,0.15)]'
+                            : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-100'
                         }`}
                         title={topic.isActive ? 'Đang mở cho học sinh thi' : 'Đang đóng'}
                       >
                         {topic.isActive ? (
-                          <CheckSquare className="w-4 h-4 text-emerald-600" />
+                          <CheckSquare className="w-4 h-4" />
                         ) : (
                           <Square className="w-4 h-4 text-slate-400" />
                         )}
@@ -354,10 +354,10 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                     type="button"
                     onClick={(e) => handleToggleForced(e, topic)}
                     disabled={isForcingThis}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all cursor-pointer disabled:opacity-50 ${
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border-2 transition-all cursor-pointer disabled:opacity-50 ${
                       topic.isForced
-                        ? 'bg-amber-100 border-amber-300 text-amber-800 hover:bg-amber-200'
-                        : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                        ? 'bg-amber-400 border-amber-500 text-white hover:bg-amber-500'
+                        : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-100'
                     }`}
                     title="Khóa chủ đề này, ẩn các chủ đề khác với học sinh"
                   >
@@ -426,9 +426,9 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"
+                  className="px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Đang tạo...' : 'Tạo chủ đề'}
+                  {isSubmitting ? 'Đang tạo...' : '✨ Tạo chủ đề'}
                 </button>
               </div>
             </form>

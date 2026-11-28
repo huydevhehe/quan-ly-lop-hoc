@@ -147,17 +147,17 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f5f0ff] p-5 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md">
-              Kho học liệu điện tử
+            <span className="text-xs font-extrabold uppercase tracking-wider text-white bg-[#7c3aed] px-2.5 py-0.5 rounded-full">
+              🎬 Kho học liệu điện tử
             </span>
             <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs text-slate-500">Video bài giảng Khối 1 - 5</span>
+            <span className="text-xs text-slate-500 font-medium">Video bài giảng Khối 1 - 5</span>
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mt-1">Học liệu số</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-2xl font-extrabold text-[#6d28d9] mt-1.5">Học liệu số 🎬</h2>
+          <p className="text-xs text-slate-600 mt-0.5 font-medium">
             Quản lý liên kết video bài giảng, giáo án điện tử theo từng khối lớp
           </p>
         </div>
@@ -169,7 +169,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 setEditingLink(null);
                 setShowSaveLinkForm((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold shadow-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Lưu link website</span>
@@ -182,7 +182,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 setNewGrade(3);
                 setShowAddModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Thêm liên kết video mới</span>
@@ -211,21 +211,21 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       )}
 
       {/* Grade Selector Dropdown */}
-      <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-2xs">
+      <div className="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-[3px] border-[#ddd6fe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
         <select
           value={selectedGrade}
           onChange={(e) => setSelectedGrade(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 cursor-pointer"
+          className="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-[#ddd6fe] bg-white text-[#6d28d9] cursor-pointer"
         >
-          <option value="all">Tất cả các khối</option>
+          <option value="all">🌈 Tất cả các khối</option>
           {[1, 2, 3, 4, 5].map((grade) => (
             <option key={grade} value={grade}>
               Khối lớp {grade}
             </option>
           ))}
         </select>
-        <span className="text-xs text-slate-400 ml-auto mr-1 hidden sm:inline">
-          {filteredResources.length} video bài giảng
+        <span className="text-xs font-bold text-[#7c3aed] bg-[#f5f0ff] px-2.5 py-1 rounded-full ml-auto mr-1 hidden sm:inline">
+          🎞️ {filteredResources.length} video bài giảng
         </span>
       </div>
 
@@ -233,11 +233,11 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       {filteredLinks.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-black text-slate-800 uppercase tracking-wide flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-              <Share2 className="w-4 h-4 text-emerald-600" />
+            <span className="w-9 h-9 rounded-2xl bg-[#059669] flex items-center justify-center shrink-0 shadow-sm">
+              <Share2 className="w-4 h-4 text-white" />
             </span>
-            Liên kết trang web đã lưu
-            <span className="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            🔗 Liên kết trang web đã lưu
+            <span className="text-xs font-extrabold bg-[#eafff4] text-[#047857] border-2 border-[#a7f3d0] px-2.5 py-0.5 rounded-full">
               {filteredLinks.length}
             </span>
           </h3>
@@ -247,7 +247,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
               return (
                 <div
                   key={link.id}
-                  className={`group relative bg-white rounded-2xl border-2 ${palette.border} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between`}
+                  className={`group relative bg-white rounded-3xl border-[3px] ${palette.border} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between`}
                 >
                   <div>
                     {/* Thumbnail / Icon area - cung kich thuoc voi the video (aspect-video) */}
@@ -335,7 +335,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
         {filteredResources.map((res) => (
           <div
             key={res.id}
-            className="group bg-white rounded-2xl border border-slate-200 shadow-2xs hover:shadow-md hover:border-purple-300 transition-all overflow-hidden flex flex-col justify-between"
+            className="group bg-white rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 hover:border-[#a78bfa] transition-all overflow-hidden flex flex-col justify-between"
           >
             <div>
               {/* Thumbnail */}
@@ -459,9 +459,9 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       {/* Add New Resource Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
-            <h3 className="font-bold text-slate-800 text-base">
-              {editingVideo ? 'Sửa video bài giảng' : 'Thêm video bài giảng mới'}
+          <div className="bg-white rounded-3xl shadow-xl border-[3px] border-[#ddd6fe] w-full max-w-md p-6 space-y-4">
+            <h3 className="font-extrabold text-[#6d28d9] text-lg">
+              {editingVideo ? '✏️ Sửa video bài giảng' : '🎬 Thêm video bài giảng mới'}
             </h3>
             <form onSubmit={handleAddResource} className="space-y-3">
               <div>
@@ -515,7 +515,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs font-semibold bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                  className="px-4 py-2 text-xs font-extrabold uppercase tracking-wide bg-[#7c3aed] text-white rounded-xl hover:bg-[#6d28d9] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
                 >
                   {editingVideo ? 'Cập nhật học liệu' : 'Lưu học liệu'}
                 </button>

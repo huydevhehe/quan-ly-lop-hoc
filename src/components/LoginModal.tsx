@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, User, Key, LogIn, Sparkles, CheckCircle2 } from 'lucide-react';
+import { X, User, Key, LogIn, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { UserAccount } from '../types';
 import { soundManager } from '../utils/audio';
 import { signInStaff } from '../services/authService';
@@ -21,6 +21,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,10 +34,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setIsSubmitting(true);
 
     try {
-      const emailToUse = username.includes('@')
-        ? username.trim()
-        : `${username.trim().toLowerCase()}@qllh.edu.vn`;
-      const result = await signInStaff(emailToUse, password);
+      const result = await signInStaff(username, password);
 
       if ('error' in result) {
         setErrorMessage(result.error);
@@ -56,21 +54,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-3xl shadow-2xl border-[3px] border-[#bfdbfe] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-[#eaf2ff] bg-gradient-to-r from-[#60a5fa] to-[#2563eb]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-2xl bg-white/20 border-2 border-white/40 text-white flex items-center justify-center shadow-xs">
               <LogIn className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800 text-base">Đăng nhập hệ thống</h3>
-              <p className="text-xs text-slate-500">Dành cho Giáo viên & Quản trị viên</p>
+              <h3 className="font-extrabold text-white text-base flex items-center gap-1.5">
+                <span>🔐</span> Đăng nhập hệ thống
+              </h3>
+              <p className="text-xs text-white/85 font-semibold">Dành cho Giáo viên &amp; Quản trị viên</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white transition-colors"
+            className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -79,19 +79,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         {/* Current status banner */}
         <div className="px-6 pt-4 pb-1">
           {currentUser.role === 'admin' || currentUser.role === 'teacher' ? (
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Đang đăng nhập với:</span>
+            <div className="p-3 bg-[#eaf2ff] rounded-2xl border-2 border-[#bfdbfe] flex items-center justify-between text-xs">
+              <span className="text-slate-500 font-semibold">Đang đăng nhập với:</span>
               <div className="flex items-center gap-1.5 font-bold">
                 <span className="text-sm">{currentUser.avatar || '👤'}</span>
-                <span className={currentUser.role === 'admin' ? 'text-rose-600' : 'text-purple-600'}>
+                <span className={currentUser.role === 'admin' ? 'text-rose-600' : 'text-[#6d28d9]'}>
                   {currentUser.fullName} ({currentUser.role === 'admin' ? 'Quản trị viên' : 'Giáo viên'})
                 </span>
               </div>
             </div>
           ) : (
-            <div className="p-3 bg-blue-50/80 rounded-xl border border-blue-200/80 text-xs text-blue-800 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>Nhập tài khoản và mật khẩu của bạn để truy cập hệ thống.</span>
+            <div className="p-3 bg-[#eaf2ff] rounded-2xl border-2 border-[#bfdbfe] text-xs text-[#1d4ed8] font-semibold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#2563eb] shrink-0" />
+              <span>Nhập tên đăng nhập và mật khẩu của bạn để truy cập hệ thống.</span>
             </div>
           )}
         </div>
@@ -99,51 +99,59 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700">
+            <div className="p-3 bg-[#fff0f3] border-2 border-[#fecdd3] rounded-2xl text-xs font-bold text-rose-700">
               {errorMessage}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Tên đăng nhập hoặc Email
+            <label className="block text-xs font-bold text-slate-600 mb-1">
+              Tên đăng nhập
             </label>
             <div className="relative">
-              <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#2563eb]" />
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Nhập tên đăng nhập (vd: trungkien) hoặc email..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl font-mono focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                placeholder="Nhập tên đăng nhập (vd: trungkien, ngocdu)..."
+                className="w-full pl-9 pr-3 py-2.5 text-xs border-2 border-[#bfdbfe] rounded-xl font-mono focus:outline-hidden focus:ring-2 focus:ring-[#60a5fa] focus:border-[#2563eb]"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-bold text-slate-600 mb-1">
               Mật khẩu
             </label>
             <div className="relative">
-              <Key className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Key className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#2563eb]" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Nhập mật khẩu..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl font-mono focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                className="w-full pl-9 pr-10 py-2.5 text-xs border-2 border-[#bfdbfe] rounded-xl font-mono focus:outline-hidden focus:ring-2 focus:ring-[#60a5fa] focus:border-[#2563eb]"
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#2563eb] hover:text-[#1d4ed8] cursor-pointer p-0.5"
+                title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            className="w-full py-3 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] disabled:bg-blue-300 text-white rounded-2xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
           >
-            {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập ngay'}
+            {isSubmitting ? 'Đang đăng nhập...' : '🚀 Đăng nhập ngay'}
           </button>
         </form>
       </div>

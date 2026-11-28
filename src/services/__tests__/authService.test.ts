@@ -33,7 +33,7 @@ describe('authService', () => {
     const result = await signInStaff('gv1@qllh.local', 'sai-mat-khau');
     expect('error' in result).toBe(true);
     if ('error' in result) {
-      expect(result.error).toBe('Sai email hoặc mật khẩu');
+      expect(result.error).toBe('Sai tên đăng nhập hoặc mật khẩu');
     }
   });
 
