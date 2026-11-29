@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Trash2,
   Pencil,
+  Power,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Classroom, Student, UserAccount } from '../types';
@@ -19,7 +20,7 @@ import { soundManager } from '../utils/audio';
 import { StudentCommentsManager } from './StudentCommentsManager';
 import { Award } from 'lucide-react';
 import { SaveLinkForm } from './resources/SaveLinkForm';
-import { listResources, deleteResource, updateResource } from '../services/resourcesService';
+import { listResources, deleteResource, updateResource, setResourceActive } from '../services/resourcesService';
 import { Resource } from '../types';
 
 interface UtilitiesSectionProps {
@@ -368,6 +369,17 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                           <ExternalLink className="w-6 h-6 text-[#fb7185] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12" />
                         </div>
                       )}
+                      <div className="absolute top-2 left-2 z-10">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${
+                            link.isActive !== false
+                              ? 'bg-[#059669] text-white'
+                              : 'bg-slate-800/80 text-slate-300'
+                          }`}
+                        >
+                          {link.isActive !== false ? '✅ Đang mở cho HS' : '🔒 Đang ẩn'}
+                        </span>
+                      </div>
                     </a>
 
                     <div className="p-4">
@@ -380,27 +392,48 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                     </div>
 
                     {isAdmin && (
-                      <div className="flex items-center justify-end gap-3 px-4 pb-3 pt-1 border-t-2 border-rose-100">
-                        <button
-                          onClick={() => setEditingLink(link)}
-                          className="text-[11px] font-extrabold text-[#e11d48] hover:text-[#be123c] flex items-center gap-1 cursor-pointer"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                          <span>Sửa</span>
-                        </button>
+                      <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-1 border-t-2 border-rose-100">
                         <button
                           onClick={async () => {
-                            if (confirm('Bạn chắc chắn muốn xóa liên kết này?')) {
-                              if (editingLink?.id === link.id) setEditingLink(null);
-                              await deleteResource(link.id);
+                            try {
+                              await setResourceActive(link.id, link.isActive === false);
                               fetchUtilityLinks();
+                            } catch (err: any) {
+                              alert(`Lỗi: ${err.message}`);
                             }
                           }}
-                          className="text-[11px] font-extrabold text-rose-700 hover:text-rose-900 flex items-center gap-1 cursor-pointer"
+                          className={`px-2 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 transition-colors cursor-pointer ${
+                            link.isActive !== false
+                              ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                              : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                          }`}
+                          title={link.isActive !== false ? 'Đang mở cho học sinh - bấm để ẩn' : 'Đang ẩn khỏi học sinh - bấm để mở'}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Xóa</span>
+                          <Power className="w-3.5 h-3.5" />
+                          <span>{link.isActive !== false ? 'Ẩn' : 'Mở'}</span>
                         </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => setEditingLink(link)}
+                            className="text-[11px] font-extrabold text-[#e11d48] hover:text-[#be123c] flex items-center gap-1 cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Sửa</span>
+                          </button>
+                          <button
+                            onClick={async () => {
+                              if (confirm('Bạn chắc chắn muốn xóa liên kết này?')) {
+                                if (editingLink?.id === link.id) setEditingLink(null);
+                                await deleteResource(link.id);
+                                fetchUtilityLinks();
+                              }
+                            }}
+                            className="text-[11px] font-extrabold text-rose-700 hover:text-rose-900 flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Xóa</span>
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

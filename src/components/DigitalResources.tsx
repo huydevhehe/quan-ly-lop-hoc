@@ -12,9 +12,10 @@ import {
   Share2,
   Pencil,
   Trash2,
+  Power,
 } from 'lucide-react';
 import { DigitalResource, Resource } from '../types';
-import { listResources, createResource, updateResource, deleteResource } from '../services/resourcesService';
+import { listResources, createResource, updateResource, deleteResource, setResourceActive } from '../services/resourcesService';
 import { SaveLinkForm } from './resources/SaveLinkForm';
 
 interface DigitalResourcesProps {
@@ -65,6 +66,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
           thumbnail: r.thumbnailUrl || PLACEHOLDER_THUMBNAIL,
           views: 0,
           materialsCount: 0,
+          isActive: r.isActive,
         }))
       );
       setLinks(linkData);
@@ -279,6 +281,15 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                         <div className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full ${palette.badgeBg} ${palette.badgeText} text-[11px] font-bold`}>
                           Khối {link.grade}
                         </div>
+                        <div className="absolute top-2.5 right-2.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${
+                              link.isActive !== false ? 'bg-[#059669] text-white' : 'bg-slate-800/80 text-slate-300'
+                            }`}
+                          >
+                            {link.isActive !== false ? '✅ Mở' : '🔒 Ẩn'}
+                          </span>
+                        </div>
                       </div>
                     </a>
 
@@ -309,6 +320,23 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                     </a>
                     {isAdmin && (
                       <div className="flex items-center gap-3">
+                        <button
+                          onClick={async () => {
+                            try {
+                              await setResourceActive(link.id, link.isActive === false);
+                              refreshResources();
+                            } catch (err: any) {
+                              alert(`Lỗi: ${err.message}`);
+                            }
+                          }}
+                          className={`font-bold flex items-center gap-1 cursor-pointer ${
+                            link.isActive !== false ? 'text-emerald-600 hover:text-emerald-800' : 'text-slate-400 hover:text-slate-600'
+                          }`}
+                          title={link.isActive !== false ? 'Đang mở cho học sinh - bấm để ẩn' : 'Đang ẩn khỏi học sinh - bấm để mở'}
+                        >
+                          <Power className="w-3.5 h-3.5" />
+                          <span>{link.isActive !== false ? 'Ẩn' : 'Mở'}</span>
+                        </button>
                         <button
                           onClick={() => {
                             setShowSaveLinkForm(false);
@@ -366,6 +394,15 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-purple-500 to-purple-700 text-white text-[11px] font-bold">
                   Khối {res.grade}
                 </div>
+                <div className="absolute top-2.5 right-2.5">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${
+                      res.isActive !== false ? 'bg-[#059669] text-white' : 'bg-slate-800/80 text-slate-300'
+                    }`}
+                  >
+                    {res.isActive !== false ? '✅ Mở' : '🔒 Ẩn'}
+                  </span>
+                </div>
               </div>
 
               {/* Information */}
@@ -390,6 +427,23 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
               </button>
               {isAdmin && (
                 <div className="flex items-center gap-3">
+                  <button
+                    onClick={async () => {
+                      try {
+                        await setResourceActive(res.id, res.isActive === false);
+                        refreshResources();
+                      } catch (err: any) {
+                        alert(`Lỗi: ${err.message}`);
+                      }
+                    }}
+                    className={`font-bold flex items-center gap-1 cursor-pointer ${
+                      res.isActive !== false ? 'text-emerald-600 hover:text-emerald-800' : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                    title={res.isActive !== false ? 'Đang mở cho học sinh - bấm để ẩn' : 'Đang ẩn khỏi học sinh - bấm để mở'}
+                  >
+                    <Power className="w-3.5 h-3.5" />
+                    <span>{res.isActive !== false ? 'Ẩn' : 'Mở'}</span>
+                  </button>
                   <button
                     onClick={() => handleStartEditVideo(res)}
                     className="text-indigo-500 hover:text-indigo-700 font-bold flex items-center gap-1 cursor-pointer"

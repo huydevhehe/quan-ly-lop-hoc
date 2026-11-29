@@ -57,6 +57,7 @@ export interface DigitalResource {
   thumbnail: string;
   views: number;
   materialsCount: number;
+  isActive?: boolean;
 }
 
 export type ActiveTab = 'home' | 'classroom' | 'reports' | 'quiz' | 'resources' | 'games' | 'utilities' | 'admin';

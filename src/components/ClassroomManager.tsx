@@ -308,6 +308,22 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   const [currentView, setCurrentView] = useState<'list' | 'detail'>('list');
   const [currentClassId, setCurrentClassId] = useState<string>(() => selectedClassIdExternal || '');
   const [subTab, setSubTab] = useState<'week' | 'student' | 'grade'>('week');
+  // Tuan THUC TE cua 1 lop (de hien o the lop ngoai danh sach, va lam mac dinh ban dau o man
+  // chi tiet) - tinh theo ngay hom nay nam trong khoang Tu ngay/Den ngay cua tuan nao, KHONG
+  // phai tuan dang bam xem/sua trong man chi tiet lop (truoc day nham lan 2 cai nay lam 1, nen
+  // chi bam xem tuan khac de kiem tra la the lop ngoai danh sach cung bi nhay theo, dung ra no
+  // phai dung yen theo ngay thuc).
+  const getRealWeekForClass = (clsId: string): number => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    for (let w = 1; w <= 35; w++) {
+      const rec = weeksData[`${clsId}_${w}`];
+      if (rec && rec.start && rec.end && todayStr >= rec.start && todayStr <= rec.end) {
+        return w;
+      }
+    }
+    return 9;
+  };
+
   // Tuan dang xem CUA TUNG LOP - truoc day la 1 bien dung chung cho ca app, nen chon tuan 15
   // o lop A roi mo lop B la lop B cung bi hien tuan 15 theo (sai, moi lop phai doc lap).
   // Luu theo map {classId: weekNumber} vao localStorage de vua doc lap theo lop, vua khong
@@ -327,7 +343,13 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
       localStorage.setItem('qllh_week_by_class', JSON.stringify(weekByClass));
     } catch {}
   }, [weekByClass]);
-  const currentWeek = (currentClassId && weekByClass[currentClassId]) || 9;
+  // Neu giao vien CHUA tung tu chon tuan nao cho lop nay, mac dinh nhay vao dung tuan cua
+  // NGAY HOM NAY (theo khoang Tu ngay/Den ngay da luu, qua getRealWeekForClass o tren) thay vi
+  // luon ket cung tuan 9 - sau khi ho da tung bam chon 1 tuan thi giu nguyen lua chon do,
+  // khong tu nhay nua moi lan mo lai.
+  const currentWeek =
+    (currentClassId && weekByClass[currentClassId]) ||
+    (currentClassId ? getRealWeekForClass(currentClassId) : 9);
   const setCurrentWeek = (week: number) => {
     if (!currentClassId) return;
     setWeekByClass((prev) => ({ ...prev, [currentClassId]: week }));
@@ -547,21 +569,6 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
       handleDeleteCurrentYear(actionTrigger.year || currentYear);
     }
   }, [actionTrigger]);
-
-  // Tuan THUC TE cua 1 lop (de hien o the lop ngoai danh sach) - tinh theo ngay hom nay nam
-  // trong khoang Tu ngay/Den ngay cua tuan nao, KHONG phai tuan dang bam xem/sua trong man
-  // chi tiet lop (truoc day nham lan 2 cai nay lam 1, nen chi bam xem tuan khac de kiem tra
-  // la the lop ngoai danh sach cung bi nhay theo, dung ra no phai dung yen theo ngay thuc).
-  const getRealWeekForClass = (clsId: string): number => {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    for (let w = 1; w <= 35; w++) {
-      const rec = weeksData[`${clsId}_${w}`];
-      if (rec && rec.start && rec.end && todayStr >= rec.start && todayStr <= rec.end) {
-        return w;
-      }
-    }
-    return 9;
-  };
 
   // Calculate Auto Dates (from reference code)
   const calculateAutoDates = (targetWeekNum: number, clsId: string) => {
@@ -1809,6 +1816,13 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     const key = `${s.id}_${currentWeek}`;
     return evalData[key]?.rank === 'Tốt';
   }).length;
+  // Truoc day o chi dem rank "Tot" nen giao vien cham "Kha/Trung binh/Yeu" hoac chi ghi nhan
+  // xet (khong chon rank) van bi bao nham "Chua co danh gia tuan nay" du da luu that.
+  const evaluatedWeekCount = classStudents.filter((s: StudentRecord) => {
+    const key = `${s.id}_${currentWeek}`;
+    const rec = evalData[key];
+    return !!(rec?.rank || rec?.note?.trim());
+  }).length;
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 antialiased">
@@ -2384,9 +2398,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                     ⭐ Đánh giá Tuần {currentWeek}
                   </h5>
                   <p className="text-slate-950 font-black text-sm">
-                    {goodRankCount > 0
-                      ? `Đã đánh giá mức Tốt cho ${goodRankCount} học sinh.`
-                      : 'Chưa có đánh giá tuần này.'}
+                    {evaluatedWeekCount > 0
+                      ? `Đã đánh giá ${evaluatedWeekCount}/${classStudents.length} HS (Tốt: ${goodRankCount}).`
+                      : 'Chưa có đánh giá tuần này. Tìm tên học sinh ở khung bên dưới để chấm.'}
                   </p>
                 </div>
               </div>
