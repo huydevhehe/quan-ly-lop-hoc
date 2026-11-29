@@ -531,7 +531,7 @@ export default function App() {
             setClassroomActionTrigger({ action: 'delete_year', year, timestamp: Date.now() });
             setActiveTab('classroom');
           }}
-          onOpenBackup={() => setIsBackupModalOpen(true)}
+          onOpenBackup={isAdmin ? () => setIsBackupModalOpen(true) : undefined}
           isCloudConnected={isCloudConnected}
           isSyncingCloud={isSyncingCloud}
           onManualSyncCloud={handleManualSyncCloud}

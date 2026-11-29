@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, QrCode, Copy, Check, Download, ShieldCheck, Key, LogOut, RefreshCw } from 'lucide-react';
+import { QrCode, Copy, Check, Download, ShieldCheck, Key, LogOut, RefreshCw } from 'lucide-react';
 import { UserAccount } from '../types';
 
 interface HeaderProps {
@@ -48,10 +48,10 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
-          className="p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors"
+          className="px-2 py-1.5 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors text-xs font-bold whitespace-nowrap"
           title="Mở menu"
         >
-          <Menu className="w-5 h-5" />
+          Quản lý học sinh
         </button>
 
         <div className="flex items-center gap-1 select-none">

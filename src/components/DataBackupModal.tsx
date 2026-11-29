@@ -37,7 +37,7 @@ interface BackupPayload {
     roomCode: string;
     name: string;
     grade: number;
-    students: Array<{ code: string; name: string }>;
+    students: Array<{ code: string; name: string; dob?: string; gender?: string; avatar?: string }>;
     scores: Array<{ studentCode: string; semester: Semester; theoryScore: number | null; practiceScore: number | null }>;
     attendance: Array<{ studentCode: string; weekNumber: number; status: AttendanceStatus; note?: string }>;
     evaluations: Array<{ studentCode: string; weekNumber: number; comment: string; rank?: string }>;
@@ -97,7 +97,7 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
         roomCode: cls.roomCode,
         name: cls.name,
         grade: cls.grade,
-        students: students.map((s) => ({ code: s.code, name: s.name })),
+        students: students.map((s) => ({ code: s.code, name: s.name, dob: s.dob, gender: s.gender, avatar: s.avatar })),
         scores,
         attendance,
         evaluations,
@@ -174,7 +174,7 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
     const existingCodes = new Set(currentStudents.map((s) => s.code));
     const newStudents = clsBackup.students.filter((s) => !existingCodes.has(s.code));
     if (newStudents.length > 0) {
-      await upsertStudents(classId, newStudents.map((s) => ({ code: s.code, name: s.name })));
+      await upsertStudents(classId, newStudents.map((s) => ({ code: s.code, name: s.name, dob: s.dob, gender: s.gender, avatar: s.avatar })));
     }
 
     const studentsAfter = await listStudentsByClass(classId);
