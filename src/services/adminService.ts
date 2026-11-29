@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabaseClient';
 import { UserAccount } from '../types';
-import { normalizeStaffUsername } from './authService';
+import { normalizeStaffUsername, resolveStaffLoginEmail } from './authService';
 
 export const adminService = {
   /**
@@ -146,7 +146,11 @@ export const adminService = {
     oldPassword: string,
     newPassword: string
   ): Promise<{ error?: string }> {
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: oldPassword });
+    // `email` o day thuong la username da bi normalizeStaffUsername() rut gon (vd "trungkien"),
+    // phai noi lai duoi @qllh.edu.vn truoc khi dang nhap lai, neu khong signIn luon fail va
+    // bao sai "Mat khau cu khong chinh xac" du nguoi dung go dung mat khau.
+    const loginEmail = resolveStaffLoginEmail(email);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: loginEmail, password: oldPassword });
     if (signInError) {
       return { error: 'Mật khẩu cũ không chính xác!' };
     }

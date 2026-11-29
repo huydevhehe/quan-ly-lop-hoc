@@ -148,11 +148,15 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
  * (trùng mã trong cùng lớp) sẽ được BỎ QUA thay vì tạo trùng lặp — chỉ điểm/điểm danh/nhận xét
  * được ghi đè (upsert) vì những dữ liệu đó vốn đã idempotent theo thiết kế.
  */
-async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ restoredClasses: number; skippedClasses: number }> {
+async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ restoredClasses: number; skippedClasses: number; failedClasses: string[] }> {
   let restoredClasses = 0;
   let skippedClasses = 0;
+  const failedClasses: string[] = [];
 
   for (const clsBackup of payload.classes) {
+    // Boc try/catch rieng tung lop - 1 lop loi (mang chap chon, RLS...) khong duoc lam dung
+    // ca qua trinh khoi phuc giua chung ma khong ro da xong bao nhieu / con thieu gi.
+    try {
     let classId: string;
     const existing = await listMyClasses();
     const found = existing.find((c) => c.roomCode === clsBackup.roomCode);
@@ -178,7 +182,9 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
 
     for (const score of clsBackup.scores) {
       const studentId = studentIdByCode.get(score.studentCode);
-      if (studentId && score.theoryScore !== null && score.practiceScore !== null) {
+      // Truoc day doi hoi CA HAI diem ly thuyet + thuc hanh khac null moi luu, khien diem bi
+      // MAT HOAN TOAN khi hoc sinh chi moi co 1 trong 2 cot - sua thanh chi can co It NHAT 1 cot.
+      if (studentId && (score.theoryScore !== null || score.practiceScore !== null)) {
         await saveScore(studentId, score.semester, score.theoryScore, score.practiceScore);
       }
     }
@@ -201,20 +207,50 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
         await saveWeekEvaluation(studentId, ev.weekNumber, ev.comment, ev.rank || '');
       }
     }
-  }
-
-  for (const r of payload.resources || []) {
-    await createResource({ type: r.type, grade: r.grade, title: r.title, url: r.url, thumbnailUrl: r.thumbnailUrl, isActive: r.isActive });
-  }
-
-  for (const t of payload.quizTopics || []) {
-    const topicId = await createTopic(t.grade, t.name);
-    for (const q of t.questions) {
-      await createQuestion({ grade: t.grade, subject: '', topic: topicId, question: q.content, options: q.options, correctIndex: q.correctIndex, explanation: '' });
+    } catch (err: any) {
+      console.error('Lỗi khôi phục lớp:', clsBackup.name, err);
+      failedClasses.push(clsBackup.name);
     }
   }
 
-  return { restoredClasses, skippedClasses };
+  // Chong trung lap khi phuc hoi cung 1 file backup nhieu lan: kiem tra da ton tai (theo
+  // url cho tai nguyen, theo ten+khoi cho chu de, theo noi dung cau hoi cho cau hoi) truoc khi
+  // tao moi - truoc day tao vo dieu kien nen chay lai se nhan doi toan bo hoc lieu/cau hoi.
+  const existingResourcesByType = new Map<string, Awaited<ReturnType<typeof listResources>>>();
+  for (const r of payload.resources || []) {
+    try {
+      let existingList = existingResourcesByType.get(r.type);
+      if (!existingList) {
+        existingList = await listResources(r.type as 'video' | 'link' | 'game');
+        existingResourcesByType.set(r.type, existingList);
+      }
+      const alreadyExists = existingList.some((e) => e.url === r.url && e.grade === r.grade);
+      if (alreadyExists) continue;
+      await createResource({ type: r.type, grade: r.grade, title: r.title, url: r.url, thumbnailUrl: r.thumbnailUrl, isActive: r.isActive });
+    } catch (err: any) {
+      console.error('Lỗi khôi phục học liệu:', r.title, err);
+    }
+  }
+
+  const existingTopics = await listTopics();
+  for (const t of payload.quizTopics || []) {
+    try {
+      let topicId = existingTopics.find((e) => e.name === t.name && e.grade === t.grade)?.id;
+      if (!topicId) {
+        topicId = await createTopic(t.grade, t.name);
+      }
+      const existingQuestions = await listQuestionsByTopic(topicId);
+      const existingContents = new Set(existingQuestions.map((q) => q.question));
+      for (const q of t.questions) {
+        if (existingContents.has(q.content)) continue;
+        await createQuestion({ grade: t.grade, subject: '', topic: topicId, question: q.content, options: q.options, correctIndex: q.correctIndex, explanation: '' });
+      }
+    } catch (err: any) {
+      console.error('Lỗi khôi phục chủ đề trắc nghiệm:', t.name, err);
+    }
+  }
+
+  return { restoredClasses, skippedClasses, failedClasses };
 }
 
 interface DataBackupModalProps {
@@ -316,11 +352,16 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         setIsRestoring(true);
         const result = await restoreFromBackupPayload(parsed as BackupPayload);
         await loadCurrentStats();
-        soundManager.playFanfare();
-        confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
+        const hasFailures = result.failedClasses.length > 0;
+        if (!hasFailures) {
+          soundManager.playFanfare();
+          confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
+        }
         setToastMessage({
-          text: `Khôi phục xong: ${result.restoredClasses} lớp mới được tạo, ${result.skippedClasses} lớp đã có sẵn (bỏ qua để tránh trùng lặp, chỉ cập nhật điểm/điểm danh).`,
-          type: 'success',
+          text: hasFailures
+            ? `Khôi phục xong nhưng có lỗi: ${result.restoredClasses} lớp mới, ${result.skippedClasses} lớp đã có sẵn (bỏ qua), ${result.failedClasses.length} lớp LỖI chưa khôi phục được (${result.failedClasses.join(', ')}) - vui lòng thử khôi phục lại file này.`
+            : `Khôi phục xong: ${result.restoredClasses} lớp mới được tạo, ${result.skippedClasses} lớp đã có sẵn (bỏ qua để tránh trùng lặp, chỉ cập nhật điểm/điểm danh).`,
+          type: hasFailures ? 'error' : 'success',
         });
       } catch (err: any) {
         setToastMessage({

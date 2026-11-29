@@ -91,6 +91,28 @@ export async function upsertStudents(classId: string, students: StudentInput[]):
 }
 
 /**
+ * Cập nhật 1 học sinh đã tồn tại (sửa mã, tên, ngày sinh, giới tính).
+ * Khác với upsertStudents (chỉ insert) - hàm này UPDATE đúng dòng theo id, không tạo bản ghi mới.
+ */
+export async function updateStudent(id: string, fields: Partial<StudentInput>): Promise<void> {
+  const payload: Record<string, any> = {};
+  if (fields.code !== undefined) payload.student_code = fields.code.trim();
+  if (fields.name !== undefined) payload.full_name = fields.name.trim();
+  if (fields.gender !== undefined) payload.gender = fields.gender;
+  if (fields.dob !== undefined) payload.dob = fields.dob;
+  if (fields.avatar !== undefined) payload.avatar = fields.avatar;
+
+  const { error } = await supabase
+    .from('students')
+    .update(payload)
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(`Không thể cập nhật học sinh: ${error.message}`);
+  }
+}
+
+/**
  * Xóa học sinh theo ID
  */
 export async function deleteStudent(id: string): Promise<void> {

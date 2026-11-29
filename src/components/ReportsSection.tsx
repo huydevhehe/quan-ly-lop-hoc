@@ -160,6 +160,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
   // Tổng hợp điểm danh (có mặt / vắng có phép / vắng không phép) theo học sinh, cho khoảng
   // tuần của Học kỳ 1 / Cả năm đang chọn — dùng cho dashboard tổng quan & xuất báo cáo tổng hợp.
   const [attendanceSummary, setAttendanceSummary] = useState<Record<string, StudentAttendanceSummary>>({});
+  // Bao loi tai du lieu bao cao (diem/diem danh) cho nguoi dung thay - tranh truong hop
+  // loi tai bi nuot im lang khien bao cao hien "0" giong het hoc sinh di day du/chua co diem.
+  const [reportLoadError, setReportLoadError] = useState<string>('');
 
   // Chi tiết học sinh đang xem (modal), kèm lịch sử điểm danh tải riêng khi mở modal.
   const [selectedStudentDetail, setSelectedStudentDetail] = useState<StudentRecord | null>(null);
@@ -185,6 +188,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
     if (selectedClassId !== 'all') {
       getClassScores(selectedClassId, termKey)
         .then((scores) => {
+          setReportLoadError('');
           if (!scores || scores.length === 0) return;
           setGradeData((prev) => {
             const next = { ...prev };
@@ -200,10 +204,27 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
             return next;
           });
         })
-        .catch(() => {});
+        .catch((err) => {
+          console.error('Lỗi tải điểm:', err);
+          setReportLoadError('Không tải được điểm từ máy chủ, dữ liệu điểm đang hiển thị có thể cũ/không đầy đủ. Vui lòng thử tải lại trang.');
+        });
     } else if (yearClasses.length > 0) {
-      Promise.all(yearClasses.map((c) => getClassScores(c.id, termKey).catch(() => [])))
+      let hadError = false;
+      Promise.all(
+        yearClasses.map((c) =>
+          getClassScores(c.id, termKey).catch((err) => {
+            console.error('Lỗi tải điểm lớp', c.id, err);
+            hadError = true;
+            return [];
+          })
+        )
+      )
         .then((results) => {
+          setReportLoadError(
+            hadError
+              ? 'Không tải được điểm của một số lớp, dữ liệu điểm đang hiển thị có thể thiếu. Vui lòng thử tải lại trang.'
+              : ''
+          );
           setGradeData((prev) => {
             const next = { ...prev };
             results.flat().forEach((s) => {
@@ -217,8 +238,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
             });
             return next;
           });
-        })
-        .catch(() => {});
+        });
     }
   }, [selectedClassId, selectedTerm, yearClasses]);
 
@@ -242,10 +262,14 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
     }
 
     getAttendanceSummaryForClasses(classIds, start, end)
-      .then(setAttendanceSummary)
+      .then((summary) => {
+        setAttendanceSummary(summary);
+        setReportLoadError('');
+      })
       .catch((err) => {
         console.error('Lỗi tải tổng hợp điểm danh:', err);
         setAttendanceSummary({});
+        setReportLoadError('Không tải được dữ liệu điểm danh từ máy chủ - số buổi vắng/có mặt hiển thị KHÔNG đáng tin, không phải học sinh đi học đầy đủ thật. Vui lòng thử tải lại trang.');
       });
   }, [selectedClassId, selectedTerm, yearClasses, classesList]);
 
@@ -729,6 +753,12 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
+      {reportLoadError && (
+        <div className="bg-red-50 border-2 border-red-300 rounded-2xl px-4 py-3 text-sm font-bold text-red-700 flex items-center gap-2">
+          <span>⚠️</span>
+          <span>{reportLoadError}</span>
+        </div>
+      )}
       {/* Top Banner Card */}
       <div className="relative bg-gradient-to-br from-[#dbeafe] via-[#eaf2ff] to-[#c7ddff] rounded-3xl border-2 border-[#60a5fa] p-6 shadow-[0_4px_0_0_rgba(0,0,0,0.08)] space-y-4 overflow-hidden">
         <span className="anim-float absolute top-3 right-6 text-xl opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>📈</span>

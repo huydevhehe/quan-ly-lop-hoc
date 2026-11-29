@@ -74,6 +74,22 @@ export async function saveWeekAttendance(
   }
 }
 
+/**
+ * Xóa điểm danh của 1 học sinh trong 1 tuần (dùng khi giáo viên chọn "Để trống" - nghĩa là
+ * không ghi nhận trạng thái gì, KHÔNG phải mặc định "Có mặt").
+ */
+export async function deleteWeekAttendance(studentId: string, weekNumber: number): Promise<void> {
+  const { error } = await supabase
+    .from('attendance')
+    .delete()
+    .eq('student_id', studentId)
+    .eq('week_number', weekNumber);
+
+  if (error) {
+    throw new Error(`Không thể xóa điểm danh tuần ${weekNumber}: ${error.message}`);
+  }
+}
+
 export interface EvaluationRecord {
   comment: string;
   rank: string;

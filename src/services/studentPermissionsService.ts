@@ -63,6 +63,14 @@ export const studentPermissionsService = {
       if (error) {
         throw new Error(`Không thể cập nhật quyền học sinh: ${error.message}`);
       }
+    } else {
+      // Chưa có dòng cấu hình nào (dự án/trường mới) - phải INSERT, nếu không Admin bấm lưu
+      // sẽ thấy "thành công" giả vì không có UPDATE nào chạy, dữ liệu không hề được ghi.
+      const { error } = await supabase.from('student_permissions').insert(payload);
+
+      if (error) {
+        throw new Error(`Không thể lưu quyền học sinh: ${error.message}`);
+      }
     }
   },
 };

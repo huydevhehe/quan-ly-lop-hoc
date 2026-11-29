@@ -227,8 +227,11 @@ export default function App() {
             return cls[0].id;
           });
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Lỗi tải lớp học trong App:', err);
+        // Phai bao ro day la LOI TAI, khong phai that su mat lop - neu im lang, nguoi dung thay
+        // danh sach rong se tuong nham da mat het du lieu (dung kich ban da gay hoang hot truoc day).
+        alert(`Không tải được danh sách lớp học (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
       }
     };
     loadClasses();

@@ -28,13 +28,14 @@ import {
 import confetti from 'canvas-confetti';
 import { Student, UserAccount } from '../types';
 import { listMyClasses, createClass, updateClass, deleteClass } from '../services/classesService';
-import { listStudentsByClass, upsertStudents, deleteStudent } from '../services/studentsService';
+import { listStudentsByClass, upsertStudents, updateStudent, deleteStudent } from '../services/studentsService';
 import { listSchoolYears, createSchoolYear } from '../services/schoolYearsService';
 import { listSchools } from '../services/schoolsService';
 import { School } from '../types';
 import {
   getWeekAttendance,
   saveWeekAttendance,
+  deleteWeekAttendance,
   getWeekEvaluations,
   saveWeekEvaluation,
 } from '../services/attendanceService';
@@ -842,22 +843,19 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
     // Lưu vào Supabase attendance & weekly_evaluations - chỉ báo "Đã lưu" sau khi
     // chắc chắn 2 lệnh ghi đều thành công, tránh báo thành công giả khi RLS/mạng lỗi.
-    const attStatus =
-      currentAttVal === 'Có mặt'
-        ? 'present'
-        : currentAttVal === 'Vắng'
-        ? 'unexcused'
-        : 'present';
-
+    // "Để trống" nghĩa là KHÔNG ghi nhận trạng thái gì - phải xóa bản ghi điểm danh cũ (nếu có),
+    // không được mặc định thành "present" (có mặt), vì DB không có giá trị enum nào cho "để trống".
     try {
       await Promise.all([
-        saveWeekAttendance(currentWeek, [
-          {
-            studentId: selectedEvalStudentId,
-            status: attStatus,
-            note: evalCustomText,
-          },
-        ]),
+        currentAttVal === 'Để trống'
+          ? deleteWeekAttendance(selectedEvalStudentId, currentWeek)
+          : saveWeekAttendance(currentWeek, [
+              {
+                studentId: selectedEvalStudentId,
+                status: currentAttVal === 'Có mặt' ? 'present' : 'unexcused',
+                note: evalCustomText,
+              },
+            ]),
         evalCustomText.trim() || currentRankVal
           ? saveWeekEvaluation(selectedEvalStudentId, currentWeek, evalCustomText.trim(), currentRankVal)
           : Promise.resolve(),
@@ -1116,23 +1114,32 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     }
   };
 
-  // Action: Update Student Field inline
+  // Action: Update Student Field inline - CHI cap nhat state cuc bo (hien thi ngay khi go),
+  // KHONG goi Supabase o day. Viec luu that duoc tach rieng qua handleCommitStudentField
+  // (goi khi blur/doi gia tri xong) de tranh goi update tren MOI KY TU go vao input.
   const handleUpdateStudentInline = (stId: string, field: keyof StudentRecord, val: string) => {
+    if (!canManage) return;
+    setStudentsData((prev) => prev.map((s) => (s.id === stId ? { ...s, [field]: val } : s)));
+  };
+
+  // Action: Luu that 1 truong cua hoc sinh len Supabase (UPDATE dung dong theo id, khong
+  // insert ban ghi moi). overrideField/overrideVal dung cho cac input doi gia tri roi can
+  // luu ngay (date/select) vi luc do setStudentsData o tren chua kip cap nhat xong (state bat dong bo).
+  const handleCommitStudentField = (
+    stId: string,
+    overrideField?: keyof StudentRecord,
+    overrideVal?: string
+  ) => {
     if (!canManage) return;
     const target = studentsData.find((s) => s.id === stId);
     if (!target) return;
-    const updated = studentsData.map((s) => (s.id === stId ? { ...s, [field]: val } : s));
-    setStudentsData(updated);
-    if (currentClassId) {
-      upsertStudents(currentClassId, [
-        {
-          code: field === 'code' ? val : target.code,
-          name: field === 'name' ? val : target.name,
-          dob: field === 'dob' ? val : target.dob,
-          gender: field === 'gender' ? val : target.gender,
-        },
-      ]).catch((err) => alert(err.message || 'Không thể lưu thông tin học sinh, vui lòng thử lại.'));
-    }
+    const merged = overrideField ? { ...target, [overrideField]: overrideVal } : target;
+    updateStudent(stId, {
+      code: merged.code,
+      name: merged.name,
+      dob: merged.dob,
+      gender: merged.gender,
+    }).catch((err) => alert(err.message || 'Không thể lưu thông tin học sinh, vui lòng thử lại.'));
   };
 
   // Action: Grade change handler
@@ -2631,6 +2638,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                               type="text"
                               value={st.code}
                               onChange={(e) => handleUpdateStudentInline(st.id, 'code', e.target.value)}
+                              onBlur={() => handleCommitStudentField(st.id)}
                               disabled={!canManage}
                               className="editable-input bg-transparent w-full text-xs font-bold text-slate-700 px-1 py-0.5 rounded"
                             />
@@ -2640,6 +2648,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                               type="text"
                               value={st.name}
                               onChange={(e) => handleUpdateStudentInline(st.id, 'name', e.target.value)}
+                              onBlur={() => handleCommitStudentField(st.id)}
                               disabled={!canManage}
                               className="editable-input bg-transparent w-full text-sm font-bold text-blue-900 px-1 py-0.5 rounded"
                             />
@@ -2648,7 +2657,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                             <input
                               type="date"
                               value={st.dob || ''}
-                              onChange={(e) => handleUpdateStudentInline(st.id, 'dob', e.target.value)}
+                              onChange={(e) => {
+                                handleUpdateStudentInline(st.id, 'dob', e.target.value);
+                                handleCommitStudentField(st.id, 'dob', e.target.value);
+                              }}
                               disabled={!canManage}
                               className="editable-input bg-transparent text-xs text-slate-600 px-1 py-0.5 rounded"
                             />
@@ -2656,7 +2668,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                           <td className="p-3 text-center">
                             <select
                               value={st.gender || ''}
-                              onChange={(e) => handleUpdateStudentInline(st.id, 'gender', e.target.value)}
+                              onChange={(e) => {
+                                handleUpdateStudentInline(st.id, 'gender', e.target.value);
+                                handleCommitStudentField(st.id, 'gender', e.target.value);
+                              }}
                               disabled={!canManage}
                               className="editable-input bg-transparent text-xs font-semibold outline-none cursor-pointer"
                             >

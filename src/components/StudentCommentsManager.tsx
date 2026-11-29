@@ -477,7 +477,7 @@ export const StudentCommentsManager: React.FC<StudentCommentsManagerProps> = ({
   // Read uploaded Excel comment file (Image 1 format)
   const handleImportCommentsFile = (file: File, type: 'T' | 'H') => {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
         const buffer = e.target?.result;
         if (!buffer) return;
@@ -533,28 +533,23 @@ export const StudentCommentsManager: React.FC<StudentCommentsManagerProps> = ({
         }
 
         if (parsedComments.length > 0) {
-          if (type === 'T') {
-            const updated = {
-              ...gradeCommentsT,
-              [uploadGrade]: parsedComments,
-            };
-            setGradeCommentsT(updated);
-            setFileGradeTNames((prev) => ({ ...prev, [uploadGrade]: file.name }));
-            setCommentBank('T', Number(uploadGrade), parsedComments, file.name).catch((err) =>
-              alert(`Lỗi khi lưu lên máy chủ: ${err?.message || err}`)
-            );
-          } else {
-            const updated = {
-              ...gradeCommentsH,
-              [uploadGrade]: parsedComments,
-            };
-            setGradeCommentsH(updated);
-            setFileGradeHNames((prev) => ({ ...prev, [uploadGrade]: file.name }));
-            setCommentBank('H', Number(uploadGrade), parsedComments, file.name).catch((err) =>
-              alert(`Lỗi khi lưu lên máy chủ: ${err?.message || err}`)
-            );
+          // Luu that len Supabase TRUOC, chi cap nhat UI + bao thanh cong SAU KHI chac chan
+          // da luu - tranh tinh trang "bao da nap thanh cong" nhung thuc ra chua len duoc
+          // may chu (vd mat mang/RLS), F5 lai la mat vi chua tung duoc ghi.
+          try {
+            if (type === 'T') {
+              await setCommentBank('T', Number(uploadGrade), parsedComments, file.name);
+              setGradeCommentsT((prev) => ({ ...prev, [uploadGrade]: parsedComments }));
+              setFileGradeTNames((prev) => ({ ...prev, [uploadGrade]: file.name }));
+            } else {
+              await setCommentBank('H', Number(uploadGrade), parsedComments, file.name);
+              setGradeCommentsH((prev) => ({ ...prev, [uploadGrade]: parsedComments }));
+              setFileGradeHNames((prev) => ({ ...prev, [uploadGrade]: file.name }));
+            }
+            alert(`✅ Đã nạp thành công ${parsedComments.length} nhận xét loại ${type} cho Khối ${uploadGrade} từ file "${file.name}"!`);
+          } catch (saveErr: any) {
+            alert(`Lỗi khi lưu lên máy chủ, danh sách nhận xét CHƯA được lưu: ${saveErr?.message || saveErr}`);
           }
-          alert(`✅ Đã nạp thành công ${parsedComments.length} nhận xét loại ${type} cho Khối ${uploadGrade} từ file "${file.name}"!`);
         } else {
           alert('Không tìm thấy nhận xét hợp lệ! File cần có cột "nhận xét" (như ảnh 1).');
         }
@@ -585,33 +580,33 @@ export const StudentCommentsManager: React.FC<StudentCommentsManagerProps> = ({
   };
 
   // Reset to default sample comments for current Grade
-  const handleResetDefaultComments = (type: 'T' | 'H') => {
-    if (confirm(`Đặt lại danh sách nhận xét loại ${type} của Khối ${uploadGrade} về mẫu chuẩn ban đầu?`)) {
+  const handleResetDefaultComments = async (type: 'T' | 'H') => {
+    if (!confirm(`Đặt lại danh sách nhận xét loại ${type} của Khối ${uploadGrade} về mẫu chuẩn ban đầu?`)) {
+      return;
+    }
+    // Luu that len Supabase truoc, chi cap nhat UI sau khi chac chan thanh cong.
+    try {
       if (type === 'T') {
         const defaultList = DEFAULT_GRADE_COMMENTS_T[uploadGrade] || DEFAULT_COMMENTS_T;
-        const updated = { ...gradeCommentsT, [uploadGrade]: defaultList };
-        setGradeCommentsT(updated);
+        await setCommentBank('T', Number(uploadGrade), defaultList, undefined);
+        setGradeCommentsT((prev) => ({ ...prev, [uploadGrade]: defaultList }));
         setFileGradeTNames((prev) => {
           const next = { ...prev };
           delete next[uploadGrade];
           return next;
         });
-        setCommentBank('T', Number(uploadGrade), defaultList, undefined).catch((err) =>
-          alert(`Lỗi khi lưu lên máy chủ: ${err?.message || err}`)
-        );
       } else {
         const defaultList = DEFAULT_GRADE_COMMENTS_H[uploadGrade] || DEFAULT_COMMENTS_H;
-        const updated = { ...gradeCommentsH, [uploadGrade]: defaultList };
-        setGradeCommentsH(updated);
+        await setCommentBank('H', Number(uploadGrade), defaultList, undefined);
+        setGradeCommentsH((prev) => ({ ...prev, [uploadGrade]: defaultList }));
         setFileGradeHNames((prev) => {
           const next = { ...prev };
           delete next[uploadGrade];
           return next;
         });
-        setCommentBank('H', Number(uploadGrade), defaultList, undefined).catch((err) =>
-          alert(`Lỗi khi lưu lên máy chủ: ${err?.message || err}`)
-        );
       }
+    } catch (err: any) {
+      alert(`Lỗi khi lưu lên máy chủ, chưa đặt lại được: ${err?.message || err}`);
     }
   };
 
