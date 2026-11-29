@@ -224,7 +224,10 @@ export default function App() {
             if (prev) return prev;
             if (hasPickedClassOnceRef.current) return null;
             hasPickedClassOnceRef.current = true;
-            return cls[0].id;
+            // listMyClasses tra ve created_at GIAM DAN (moi nhat truoc) - lay lop CU NHAT (phan
+            // tu cuoi mang) de lam "lop mac dinh" on dinh, tranh viec ma phong hien thi doi lung
+            // tung sang lop vua tao moi nhat moi khi tai khoan co them lop.
+            return cls[cls.length - 1].id;
           });
         }
       } catch (err: any) {
@@ -352,7 +355,9 @@ export default function App() {
     // tài khoản...) — luôn tái sử dụng lớp đã có sẵn thay vì tạo mới, tránh đẻ thêm "Phòng chung"
     // trùng lặp mỗi lần mở modal mã phòng khi chưa chọn lớp nào.
     if (classrooms.length > 0) {
-      setSelectedClassId(classrooms[0].id);
+      // Cung lay lop CU NHAT (xem giai thich o loadClasses) de mo dung ma phong co dinh cua
+      // tai khoan, khong phai lop vua tao gan nhat.
+      setSelectedClassId(classrooms[classrooms.length - 1].id);
       setIsRoomModalOpen(true);
       return;
     }
