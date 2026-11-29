@@ -86,7 +86,8 @@ export interface GradeRecord {
   rank: string;
 }
 
-// Màu nhận diện riêng cho từng khối lớp (1-5) để các thẻ lớp dễ phân biệt
+// Màu nhận diện riêng cho từng khối lớp (1-5) để các thẻ lớp dễ phân biệt - "x2": nen gradient
+// dam hon, vien mong hon, them icon trang tri phu (deco) cho moi khoi.
 const GRADE_ACCENT_COLORS: Record<number, {
   cardBg: string;
   border: string;
@@ -96,12 +97,13 @@ const GRADE_ACCENT_COLORS: Record<number, {
   button: string;
   buttonHover: string;
   emoji: string;
+  deco: string[];
 }> = {
-  1: { cardBg: 'bg-sky-50', border: 'border-sky-300', badgeBg: 'bg-sky-100', badgeText: 'text-sky-700', iconText: 'text-sky-600', button: 'bg-sky-500', buttonHover: 'hover:bg-sky-600', emoji: '🐣' },
-  2: { cardBg: 'bg-emerald-50', border: 'border-emerald-300', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', iconText: 'text-emerald-600', button: 'bg-emerald-500', buttonHover: 'hover:bg-emerald-600', emoji: '🌱' },
-  3: { cardBg: 'bg-amber-50', border: 'border-amber-300', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', iconText: 'text-amber-600', button: 'bg-amber-500', buttonHover: 'hover:bg-amber-600', emoji: '🌟' },
-  4: { cardBg: 'bg-violet-50', border: 'border-violet-300', badgeBg: 'bg-violet-100', badgeText: 'text-violet-700', iconText: 'text-violet-600', button: 'bg-violet-500', buttonHover: 'hover:bg-violet-600', emoji: '🚀' },
-  5: { cardBg: 'bg-rose-50', border: 'border-rose-300', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700', iconText: 'text-rose-600', button: 'bg-rose-500', buttonHover: 'hover:bg-rose-600', emoji: '🏆' },
+  1: { cardBg: 'bg-gradient-to-br from-sky-100 via-sky-50 to-blue-100', border: 'border-sky-400', badgeBg: 'bg-gradient-to-br from-sky-400 to-sky-600', badgeText: 'text-white', iconText: 'text-sky-600', button: 'bg-gradient-to-r from-sky-400 to-sky-600', buttonHover: 'hover:from-sky-500 hover:to-sky-700', emoji: '🐣', deco: ['✏️', '⭐'] },
+  2: { cardBg: 'bg-gradient-to-br from-emerald-100 via-emerald-50 to-green-100', border: 'border-emerald-400', badgeBg: 'bg-gradient-to-br from-emerald-400 to-emerald-600', badgeText: 'text-white', iconText: 'text-emerald-600', button: 'bg-gradient-to-r from-emerald-400 to-emerald-600', buttonHover: 'hover:from-emerald-500 hover:to-emerald-700', emoji: '🌱', deco: ['🍀', '🌼'] },
+  3: { cardBg: 'bg-gradient-to-br from-amber-100 via-amber-50 to-yellow-100', border: 'border-amber-400', badgeBg: 'bg-gradient-to-br from-amber-400 to-amber-600', badgeText: 'text-white', iconText: 'text-amber-600', button: 'bg-gradient-to-r from-amber-400 to-amber-600', buttonHover: 'hover:from-amber-500 hover:to-amber-700', emoji: '🌟', deco: ['☀️', '🎈'] },
+  4: { cardBg: 'bg-gradient-to-br from-violet-100 via-violet-50 to-purple-100', border: 'border-violet-400', badgeBg: 'bg-gradient-to-br from-violet-400 to-violet-600', badgeText: 'text-white', iconText: 'text-violet-600', button: 'bg-gradient-to-r from-violet-400 to-violet-600', buttonHover: 'hover:from-violet-500 hover:to-violet-700', emoji: '🚀', deco: ['🪐', '✨'] },
+  5: { cardBg: 'bg-gradient-to-br from-rose-100 via-rose-50 to-pink-100', border: 'border-rose-400', badgeBg: 'bg-gradient-to-br from-rose-400 to-rose-600', badgeText: 'text-white', iconText: 'text-rose-600', button: 'bg-gradient-to-r from-rose-400 to-rose-600', buttonHover: 'hover:from-rose-500 hover:to-rose-700', emoji: '🏆', deco: ['🎉', '🥇'] },
 };
 
 function getGradeAccentColor(gradeLabel: string) {
@@ -1940,7 +1942,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
           {/* Stat Cards (3 cards) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-[#eaf2ff] border-[3px] border-[#bfdbfe] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex items-center justify-between">
+            <div className="group relative bg-gradient-to-br from-blue-100 via-[#eaf2ff] to-indigo-100 border-2 border-[#60a5fa] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.15)] hover:-translate-y-1 transition-all duration-200 flex items-center justify-between overflow-hidden">
+              <span className="anim-float absolute top-2 right-20 text-lg opacity-50 select-none pointer-events-none">📌</span>
               <div>
                 <p className="text-xs text-[#1d4ed8] font-extrabold uppercase mb-1">📅 NĂM HỌC HIỆN TẠI</p>
                 <div className="flex items-center gap-2">
@@ -1957,27 +1960,29 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                   </select>
                 </div>
               </div>
-              <div className="w-14 h-14 bg-[#1d4ed8] rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
+              <div className="w-14 h-14 bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8] rounded-2xl flex items-center justify-center text-white text-xl shadow-[0_3px_0_0_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <Calendar className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="bg-[#eafff4] border-[3px] border-[#a7f3d0] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex items-center justify-between">
+            <div className="group relative bg-gradient-to-br from-emerald-100 via-[#eafff4] to-green-100 border-2 border-[#34d399] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.15)] hover:-translate-y-1 transition-all duration-200 flex items-center justify-between overflow-hidden">
+              <span className="anim-sparkle absolute top-2 right-20 text-lg opacity-50 select-none pointer-events-none">🏫</span>
               <div>
                 <p className="text-xs text-[#047857] font-extrabold uppercase mb-1">🏫 TỔNG SỐ LỚP</p>
                 <p className="text-2xl font-black text-[#047857]">{filteredClasses.length}</p>
               </div>
-              <div className="w-14 h-14 bg-[#047857] rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
+              <div className="w-14 h-14 bg-gradient-to-br from-[#34d399] to-[#047857] rounded-2xl flex items-center justify-center text-white text-xl shadow-[0_3px_0_0_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <Users className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="bg-[#fff7e8] border-[3px] border-[#fde68a] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex items-center justify-between">
+            <div className="group relative bg-gradient-to-br from-amber-100 via-[#fff7e8] to-yellow-100 border-2 border-[#fbbf24] rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.15)] hover:-translate-y-1 transition-all duration-200 flex items-center justify-between overflow-hidden">
+              <span className="anim-float absolute top-2 right-20 text-lg opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.5s' }}>🎓</span>
               <div>
                 <p className="text-xs text-[#b45309] font-extrabold uppercase mb-1">🎓 TỔNG HỌC SINH</p>
                 <p className="text-2xl font-black text-[#b45309]">{currentYearStudentsCount}</p>
               </div>
-              <div className="w-14 h-14 bg-[#b45309] rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
+              <div className="w-14 h-14 bg-gradient-to-br from-[#fbbf24] to-[#b45309] rounded-2xl flex items-center justify-center text-white text-xl shadow-[0_3px_0_0_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <GraduationCap className="w-6 h-6" />
               </div>
             </div>
@@ -1993,9 +1998,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 {canManage && (
                   <button
                     onClick={handleOpenCreateClassModal}
-                    className="px-5 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-sm font-extrabold flex items-center gap-2 transition-all shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 cursor-pointer"
+                    className="group relative overflow-hidden px-5 py-2.5 bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a] text-white rounded-2xl text-sm font-extrabold flex items-center gap-2 transition-all shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" /> ➕ Tạo lớp mới
+                    <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                    <Plus className="relative w-4 h-4" /> <span className="relative">➕ Tạo lớp mới</span>
                   </button>
                 )}
               </div>
@@ -2050,8 +2056,16 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 return (
                   <div
                     key={cls.id}
-                    className={`${gradeColor.cardBg} border-[3px] ${gradeColor.border} rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all relative group`}
+                    className={`${gradeColor.cardBg} border-2 ${gradeColor.border} rounded-3xl p-5 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1.5 hover:scale-[1.02] transition-all duration-200 relative group overflow-hidden`}
                   >
+                    {/* Icon trang tri rai rac, hien ro hon khi hover */}
+                    <span className="anim-float absolute top-3 right-14 text-base opacity-40 group-hover:opacity-90 transition-opacity select-none pointer-events-none">
+                      {gradeColor.deco[0]}
+                    </span>
+                    <span className="anim-sparkle absolute bottom-3 right-4 text-sm opacity-0 group-hover:opacity-70 transition-opacity select-none pointer-events-none">
+                      {gradeColor.deco[1]}
+                    </span>
+
                     {canManage && (
                       <div className="absolute top-4 right-4 flex gap-1.5 transition-opacity">
                         <button
@@ -2077,9 +2091,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                       </div>
                     )}
 
-                    <div className="flex justify-between items-start mb-4 pr-14">
+                    <div className="flex justify-between items-start mb-4 pr-14 relative">
                       <div>
-                        <h4 className="font-black text-slate-900 text-lg">{cls.name}</h4>
+                        <h4 className="font-black text-slate-900 text-lg flex items-center gap-1.5">
+                          <span className="transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6">{gradeColor.emoji}</span>
+                          {cls.name}
+                        </h4>
                         <div className="flex items-center gap-1.5 mt-1">
                           <p className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${gradeColor.badgeBg} ${gradeColor.badgeText}`}>{cls.grade}</p>
                           {adminViewAll && cls.createdByName && (
@@ -2101,10 +2118,11 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                     <div className="flex items-center justify-end mt-3">
                       <button
                         onClick={() => handleOpenClassDetail(cls.id)}
-                        className={`text-sm font-bold text-white ${gradeColor.button} px-4 py-2 rounded-lg ${gradeColor.buttonHover} transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95`}
+                        className={`relative overflow-hidden text-sm font-bold text-white ${gradeColor.button} px-4 py-2 rounded-lg ${gradeColor.buttonHover} transition-all shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 flex items-center gap-1.5 cursor-pointer`}
                       >
-                        <span>Mở lớp</span>
-                        <span className="text-xs font-mono">→</span>
+                        <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                        <span className="relative">Mở lớp</span>
+                        <span className="relative text-xs font-mono">→</span>
                       </button>
                     </div>
                   </div>
@@ -2189,10 +2207,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setSubTab('week')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all duration-200 ${
                     subTab === 'week'
-                      ? 'bg-[#2563eb] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
-                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
+                      ? 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
+                      : 'text-slate-700 bg-slate-100 hover:bg-blue-100 hover:text-blue-700'
                   }`}
                 >
                   <Calendar className="w-4 h-4" />
@@ -2200,10 +2218,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setSubTab('student')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all duration-200 ${
                     subTab === 'student'
-                      ? 'bg-[#059669] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
-                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
+                      ? 'bg-gradient-to-r from-[#10b981] to-[#047857] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
+                      : 'text-slate-700 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700'
                   }`}
                 >
                   <Users className="w-4 h-4" />
@@ -2211,10 +2229,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 </button>
                 <button
                   onClick={() => setSubTab('grade')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all duration-200 ${
                     subTab === 'grade'
-                      ? 'bg-[#d97706] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
-                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
+                      ? 'bg-gradient-to-r from-[#f59e0b] to-[#b45309] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
+                      : 'text-slate-700 bg-slate-100 hover:bg-amber-100 hover:text-amber-700'
                   }`}
                 >
                   <GraduationCap className="w-4 h-4" />
@@ -2328,7 +2346,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
               {/* 2 Stat Boxes for current week */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-[#eaf2ff] border-[3px] border-[#bfdbfe] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+                <div className="relative overflow-hidden bg-gradient-to-br from-blue-100 via-[#eaf2ff] to-indigo-100 border-2 border-[#60a5fa] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_12px_-2px_rgba(0,0,0,0.12)] transition-all">
+                  <span className="anim-float absolute top-2 right-3 text-xl opacity-40 select-none pointer-events-none">📋</span>
                   <h5 className="text-sm font-black text-[#1d4ed8] uppercase tracking-wider mb-2">
                     📋 Điểm danh Tuần {currentWeek}
                   </h5>
@@ -2338,7 +2357,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                       : 'Chưa lưu điểm danh tuần này.'}
                   </p>
                 </div>
-                <div className="bg-[#fff7e8] border-[3px] border-[#fde68a] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+                <div className="relative overflow-hidden bg-gradient-to-br from-amber-100 via-[#fff7e8] to-yellow-100 border-2 border-[#fbbf24] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_12px_-2px_rgba(0,0,0,0.12)] transition-all">
+                  <span className="anim-sparkle absolute top-2 right-3 text-xl opacity-40 select-none pointer-events-none">⭐</span>
                   <h5 className="text-sm font-black text-[#b45309] uppercase tracking-wider mb-2">
                     ⭐ Đánh giá Tuần {currentWeek}
                   </h5>
@@ -2351,7 +2371,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
               </div>
 
               {/* Box 2: Attendance & Student Evaluation Area */}
-              <div className="bg-white border-[3px] border-slate-200 rounded-3xl p-6 shadow-[0_3px_0_0_rgba(0,0,0,0.04)] min-h-[380px]">
+              <div className="bg-gradient-to-br from-slate-50 to-white border-2 border-slate-200 rounded-3xl p-6 shadow-[0_3px_0_0_rgba(0,0,0,0.04)] min-h-[380px]">
                 {/* Search student autocomplete */}
                 <div className="mb-6 relative">
                   <label className="block text-sm font-bold text-slate-900 mb-2">Học sinh</label>
@@ -2511,7 +2531,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           {/* SUB-TAB 2: HỌC SINH (QUẢN LÝ DANH SÁCH & XUẤT EXCEL) */}
           {/* ==================================================== */}
           {subTab === 'student' && (
-            <div className="bg-white rounded-3xl shadow-[0_3px_0_0_rgba(0,0,0,0.04)] border-[3px] border-[#a7f3d0] p-6 space-y-6">
+            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-white rounded-3xl shadow-[0_3px_0_0_rgba(0,0,0,0.04)] border-2 border-[#a7f3d0] p-6 space-y-6">
+              <span className="anim-float absolute top-4 right-6 text-xl opacity-30 select-none pointer-events-none">🧑‍🎓</span>
               <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 border-b border-slate-100 pb-5">
                 <div>
                   <h3 className="text-2xl font-extrabold text-[#047857] mb-1">🧒 Danh sách học sinh</h3>
@@ -2668,7 +2689,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           {/* SUB-TAB 3: ĐIỂM (BẢNG ĐIỂM HỌC KỲ 1 & CUỐI NĂM) */}
           {/* ==================================================== */}
           {subTab === 'grade' && (
-            <div className="bg-white rounded-3xl shadow-[0_3px_0_0_rgba(0,0,0,0.04)] border-[3px] border-[#fde68a] p-6 space-y-6">
+            <div className="relative overflow-hidden bg-gradient-to-br from-amber-50 via-white to-white rounded-3xl shadow-[0_3px_0_0_rgba(0,0,0,0.04)] border-2 border-[#fde68a] p-6 space-y-6">
+              <span className="anim-sparkle absolute top-4 right-6 text-xl opacity-30 select-none pointer-events-none">🎯</span>
               <div className="flex flex-col xl:flex-row justify-between xl:items-center gap-4 border-b border-slate-100 pb-5">
                 <div>
                   <h3 className="text-2xl font-extrabold text-[#b45309] mb-1">

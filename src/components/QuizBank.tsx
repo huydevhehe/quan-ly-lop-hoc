@@ -398,7 +398,10 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner with Sub-Tab Navigation */}
-      <div className="bg-[#eafff4] p-5 rounded-3xl border-[3px] border-[#a7f3d0] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#d1fae5] via-[#eafff4] to-[#bbf7d0] p-5 rounded-3xl border-2 border-[#34d399] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <span className="anim-float absolute top-3 right-24 text-xl opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>🧩</span>
+        <span className="anim-sparkle absolute bottom-3 right-10 text-lg opacity-60 select-none pointer-events-none">✨</span>
+        <span className="anim-float absolute top-4 left-1/2 text-lg opacity-40 select-none pointer-events-none" style={{ animationDelay: '0.8s' }}>💡</span>
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-white bg-[#047857] px-2.5 py-0.5 rounded-full">
@@ -408,7 +411,7 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
             <span className="text-xs text-[#047857] font-bold">Bộ sách Kết nối tri thức</span>
           </div>
           <h2 className="text-2xl font-extrabold text-[#047857] mt-1.5 tracking-tight flex items-center gap-2">
-            <span>🧠</span>
+            <span className="anim-wiggle-hover inline-block">🧠</span>
             <span>Trắc nghiệm & Đánh giá học sinh</span>
           </h2>
           <p className="text-xs text-slate-600 mt-0.5 font-medium">
@@ -455,7 +458,7 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
       {activeSubTab === 'bank' && (
         <div className="space-y-5 animate-in fade-in duration-150">
           {/* Action Bar & Grade filter */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border-[3px] border-[#a7f3d0] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
             {/* Grade selector dropdown */}
             <div className="flex items-center gap-1.5">
               <select
@@ -501,10 +504,11 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
                       resetQuestionForm();
                       setShowAddModal(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+                    className="group relative overflow-hidden inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#059669] hover:to-[#065f46] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" />
-                    <span>✨ Thêm câu hỏi mới</span>
+                    <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                    <Plus className="relative w-4 h-4" />
+                    <span className="relative">✨ Thêm câu hỏi mới</span>
                   </button>
                 </>
               )}
@@ -521,8 +525,8 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
           {/* Question Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredQuizzes.length === 0 ? (
-              <div className="col-span-2 text-center py-12 bg-[#eafff4] rounded-3xl border-[3px] border-dashed border-[#a7f3d0]">
-                <p className="text-5xl mb-2">📝</p>
+              <div className="col-span-2 text-center py-12 bg-gradient-to-br from-[#d1fae5] to-[#eafff4] rounded-3xl border-2 border-dashed border-[#34d399]">
+                <p className="anim-float text-5xl mb-2 inline-block">📝</p>
                 <p className="text-[#047857] text-sm font-bold">Chưa có câu hỏi nào cho khối lớp này.</p>
                 <button
                   onClick={() => {
@@ -538,11 +542,12 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
               filteredQuizzes.map((quiz, qIdx) => (
                 <div
                   key={quiz.id}
-                  className="bg-[#eafff4] rounded-3xl p-5 border-[3px] border-[#a7f3d0] hover:border-[#34d399] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] transition-all flex flex-col justify-between"
+                  className="group relative overflow-hidden bg-gradient-to-br from-[#d1fae5] via-[#eafff4] to-[#bbf7d0] rounded-3xl p-5 border-2 border-[#a7f3d0] hover:border-[#34d399] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:shadow-[0_6px_14px_-4px_rgba(0,0,0,0.15)] hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between"
                 >
+                  <span className="anim-sparkle absolute top-3 right-3 text-sm opacity-0 group-hover:opacity-70 transition-opacity select-none pointer-events-none">✨</span>
                   <div>
                     <div className="flex items-start justify-between mb-2.5">
-                      <div className="w-10 h-10 rounded-2xl bg-[#047857] flex items-center justify-center shadow-sm shrink-0">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] flex items-center justify-center shadow-sm shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                         <HelpCircle className="w-5 h-5 text-white" />
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -630,37 +635,37 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Summary Stat Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <div className="bg-[#eaf2ff] p-4 rounded-3xl border-[3px] border-[#bfdbfe] shadow-[0_4px_0_0_rgba(0,0,0,0.05)]">
+            <div className="group bg-gradient-to-br from-[#dbeafe] via-[#eaf2ff] to-[#c7ddff] p-4 rounded-3xl border-2 border-[#60a5fa] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_6px_12px_-4px_rgba(0,0,0,0.15)] transition-all duration-200">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#1d4ed8]">Tổng bài thi</span>
-                <span className="w-9 h-9 rounded-2xl bg-[#1d4ed8] flex items-center justify-center text-base shadow-sm">📝</span>
+                <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8] flex items-center justify-center text-base shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">📝</span>
               </div>
               <p className="text-2xl font-extrabold text-slate-900 mt-2">{totalSubmissions}</p>
               <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Lượt học sinh đã nộp</p>
             </div>
 
-            <div className="bg-[#eafff4] p-4 rounded-3xl border-[3px] border-[#a7f3d0] shadow-[0_4px_0_0_rgba(0,0,0,0.05)]">
+            <div className="group bg-gradient-to-br from-[#d1fae5] via-[#eafff4] to-[#bbf7d0] p-4 rounded-3xl border-2 border-[#34d399] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_6px_12px_-4px_rgba(0,0,0,0.15)] transition-all duration-200">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#047857]">Điểm trung bình</span>
-                <span className="w-9 h-9 rounded-2xl bg-[#047857] flex items-center justify-center text-base shadow-sm">🎯</span>
+                <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] flex items-center justify-center text-base shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">🎯</span>
               </div>
               <p className="text-2xl font-extrabold text-[#047857] mt-2">{avgScore} / 10</p>
               <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Thang điểm 10</p>
             </div>
 
-            <div className="bg-[#fff7e8] p-4 rounded-3xl border-[3px] border-[#fde68a] shadow-[0_4px_0_0_rgba(0,0,0,0.05)]">
+            <div className="group bg-gradient-to-br from-[#fef3c7] via-[#fff7e8] to-[#fde9b0] p-4 rounded-3xl border-2 border-[#fbbf24] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_6px_12px_-4px_rgba(0,0,0,0.15)] transition-all duration-200">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#b45309]">Đạt Tốt (T)</span>
-                <span className="w-9 h-9 rounded-2xl bg-[#b45309] flex items-center justify-center text-base shadow-sm">🏆</span>
+                <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#fbbf24] to-[#b45309] flex items-center justify-center text-base shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">🏆</span>
               </div>
               <p className="text-2xl font-extrabold text-[#b45309] mt-2">{goodRate}%</p>
               <p className="text-[11px] text-slate-500 mt-0.5 font-medium">{goodCount} học sinh đạt ≥ 9đ</p>
             </div>
 
-            <div className="bg-[#f5f0ff] p-4 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.05)]">
+            <div className="group bg-gradient-to-br from-[#ede9fe] via-[#f5f0ff] to-[#ddd1ff] p-4 rounded-3xl border-2 border-[#a78bfa] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0_6px_12px_-4px_rgba(0,0,0,0.15)] transition-all duration-200">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#6d28d9]">Đồng bộ đám mây</span>
-                <span className="w-9 h-9 rounded-2xl bg-[#6d28d9] flex items-center justify-center text-base shadow-sm">☁️</span>
+                <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#a78bfa] to-[#6d28d9] flex items-center justify-center text-base shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">☁️</span>
               </div>
               <p className="text-xs font-extrabold text-[#6d28d9] mt-2.5">Supabase</p>
               <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Tự động lưu & xem mọi máy</p>
@@ -719,10 +724,11 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleExportToExcel}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+                className="group relative overflow-hidden inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#059669] hover:to-[#065f46] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
               >
-                <FileSpreadsheet className="w-4 h-4" />
-                <span>📤 Xuất file Excel</span>
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <FileSpreadsheet className="relative w-4 h-4" />
+                <span className="relative">📤 Xuất file Excel</span>
               </button>
             </div>
           </div>
@@ -1038,9 +1044,10 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-extrabold bg-[#059669] text-white rounded-xl hover:bg-[#047857] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+                  className="group relative overflow-hidden px-4 py-2 text-xs font-extrabold bg-gradient-to-r from-[#10b981] to-[#047857] text-white rounded-xl hover:from-[#059669] hover:to-[#065f46] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
                 >
-                  {editingQuestionId ? '✅ Lưu thay đổi' : '✅ Lưu câu hỏi'}
+                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                  <span className="relative">{editingQuestionId ? '✅ Lưu thay đổi' : '✅ Lưu câu hỏi'}</span>
                 </button>
               </div>
             </form>

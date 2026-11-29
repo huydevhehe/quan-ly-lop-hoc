@@ -25,55 +25,56 @@ interface HomeDashboardProps {
   onSwitchToStudentPortal?: () => void;
 }
 
-// Bang mau "vui nhon" cho tung the - nen pastel + vien + chu tieu de + nut CTA cung tong mau.
+// Bang mau "vui nhon x2" cho tung the - nen GRADIENT dam hon (khong con pastel nhat) + vien day
+// mau sac + chu tieu de + nut CTA gradient cung tong mau.
 const THEME = {
   blue: {
-    bg: 'bg-[#eaf2ff]',
-    border: 'border-[#bfdbfe]',
-    hoverBorder: 'hover:border-[#60a5fa]',
+    bg: 'bg-gradient-to-br from-[#dbeafe] via-[#eaf2ff] to-[#c7ddff]',
+    border: 'border-[#60a5fa]',
+    hoverBorder: 'hover:border-[#1d4ed8]',
     title: 'text-[#1d4ed8]',
-    iconBg: 'bg-[#1d4ed8]',
-    button: 'bg-[#2563eb] hover:bg-[#1d4ed8]',
+    iconBg: 'bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8]',
+    button: 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a]',
   },
   green: {
-    bg: 'bg-[#eafff4]',
-    border: 'border-[#a7f3d0]',
-    hoverBorder: 'hover:border-[#34d399]',
+    bg: 'bg-gradient-to-br from-[#d1fae5] via-[#eafff4] to-[#bbf7d0]',
+    border: 'border-[#34d399]',
+    hoverBorder: 'hover:border-[#047857]',
     title: 'text-[#047857]',
-    iconBg: 'bg-[#047857]',
-    button: 'bg-[#059669] hover:bg-[#047857]',
+    iconBg: 'bg-gradient-to-br from-[#34d399] to-[#047857]',
+    button: 'bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#059669] hover:to-[#065f46]',
   },
   purple: {
-    bg: 'bg-[#f5f0ff]',
-    border: 'border-[#ddd6fe]',
-    hoverBorder: 'hover:border-[#a78bfa]',
+    bg: 'bg-gradient-to-br from-[#ede9fe] via-[#f5f0ff] to-[#ddd1ff]',
+    border: 'border-[#a78bfa]',
+    hoverBorder: 'hover:border-[#6d28d9]',
     title: 'text-[#6d28d9]',
-    iconBg: 'bg-[#6d28d9]',
-    button: 'bg-[#7c3aed] hover:bg-[#6d28d9]',
+    iconBg: 'bg-gradient-to-br from-[#a78bfa] to-[#6d28d9]',
+    button: 'bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] hover:from-[#7c3aed] hover:to-[#5b21b6]',
   },
   orange: {
-    bg: 'bg-[#fff7e8]',
-    border: 'border-[#fde68a]',
-    hoverBorder: 'hover:border-[#fbbf24]',
+    bg: 'bg-gradient-to-br from-[#fef3c7] via-[#fff7e8] to-[#fde9b0]',
+    border: 'border-[#fbbf24]',
+    hoverBorder: 'hover:border-[#b45309]',
     title: 'text-[#b45309]',
-    iconBg: 'bg-[#b45309]',
-    button: 'bg-[#d97706] hover:bg-[#b45309]',
+    iconBg: 'bg-gradient-to-br from-[#fbbf24] to-[#b45309]',
+    button: 'bg-gradient-to-r from-[#f59e0b] to-[#b45309] hover:from-[#d97706] hover:to-[#92400e]',
   },
   rose: {
-    bg: 'bg-[#fff0f3]',
-    border: 'border-[#fecdd3]',
-    hoverBorder: 'hover:border-[#fb7185]',
+    bg: 'bg-gradient-to-br from-[#ffe4e9] via-[#fff0f3] to-[#fecdd7]',
+    border: 'border-[#fb7185]',
+    hoverBorder: 'hover:border-[#be123c]',
     title: 'text-[#be123c]',
-    iconBg: 'bg-[#be123c]',
-    button: 'bg-[#e11d48] hover:bg-[#be123c]',
+    iconBg: 'bg-gradient-to-br from-[#fb7185] to-[#be123c]',
+    button: 'bg-gradient-to-r from-[#f43f5e] to-[#be123c] hover:from-[#e11d48] hover:to-[#9f1239]',
   },
   red: {
-    bg: 'bg-[#fff1f0]',
-    border: 'border-[#fecaca]',
-    hoverBorder: 'hover:border-[#f87171]',
+    bg: 'bg-gradient-to-br from-[#fee2e0] via-[#fff1f0] to-[#fecaca]',
+    border: 'border-[#f87171]',
+    hoverBorder: 'hover:border-[#b91c1c]',
     title: 'text-[#b91c1c]',
-    iconBg: 'bg-[#b91c1c]',
-    button: 'bg-[#dc2626] hover:bg-[#b91c1c]',
+    iconBg: 'bg-gradient-to-br from-[#f87171] to-[#b91c1c]',
+    button: 'bg-gradient-to-r from-[#ef4444] to-[#b91c1c] hover:from-[#dc2626] hover:to-[#991b1b]',
   },
 } as const;
 
@@ -105,6 +106,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     icon: React.ReactNode;
     theme: keyof typeof THEME;
     emoji: string;
+    deco: string[];
     permissionKey: keyof StudentPermissions;
   }[] = [
     {
@@ -116,6 +118,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       icon: <Users className="w-6 h-6 text-white" />,
       theme: 'blue',
       emoji: '🏫',
+      deco: ['✏️', '📘', '⭐'],
       permissionKey: 'canViewClassroom',
     },
     {
@@ -127,6 +130,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       icon: <GraduationCap className="w-6 h-6 text-white" />,
       theme: 'green',
       emoji: '🧠',
+      deco: ['❓', '✅', '💡'],
       permissionKey: 'canViewQuiz',
     },
     {
@@ -136,6 +140,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       icon: <Video className="w-6 h-6 text-white" />,
       theme: 'purple',
       emoji: '🎬',
+      deco: ['📚', '🎥', '🌈'],
       permissionKey: 'canViewResources',
     },
     {
@@ -145,6 +150,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       icon: <Gamepad2 className="w-6 h-6 text-white" />,
       theme: 'orange',
       emoji: '🎮',
+      deco: ['🎲', '🏆', '🎉'],
       permissionKey: 'canViewGames',
     },
     {
@@ -154,6 +160,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       icon: <Wrench className="w-6 h-6 text-white" />,
       theme: 'rose',
       emoji: '🧰',
+      deco: ['⏱️', '🔗', '📎'],
       permissionKey: 'canViewUtilities',
     },
   ];
@@ -166,6 +173,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       icon: <ShieldCheck className="w-6 h-6 text-white" />,
       theme: 'red',
       emoji: '🛡️',
+      deco: ['🔐', '👤', '🔑'],
       permissionKey: 'canViewUtilities',
     });
   }
@@ -207,19 +215,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </div>
 
       {/* Main Room Code Banner */}
-      <div className="relative rounded-3xl border-4 border-[#bfdbfe] bg-gradient-to-br from-[#60a5fa] to-[#2563eb] shadow-[0_6px_0_0_#1d4ed8] overflow-hidden">
+      <div className="relative rounded-3xl border-2 border-[#93c5fd] bg-gradient-to-br from-[#93c5fd] via-[#3b82f6] to-[#1d4ed8] shadow-[0_6px_0_0_#1e3a8a] overflow-hidden">
+        {/* Hoa tiet trang tri bay bong phia sau */}
+        <span className="anim-float absolute top-2 left-4 text-2xl opacity-60 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>⭐</span>
+        <span className="anim-float absolute bottom-3 right-6 text-2xl opacity-60 select-none pointer-events-none" style={{ animationDelay: '0.9s' }}>✨</span>
+        <span className="anim-sparkle absolute top-3 right-10 text-xl opacity-70 select-none pointer-events-none">✨</span>
         <div className="p-5 md:p-6 flex flex-col items-center justify-center text-center relative">
-          <span className="text-white/90 font-extrabold text-xs uppercase tracking-wider mb-2 drop-shadow-sm">
+          <span className="text-white font-extrabold text-xs uppercase tracking-wider mb-2 drop-shadow-md">
             🔑 MÃ PHÒNG HỌC
           </span>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-3xl sm:text-4xl font-black text-white tracking-[0.2em] font-mono select-all drop-shadow-sm">
+            <span className="text-3xl sm:text-4xl font-black text-white tracking-[0.2em] font-mono select-all drop-shadow-md">
               {roomCode}
             </span>
             <button
               onClick={handleCopyCode}
-              className="p-2 sm:p-2.5 rounded-xl bg-white/20 hover:bg-white/30 border-2 border-white/40 text-white transition-colors"
+              className="anim-wiggle-hover p-2 sm:p-2.5 rounded-xl bg-white/25 hover:bg-white/40 border-2 border-white/50 text-white transition-colors shadow-[0_2px_0_0_rgba(0,0,0,0.2)]"
               title="Sao chép mã phòng"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -230,42 +242,65 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* Grid of Main Management Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {dashboardCards.map((card) => {
+        {dashboardCards.map((card, idx) => {
           const theme = THEME[card.theme];
           return (
             <div
               key={card.id}
               onClick={() => onSelectTab(card.id)}
-              className={`group relative ${theme.bg} rounded-3xl p-5 border-3 ${theme.border} ${theme.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer flex flex-col justify-between`}
-              style={{ borderWidth: 3 }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') onSelectTab(card.id);
+              }}
+              className={`anim-pop group relative ${theme.bg} rounded-3xl p-5 border-2 ${theme.border} ${theme.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.08)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1.5 hover:scale-[1.03] hover:rotate-[0.5deg] transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden`}
+              style={{ animationDelay: `${idx * 60}ms` }}
             >
-              <div>
+              {/* Vong tron mo phia sau lam diem nhan */}
+              <span className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/30 blur-sm pointer-events-none transition-transform duration-300 group-hover:scale-125" />
+
+              {/* Icon trang tri rai rac quanh the - hien ro hon khi hover, lac/troi nhe */}
+              <span className="anim-float absolute top-3 right-3 text-base opacity-50 group-hover:opacity-90 transition-opacity select-none pointer-events-none" style={{ animationDelay: '0.1s' }}>
+                {card.deco[0]}
+              </span>
+              <span className="anim-float absolute bottom-16 right-4 text-sm opacity-40 group-hover:opacity-80 transition-opacity select-none pointer-events-none" style={{ animationDelay: '0.6s' }}>
+                {card.deco[1]}
+              </span>
+              <span className="anim-sparkle absolute bottom-16 left-4 text-sm opacity-0 group-hover:opacity-80 transition-opacity select-none pointer-events-none">
+                {card.deco[2]}
+              </span>
+
+              <div className="relative">
                 <div className="flex items-start justify-between">
-                  {/* Rounded icon badge */}
+                  {/* Rounded icon badge - gradient + lac + xoay nhe khi hover */}
                   <div
-                    className={`w-14 h-14 rounded-2xl ${theme.iconBg} flex items-center justify-center shadow-sm transition-transform duration-150 group-hover:scale-110 group-hover:rotate-3`}
+                    className={`w-16 h-16 rounded-2xl ${theme.iconBg} flex items-center justify-center shadow-[0_3px_0_0_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6`}
                   >
                     {card.icon}
                   </div>
-                  <span className="text-3xl leading-none">{card.emoji}</span>
+                  <span className="text-4xl leading-none drop-shadow-sm transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12">
+                    {card.emoji}
+                  </span>
                 </div>
 
                 {/* Title */}
-                <h3 className={`text-lg font-extrabold ${theme.title} mt-4`}>
+                <h3 className={`text-xl font-extrabold ${theme.title} mt-4 drop-shadow-sm`}>
                   {card.title}
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed font-medium">
+                <p className="text-xs text-slate-700 mt-1.5 leading-relaxed font-semibold">
                   {card.description}
                 </p>
               </div>
 
               <button
-                className={`mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${theme.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5`}
+                className={`relative mt-5 w-full py-3 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${theme.button} shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center gap-1.5 overflow-hidden`}
               >
-                <span>Bắt đầu ngay</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                {/* Hieu ung anh sang luot qua khi hover */}
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <span className="relative">Bắt đầu ngay</span>
+                <ArrowRight className="relative w-3.5 h-3.5 transition-transform group-hover:translate-x-1.5" />
               </button>
             </div>
           );

@@ -24,14 +24,14 @@ interface DigitalResourcesProps {
 const PLACEHOLDER_THUMBNAIL =
   'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80';
 
-// Bảng màu xoay vòng cho thẻ "Liên kết trang web đã lưu" - to, rõ, nhiều màu cho dễ phân biệt
+// Bảng màu xoay vòng cho thẻ "Liên kết trang web đã lưu" - gradient dam, nhieu mau cho de phan biet
 const LINK_CARD_COLORS = [
-  { bg: 'bg-emerald-50/70', border: 'border-emerald-200', iconBg: 'bg-emerald-100', iconText: 'text-emerald-600', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700' },
-  { bg: 'bg-blue-50/70', border: 'border-blue-200', iconBg: 'bg-blue-100', iconText: 'text-blue-600', badgeBg: 'bg-blue-100', badgeText: 'text-blue-700' },
-  { bg: 'bg-amber-50/70', border: 'border-amber-200', iconBg: 'bg-amber-100', iconText: 'text-amber-600', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700' },
-  { bg: 'bg-fuchsia-50/70', border: 'border-fuchsia-200', iconBg: 'bg-fuchsia-100', iconText: 'text-fuchsia-600', badgeBg: 'bg-fuchsia-100', badgeText: 'text-fuchsia-700' },
-  { bg: 'bg-sky-50/70', border: 'border-sky-200', iconBg: 'bg-sky-100', iconText: 'text-sky-600', badgeBg: 'bg-sky-100', badgeText: 'text-sky-700' },
-  { bg: 'bg-rose-50/70', border: 'border-rose-200', iconBg: 'bg-rose-100', iconText: 'text-rose-600', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700' },
+  { bg: 'bg-gradient-to-br from-emerald-50 to-emerald-100', border: 'border-emerald-300', iconBg: 'bg-gradient-to-br from-emerald-200 to-emerald-300', iconText: 'text-emerald-600', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', deco: '🌱' },
+  { bg: 'bg-gradient-to-br from-blue-50 to-blue-100', border: 'border-blue-300', iconBg: 'bg-gradient-to-br from-blue-200 to-blue-300', iconText: 'text-blue-600', badgeBg: 'bg-blue-100', badgeText: 'text-blue-700', deco: '🔷' },
+  { bg: 'bg-gradient-to-br from-amber-50 to-amber-100', border: 'border-amber-300', iconBg: 'bg-gradient-to-br from-amber-200 to-amber-300', iconText: 'text-amber-600', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', deco: '⭐' },
+  { bg: 'bg-gradient-to-br from-fuchsia-50 to-fuchsia-100', border: 'border-fuchsia-300', iconBg: 'bg-gradient-to-br from-fuchsia-200 to-fuchsia-300', iconText: 'text-fuchsia-600', badgeBg: 'bg-fuchsia-100', badgeText: 'text-fuchsia-700', deco: '🎀' },
+  { bg: 'bg-gradient-to-br from-sky-50 to-sky-100', border: 'border-sky-300', iconBg: 'bg-gradient-to-br from-sky-200 to-sky-300', iconText: 'text-sky-600', badgeBg: 'bg-sky-100', badgeText: 'text-sky-700', deco: '💧' },
+  { bg: 'bg-gradient-to-br from-rose-50 to-rose-100', border: 'border-rose-300', iconBg: 'bg-gradient-to-br from-rose-200 to-rose-300', iconText: 'text-rose-600', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700', deco: '🌸' },
 ];
 
 export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = true }) => {
@@ -147,10 +147,13 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f5f0ff] p-5 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
-        <div>
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-br from-[#ede9fe] via-[#f5f0ff] to-[#ddd1ff] p-5 rounded-3xl border-2 border-[#a78bfa] shadow-[0_4px_0_0_rgba(0,0,0,0.08)] overflow-hidden">
+        <span className="anim-float absolute top-3 right-20 text-xl opacity-60 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>📚</span>
+        <span className="anim-sparkle absolute bottom-3 right-6 text-lg opacity-50 select-none pointer-events-none">🌈</span>
+        <span className="anim-float absolute top-4 left-1/3 text-lg opacity-40 select-none pointer-events-none hidden sm:inline" style={{ animationDelay: '0.7s' }}>🎥</span>
+        <div className="relative">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-white bg-[#7c3aed] px-2.5 py-0.5 rounded-full">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-white bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] px-2.5 py-0.5 rounded-full">
               🎬 Kho học liệu điện tử
             </span>
             <span className="text-xs text-slate-400">·</span>
@@ -163,16 +166,17 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
         </div>
 
         {isAdmin && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="relative flex items-center gap-2 shrink-0">
             <button
               onClick={() => {
                 setEditingLink(null);
                 setShowSaveLinkForm((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0"
+              className="group relative inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#059669] hover:to-[#065f46] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-0.5 transition-all shrink-0 overflow-hidden"
             >
-              <Plus className="w-4 h-4" />
-              <span>Lưu link website</span>
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              <Plus className="relative w-4 h-4 transition-transform group-hover:rotate-90" />
+              <span className="relative">Lưu link website</span>
             </button>
             <button
               onClick={() => {
@@ -182,10 +186,11 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 setNewGrade(3);
                 setShowAddModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0"
+              className="group relative inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] hover:from-[#7c3aed] hover:to-[#5b21b6] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-0.5 transition-all shrink-0 overflow-hidden"
             >
-              <Plus className="w-4 h-4" />
-              <span>Thêm liên kết video mới</span>
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              <Plus className="relative w-4 h-4 transition-transform group-hover:rotate-90" />
+              <span className="relative">Thêm liên kết video mới</span>
             </button>
           </div>
         )}
@@ -211,7 +216,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       )}
 
       {/* Grade Selector Dropdown */}
-      <div className="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-[3px] border-[#ddd6fe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+      <div className="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-[#ddd6fe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
         <select
           value={selectedGrade}
           onChange={(e) => setSelectedGrade(e.target.value === 'all' ? 'all' : Number(e.target.value))}
@@ -224,7 +229,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
             </option>
           ))}
         </select>
-        <span className="text-xs font-bold text-[#7c3aed] bg-[#f5f0ff] px-2.5 py-1 rounded-full ml-auto mr-1 hidden sm:inline">
+        <span className="text-xs font-bold text-[#7c3aed] bg-gradient-to-r from-[#ede9fe] to-[#f5f0ff] px-2.5 py-1 rounded-full ml-auto mr-1 hidden sm:inline">
           🎞️ {filteredResources.length} video bài giảng
         </span>
       </div>
@@ -233,7 +238,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       {filteredLinks.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-black text-slate-800 uppercase tracking-wide flex items-center gap-2">
-            <span className="w-9 h-9 rounded-2xl bg-[#059669] flex items-center justify-center shrink-0 shadow-sm">
+            <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] flex items-center justify-center shrink-0 shadow-[0_2px_0_0_rgba(0,0,0,0.2)]">
               <Share2 className="w-4 h-4 text-white" />
             </span>
             🔗 Liên kết trang web đã lưu
@@ -247,8 +252,11 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
               return (
                 <div
                   key={link.id}
-                  className={`group relative bg-white rounded-3xl border-[3px] ${palette.border} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between`}
+                  className={`group relative ${palette.bg} rounded-3xl border-2 ${palette.border} shadow-[0_4px_0_0_rgba(0,0,0,0.08)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1 hover:scale-[1.02] transition-all duration-200 overflow-hidden flex flex-col justify-between`}
                 >
+                  <span className="anim-float absolute top-2 right-2 z-10 text-base opacity-70 group-hover:opacity-100 transition-opacity select-none pointer-events-none">
+                    {palette.deco}
+                  </span>
                   <div>
                     {/* Thumbnail / Icon area - cung kich thuoc voi the video (aspect-video) */}
                     <a href={link.url} target="_blank" rel="noopener noreferrer">
@@ -335,8 +343,9 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
         {filteredResources.map((res) => (
           <div
             key={res.id}
-            className="group bg-white rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 hover:border-[#a78bfa] transition-all overflow-hidden flex flex-col justify-between"
+            className="group relative bg-gradient-to-br from-white to-[#f5f0ff] rounded-3xl border-2 border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.08)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[#a78bfa] transition-all duration-200 overflow-hidden flex flex-col justify-between"
           >
+            <span className="anim-sparkle absolute top-2 right-2 z-10 text-sm opacity-0 group-hover:opacity-80 transition-opacity select-none pointer-events-none">🎬</span>
             <div>
               {/* Thumbnail */}
               <div
@@ -350,11 +359,11 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                  <div className="w-12 h-12 rounded-full bg-white/90 text-purple-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-full bg-white/90 text-purple-600 flex items-center justify-center shadow-lg group-hover:scale-125 group-hover:rotate-12 transition-transform">
                     <Play className="w-5 h-5 fill-purple-600 ml-0.5" />
                   </div>
                 </div>
-                <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-purple-600/90 text-white text-[11px] font-bold">
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-purple-500 to-purple-700 text-white text-[11px] font-bold">
                   Khối {res.grade}
                 </div>
               </div>
@@ -459,7 +468,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       {/* Add New Resource Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-xl border-[3px] border-[#ddd6fe] w-full max-w-md p-6 space-y-4">
+          <div className="bg-gradient-to-br from-white to-[#f5f0ff] rounded-3xl shadow-xl border-2 border-[#a78bfa] w-full max-w-md p-6 space-y-4">
             <h3 className="font-extrabold text-[#6d28d9] text-lg">
               {editingVideo ? '✏️ Sửa video bài giảng' : '🎬 Thêm video bài giảng mới'}
             </h3>
@@ -515,9 +524,10 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-extrabold uppercase tracking-wide bg-[#7c3aed] text-white rounded-xl hover:bg-[#6d28d9] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
+                  className="relative overflow-hidden px-4 py-2 text-xs font-extrabold uppercase tracking-wide bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] text-white rounded-xl hover:from-[#7c3aed] hover:to-[#5b21b6] shadow-[0_3px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-0.5 transition-all group"
                 >
-                  {editingVideo ? 'Cập nhật học liệu' : 'Lưu học liệu'}
+                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                  <span className="relative">{editingVideo ? 'Cập nhật học liệu' : 'Lưu học liệu'}</span>
                 </button>
               </div>
             </form>

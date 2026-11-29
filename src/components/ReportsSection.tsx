@@ -730,11 +730,13 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
       {/* Top Banner Card */}
-      <div className="bg-[#eaf2ff] rounded-3xl border-[3px] border-[#bfdbfe] p-6 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] space-y-4">
+      <div className="relative bg-gradient-to-br from-[#dbeafe] via-[#eaf2ff] to-[#c7ddff] rounded-3xl border-2 border-[#60a5fa] p-6 shadow-[0_4px_0_0_rgba(0,0,0,0.08)] space-y-4 overflow-hidden">
+        <span className="anim-float absolute top-3 right-6 text-xl opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>📈</span>
+        <span className="anim-sparkle absolute bottom-4 right-16 text-base opacity-40 select-none pointer-events-none">✨</span>
         <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 border-b-2 border-[#bfdbfe]/60 pb-5">
           <div>
             <div className="flex items-center gap-2.5 mb-1">
-              <span className="w-11 h-11 rounded-2xl bg-[#1d4ed8] text-white flex items-center justify-center shadow-sm">
+              <span className="anim-wiggle-hover w-11 h-11 rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.2)] transition-transform duration-200 hover:scale-110">
                 <BarChart3 className="w-5 h-5" />
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-[#1d4ed8] tracking-tight">
@@ -751,7 +753,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
             <button
               type="button"
               onClick={() => setShowCommentsModal(true)}
-              className="bg-white hover:bg-[#f5f0ff] text-[#6d28d9] border-[3px] border-[#ddd6fe] hover:border-[#a78bfa] px-3.5 py-2 rounded-2xl font-extrabold transition-all flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5"
+              className="bg-white hover:bg-[#f5f0ff] text-[#6d28d9] border-2 border-[#ddd6fe] hover:border-[#a78bfa] px-3.5 py-2 rounded-2xl font-extrabold transition-all hover:scale-105 flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5"
               title="Xuất đánh giá và nhận xét học sinh tự động ra Excel (theo khối hoặc tất cả các lớp)"
             >
               <Award className="w-3.5 h-3.5" />
@@ -761,7 +763,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
             <button
               type="button"
               onClick={handleExportExcel}
-              className="bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-[3px] border-[#bfdbfe] hover:border-[#60a5fa] px-3.5 py-2 rounded-2xl font-extrabold transition-all flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5"
+              className="bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-2 border-[#bfdbfe] hover:border-[#60a5fa] px-3.5 py-2 rounded-2xl font-extrabold transition-all hover:scale-105 flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5"
               title="Xuất bảng điểm ra file Excel (chỉ điểm số)"
             >
               <Download className="w-3.5 h-3.5" />
@@ -772,11 +774,12 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
               type="button"
               onClick={handleOpenExportWeekModal}
               disabled={isExportingCombined}
-              className="bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-60 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-2xl font-extrabold uppercase tracking-wide transition-all flex items-center justify-center gap-2 text-xs whitespace-nowrap cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5"
+              className="group relative bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a] disabled:opacity-60 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-2xl font-extrabold uppercase tracking-wide transition-all flex items-center justify-center gap-2 text-xs whitespace-nowrap cursor-pointer shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 overflow-hidden"
               title="Xuất 1 file Excel tổng hợp: điểm số + nhận xét + điểm danh, mỗi lớp 1 sheet"
             >
-              <FileSpreadsheet className="w-4 h-4" />
-              <span>{isExportingCombined ? 'Đang xuất...' : '📑 Xuất báo cáo tổng hợp'}</span>
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              <FileSpreadsheet className="relative w-4 h-4" />
+              <span className="relative">{isExportingCombined ? 'Đang xuất...' : '📑 Xuất báo cáo tổng hợp'}</span>
             </button>
           </div>
         </div>
@@ -785,7 +788,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
         <div className="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-3">
             {/* Class Selector Dropdown */}
-            <div className="flex items-center gap-2 bg-white border-[3px] border-[#bfdbfe] rounded-2xl px-3.5 py-2 shadow-2xs">
+            <div className="flex items-center gap-2 bg-white border-2 border-[#bfdbfe] hover:border-[#60a5fa] transition-colors rounded-2xl px-3.5 py-2 shadow-2xs">
               <Filter className="w-4 h-4 text-[#1d4ed8]" />
               <span className="text-xs font-extrabold text-slate-700">Lớp:</span>
               <select
@@ -806,14 +809,14 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
             </div>
 
             {/* Term Switcher: Học kỳ 1 vs Cả năm */}
-            <div className="flex items-center bg-white border-[3px] border-[#bfdbfe] p-1 rounded-2xl shadow-2xs">
+            <div className="flex items-center bg-white border-2 border-[#bfdbfe] p-1 rounded-2xl shadow-2xs">
               <button
                 type="button"
                 onClick={() => setSelectedTerm('hk1')}
                 className={`px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                   selectedTerm === 'hk1'
-                    ? 'bg-[#2563eb] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-[#1d4ed8]'
+                    ? 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white shadow-xs scale-105'
+                    : 'text-slate-600 hover:text-[#1d4ed8] hover:bg-[#eaf2ff]'
                 }`}
               >
                 Học kỳ 1
@@ -823,8 +826,8 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
                 onClick={() => setSelectedTerm('hk2')}
                 className={`px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                   selectedTerm === 'hk2'
-                    ? 'bg-[#2563eb] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-[#1d4ed8]'
+                    ? 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white shadow-xs scale-105'
+                    : 'text-slate-600 hover:text-[#1d4ed8] hover:bg-[#eaf2ff]'
                 }`}
               >
                 Cả năm
@@ -839,7 +842,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
               placeholder="Tìm theo tên hoặc mã HS..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-white border-[3px] border-[#bfdbfe] rounded-2xl text-xs font-semibold outline-none focus:border-[#60a5fa] text-slate-800"
+              className="w-full pl-9 pr-4 py-2 bg-white border-2 border-[#bfdbfe] rounded-2xl text-xs font-semibold outline-none focus:border-[#60a5fa] text-slate-800"
             />
             <Search className="w-4 h-4 text-[#1d4ed8] absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
@@ -848,8 +851,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
 
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#eaf2ff] p-4 rounded-3xl border-[3px] border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#1d4ed8] text-white flex items-center justify-center shadow-sm">
+        <div className="group relative bg-gradient-to-br from-[#dbeafe] to-[#eaf2ff] p-4 rounded-3xl border-2 border-[#bfdbfe] hover:border-[#60a5fa] shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex items-center gap-3 overflow-hidden">
+          <span className="absolute top-1 right-2 text-sm opacity-0 group-hover:opacity-70 transition-opacity select-none">✨</span>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">
             <Users className="w-5 h-5" />
           </div>
           <div>
@@ -858,8 +862,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
           </div>
         </div>
 
-        <div className="bg-[#eafff4] p-4 rounded-3xl border-[3px] border-[#a7f3d0] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-sm">
+        <div className="group relative bg-gradient-to-br from-[#d1fae5] to-[#eafff4] p-4 rounded-3xl border-2 border-[#a7f3d0] hover:border-[#34d399] shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex items-center gap-3 overflow-hidden">
+          <span className="absolute top-1 right-2 text-sm opacity-0 group-hover:opacity-70 transition-opacity select-none">🎉</span>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">
             <Award className="w-5 h-5" />
           </div>
           <div>
@@ -868,8 +873,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
           </div>
         </div>
 
-        <div className="bg-[#f5f0ff] p-4 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#6d28d9] text-white flex items-center justify-center shadow-sm">
+        <div className="group relative bg-gradient-to-br from-[#ede9fe] to-[#f5f0ff] p-4 rounded-3xl border-2 border-[#ddd6fe] hover:border-[#a78bfa] shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex items-center gap-3 overflow-hidden">
+          <span className="absolute top-1 right-2 text-sm opacity-0 group-hover:opacity-70 transition-opacity select-none">⭐</span>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#a78bfa] to-[#6d28d9] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
@@ -878,8 +884,8 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
           </div>
         </div>
 
-        <div className="bg-slate-50 p-4 rounded-3xl border-[3px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-slate-500 text-white flex items-center justify-center shadow-sm">
+        <div className="group relative bg-slate-50 p-4 rounded-3xl border-2 border-slate-200 hover:border-slate-400 shadow-[0_3px_0_0_rgba(0,0,0,0.05)] hover:-translate-y-0.5 transition-all flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-slate-500 text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110">
             <AlertCircle className="w-5 h-5" />
           </div>
           <div>
@@ -891,8 +897,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
 
       {/* Attendance & Remarks Coverage Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#eafff4] p-4 rounded-3xl border-[3px] border-[#a7f3d0] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-sm shrink-0">
+        <div className="group relative bg-gradient-to-br from-[#d1fae5] to-[#eafff4] p-4 rounded-3xl border-2 border-[#a7f3d0] hover:border-[#34d399] shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex items-center gap-3 overflow-hidden">
+          <span className="anim-float absolute bottom-2 right-3 text-sm opacity-40 select-none pointer-events-none">🙋</span>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 shrink-0">
             <CalendarCheck className="w-5 h-5" />
           </div>
           <div>
@@ -903,8 +910,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
           </div>
         </div>
 
-        <div className="bg-[#fff7e8] p-4 rounded-3xl border-[3px] border-[#fde68a] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#b45309] text-white flex items-center justify-center shadow-sm shrink-0">
+        <div className="group relative bg-gradient-to-br from-[#fef3c7] to-[#fff7e8] p-4 rounded-3xl border-2 border-[#fde68a] hover:border-[#fbbf24] shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex items-center gap-3 overflow-hidden">
+          <span className="anim-float absolute bottom-2 right-3 text-sm opacity-40 select-none pointer-events-none">📭</span>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#fbbf24] to-[#b45309] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 shrink-0">
             <AlertCircle className="w-5 h-5" />
           </div>
           <div>
@@ -918,8 +926,9 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
           </div>
         </div>
 
-        <div className="bg-[#f5f0ff] p-4 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#6d28d9] text-white flex items-center justify-center shadow-sm shrink-0">
+        <div className="group relative bg-gradient-to-br from-[#ede9fe] to-[#f5f0ff] p-4 rounded-3xl border-2 border-[#ddd6fe] hover:border-[#a78bfa] shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex items-center gap-3 overflow-hidden">
+          <span className="anim-sparkle absolute bottom-2 right-3 text-sm opacity-40 select-none pointer-events-none">💬</span>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#a78bfa] to-[#6d28d9] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 shrink-0">
             <MessageSquareText className="w-5 h-5" />
           </div>
           <div>
@@ -941,7 +950,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
 
       {/* Charts Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white p-5 rounded-3xl border-[3px] border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+        <div className="bg-white p-5 rounded-3xl border-2 border-[#bfdbfe] hover:border-[#60a5fa] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] transition-colors">
           <h3 className="text-sm font-extrabold text-[#1d4ed8] mb-1 flex items-center gap-2">
             <Award className="w-4 h-4" />
             <span>🏆 Tỉ lệ xếp loại</span>
@@ -952,7 +961,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
           <ClassificationPieChart data={chartsData.classificationCounts} />
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border-[3px] border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)]">
+        <div className="bg-white p-5 rounded-3xl border-2 border-[#bfdbfe] hover:border-[#60a5fa] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] transition-colors">
           <h3 className="text-sm font-extrabold text-[#1d4ed8] mb-1 flex items-center gap-2">
             <BarChart3 className="w-4 h-4" />
             <span>📈 Phổ điểm & chuyên cần</span>
@@ -968,8 +977,8 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
       </div>
 
       {/* Main Report Table (Matching Excel columns in image 27a0ed05.png) */}
-      <div className="bg-white rounded-3xl border-[3px] border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] overflow-hidden">
-        <div className="px-6 py-4 border-b-2 border-[#eaf2ff] flex items-center justify-between bg-[#eaf2ff]">
+      <div className="bg-white rounded-3xl border-2 border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] overflow-hidden">
+        <div className="px-6 py-4 border-b-2 border-[#bfdbfe] flex items-center justify-between bg-gradient-to-r from-[#dbeafe] to-[#eaf2ff]">
           <h3 className="text-base font-extrabold text-[#1d4ed8] flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4" />
             <span>
@@ -977,7 +986,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
               {currentSelectedClass ? `Lớp ${currentSelectedClass.name}` : 'Tất cả các lớp'}
             </span>
           </h3>
-          <span className="text-xs font-extrabold text-white bg-[#2563eb] px-2.5 py-1 rounded-full">
+          <span className="text-xs font-extrabold text-white bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] px-2.5 py-1 rounded-full shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
             {filteredStudents.length} học sinh
           </span>
         </div>
@@ -1130,19 +1139,19 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
               <div className="mb-5">
                 <h4 className="text-xs font-black text-slate-700 uppercase tracking-wide mb-2">📊 Điểm số</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="bg-[#eaf2ff] rounded-2xl p-3 text-center border-[3px] border-[#bfdbfe]">
+                  <div className="bg-[#eaf2ff] rounded-2xl p-3 text-center border-2 border-[#bfdbfe]">
                     <p className="text-[10px] font-bold text-slate-500">Lý thuyết</p>
                     <p className="text-lg font-black text-slate-800">{rec.lt !== '' ? rec.lt : '-'}</p>
                   </div>
-                  <div className="bg-[#eaf2ff] rounded-2xl p-3 text-center border-[3px] border-[#bfdbfe]">
+                  <div className="bg-[#eaf2ff] rounded-2xl p-3 text-center border-2 border-[#bfdbfe]">
                     <p className="text-[10px] font-bold text-slate-500">Thực hành</p>
                     <p className="text-lg font-black text-slate-800">{rec.th !== '' ? rec.th : '-'}</p>
                   </div>
-                  <div className="bg-[#eafff4] rounded-2xl p-3 text-center border-[3px] border-[#a7f3d0]">
+                  <div className="bg-[#eafff4] rounded-2xl p-3 text-center border-2 border-[#a7f3d0]">
                     <p className="text-[10px] font-bold text-slate-500">Tổng điểm</p>
                     <p className="text-lg font-black text-[#047857]">{rec.total !== '' ? rec.total : '-'}</p>
                   </div>
-                  <div className="bg-[#f5f0ff] rounded-2xl p-3 text-center border-[3px] border-[#ddd6fe]">
+                  <div className="bg-[#f5f0ff] rounded-2xl p-3 text-center border-2 border-[#ddd6fe]">
                     <p className="text-[10px] font-bold text-slate-500">Xếp loại</p>
                     <p className={`text-lg font-black ${rankTextClass(rec.rank || assigned?.rank)}`}>{rec.rank || assigned?.rank || '-'}</p>
                   </div>
@@ -1179,7 +1188,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
               {/* Nhận xét */}
               <div>
                 <h4 className="text-xs font-black text-slate-700 uppercase tracking-wide mb-2">💬 Nhận xét</h4>
-                <p className="text-sm text-slate-700 bg-[#f5f0ff] border-[3px] border-[#ddd6fe] rounded-2xl p-3 font-medium">
+                <p className="text-sm text-slate-700 bg-[#f5f0ff] border-2 border-[#ddd6fe] rounded-2xl p-3 font-medium">
                   {assigned?.comment || 'Chưa có nhận xét cho học sinh này.'}
                 </p>
               </div>
@@ -1191,7 +1200,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
       {/* Popup chọn khoảng tuần điểm danh trước khi xuất báo cáo tổng hợp */}
       {showExportWeekModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-xl border-[3px] border-[#bfdbfe] w-full max-w-sm p-6 space-y-4">
+          <div className="bg-white rounded-3xl shadow-xl border-2 border-[#bfdbfe] w-full max-w-sm p-6 space-y-4">
             <h3 className="font-extrabold text-[#1d4ed8] text-base flex items-center gap-2">
               <FileSpreadsheet className="w-4 h-4" />
               📑 Chọn khoảng tuần điểm danh để xuất
@@ -1208,7 +1217,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
                   max={TOTAL_WEEKS}
                   value={exportWeekStart}
                   onChange={(e) => setExportWeekStart(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border-[3px] border-[#bfdbfe] rounded-xl focus:border-[#60a5fa] outline-none"
+                  className="w-full px-3 py-2 text-sm border-2 border-[#bfdbfe] rounded-xl focus:border-[#60a5fa] outline-none"
                 />
               </div>
               <div>
@@ -1219,7 +1228,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({ isAdmin = true, 
                   max={TOTAL_WEEKS}
                   value={exportWeekEnd}
                   onChange={(e) => setExportWeekEnd(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border-[3px] border-[#bfdbfe] rounded-xl focus:border-[#60a5fa] outline-none"
+                  className="w-full px-3 py-2 text-sm border-2 border-[#bfdbfe] rounded-xl focus:border-[#60a5fa] outline-none"
                 />
               </div>
             </div>

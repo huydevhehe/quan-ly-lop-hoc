@@ -346,11 +346,13 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         onChange={handleFileSelect}
       />
 
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative border-[3px] border-[#a7f3d0] space-y-6">
+      <div className="relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border-2 border-[#a7f3d0] space-y-6 overflow-hidden">
+        <span className="anim-float absolute top-4 right-14 text-xl opacity-40 select-none pointer-events-none" style={{ animationDelay: '0.3s' }}>✨</span>
+        <span className="anim-sparkle absolute bottom-6 right-6 text-base opacity-30 select-none pointer-events-none">💾</span>
         {/* Header */}
         <div className="flex items-start justify-between border-b-2 border-[#eafff4] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-sm">
+            <div className="anim-wiggle-hover w-12 h-12 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.2)] transition-transform duration-200 hover:scale-110">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
@@ -378,7 +380,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         {/* Toast Alert */}
         {toastMessage && (
           <div
-            className={`p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fadeIn border-[3px] ${
+            className={`p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fadeIn border-2 ${
               toastMessage.type === 'success'
                 ? 'bg-[#eafff4] text-[#047857] border-[#a7f3d0]'
                 : 'bg-[#fff0f3] text-[#be123c] border-[#fecdd3]'
@@ -394,7 +396,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         )}
 
         {/* Current Database Summary Box */}
-        <div className="bg-[#eafff4] rounded-3xl p-4 border-[3px] border-[#a7f3d0] space-y-3">
+        <div className="bg-gradient-to-br from-[#d1fae5] to-[#eafff4] rounded-3xl p-4 border-2 border-[#a7f3d0] space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
               <Database className="w-4 h-4 text-[#047857]" />
@@ -406,26 +408,27 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] text-center">
+            <div className="group bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] hover:border-[#34d399] text-center transition-all hover:-translate-y-0.5">
               <p className="text-[11px] text-slate-500 font-semibold">📅 Năm học</p>
-              <p className="text-base font-black text-slate-900 mt-0.5">{currentYear}</p>
+              <p className="text-base font-black text-slate-900 mt-0.5 transition-transform group-hover:scale-110">{currentYear}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">({yearsList.length} niên khóa)</p>
             </div>
-            <div className="bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] text-center">
+            <div className="group bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] hover:border-[#60a5fa] text-center transition-all hover:-translate-y-0.5">
               <p className="text-[11px] text-slate-500 font-semibold">🏫 Tổng số lớp</p>
-              <p className="text-base font-black text-[#1d4ed8] mt-0.5">{classesCount} lớp</p>
+              <p className="text-base font-black text-[#1d4ed8] mt-0.5 transition-transform group-hover:scale-110">{classesCount} lớp</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Tất cả các khối</p>
             </div>
-            <div className="bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] text-center">
+            <div className="group bg-white p-3 rounded-2xl border-2 border-[#a7f3d0] hover:border-[#34d399] text-center transition-all hover:-translate-y-0.5">
               <p className="text-[11px] text-slate-500 font-semibold">👧 Tổng học sinh</p>
-              <p className="text-base font-black text-[#047857] mt-0.5">{studentsCount} em</p>
+              <p className="text-base font-black text-[#047857] mt-0.5 transition-transform group-hover:scale-110">{studentsCount} em</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Kèm điểm & nhận xét</p>
             </div>
           </div>
         </div>
 
         {/* Action 1: Tải file sao lưu về máy tính & Khôi phục từ file */}
-        <div className="p-4 rounded-3xl border-[3px] border-[#bfdbfe] bg-[#eaf2ff] space-y-3">
+        <div className="relative p-4 rounded-3xl border-2 border-[#bfdbfe] bg-gradient-to-br from-[#dbeafe] to-[#eaf2ff] space-y-3 overflow-hidden">
+          <span className="anim-float absolute top-2 right-3 text-base opacity-40 select-none pointer-events-none">📁</span>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileJson className="w-4 h-4 text-[#1d4ed8]" />
@@ -444,17 +447,18 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
               type="button"
               onClick={handleExportBackup}
               disabled={isExporting || isRestoring}
-              className="px-4 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group relative px-4 py-2.5 bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a] text-white rounded-2xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
             >
-              <Download className="w-4 h-4" />
-              <span>{isExporting ? 'Đang lấy dữ liệu từ Supabase...' : 'Tải file sao lưu về máy (.json)'}</span>
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              <Download className="relative w-4 h-4" />
+              <span className="relative">{isExporting ? 'Đang lấy dữ liệu từ Supabase...' : 'Tải file sao lưu về máy (.json)'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isExporting || isRestoring}
-              className="px-4 py-2.5 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-[3px] border-[#bfdbfe] rounded-2xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2.5 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-2xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.08)] active:shadow-none active:translate-y-0.5 transition-all hover:scale-105 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Upload className="w-4 h-4" />
               <span>{isRestoring ? 'Đang khôi phục lên Supabase...' : 'Khôi phục từ file sao lưu'}</span>
@@ -463,7 +467,8 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Action 2: Đám mây Supabase */}
-        <div className="p-4 rounded-3xl border-[3px] border-[#a7f3d0] bg-[#eafff4] space-y-3">
+        <div className="relative p-4 rounded-3xl border-2 border-[#a7f3d0] bg-gradient-to-br from-[#d1fae5] to-[#eafff4] space-y-3 overflow-hidden">
+          <span className="anim-sparkle absolute top-2 right-3 text-base opacity-40 select-none pointer-events-none">☁️</span>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Cloud className="w-4 h-4 text-[#047857]" />
@@ -479,7 +484,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
           </p>
 
           <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-sm shadow-emerald-300"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-sm shadow-emerald-300 animate-pulse"></span>
             <span>{cloudStatus}</span>
           </div>
         </div>

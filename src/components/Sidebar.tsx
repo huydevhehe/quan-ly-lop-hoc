@@ -26,16 +26,18 @@ import { ActiveTab, StudentPermissions, UserAccount } from '../types';
 import { listMyClasses } from '../services/classesService';
 import { listSchoolYears } from '../services/schoolYearsService';
 
-// Mau sac vui nhon theo tung muc dieu huong, dong bo voi THEME cua HomeDashboard.tsx
-const NAV_COLORS: Record<string, { activeBg: string; activeText: string; iconIdle: string }> = {
-  home: { activeBg: 'bg-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]' },
-  classroom: { activeBg: 'bg-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]' },
-  reports: { activeBg: 'bg-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]' },
-  quiz: { activeBg: 'bg-[#eafff4]', activeText: 'text-[#047857]', iconIdle: 'text-[#059669]' },
-  resources: { activeBg: 'bg-[#f5f0ff]', activeText: 'text-[#6d28d9]', iconIdle: 'text-[#7c3aed]' },
-  games: { activeBg: 'bg-[#fff7e8]', activeText: 'text-[#b45309]', iconIdle: 'text-[#d97706]' },
-  utilities: { activeBg: 'bg-[#fff0f3]', activeText: 'text-[#be123c]', iconIdle: 'text-[#e11d48]' },
-  admin: { activeBg: 'bg-[#fff1f0]', activeText: 'text-[#b91c1c]', iconIdle: 'text-[#dc2626]' },
+// Mau sac vui nhon x2 theo tung muc dieu huong, dong bo voi THEME cua HomeDashboard.tsx:
+// gradient dam hon cho trang thai active, mau hover rieng cho trang thai idle (thay vi
+// hover:bg-slate-50 chung chung), va 1 emoji trang tri nho cho tung muc.
+const NAV_COLORS: Record<string, { activeBg: string; activeText: string; iconIdle: string; hoverBg: string; deco: string }> = {
+  home: { activeBg: 'bg-gradient-to-r from-[#dbeafe] to-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]', hoverBg: 'hover:bg-[#eaf2ff]', deco: '🏠' },
+  classroom: { activeBg: 'bg-gradient-to-r from-[#dbeafe] to-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]', hoverBg: 'hover:bg-[#eaf2ff]', deco: '📘' },
+  reports: { activeBg: 'bg-gradient-to-r from-[#dbeafe] to-[#eaf2ff]', activeText: 'text-[#1d4ed8]', iconIdle: 'text-[#2563eb]', hoverBg: 'hover:bg-[#eaf2ff]', deco: '📊' },
+  quiz: { activeBg: 'bg-gradient-to-r from-[#d1fae5] to-[#eafff4]', activeText: 'text-[#047857]', iconIdle: 'text-[#059669]', hoverBg: 'hover:bg-[#eafff4]', deco: '🧠' },
+  resources: { activeBg: 'bg-gradient-to-r from-[#ede9fe] to-[#f5f0ff]', activeText: 'text-[#6d28d9]', iconIdle: 'text-[#7c3aed]', hoverBg: 'hover:bg-[#f5f0ff]', deco: '🎬' },
+  games: { activeBg: 'bg-gradient-to-r from-[#fef3c7] to-[#fff7e8]', activeText: 'text-[#b45309]', iconIdle: 'text-[#d97706]', hoverBg: 'hover:bg-[#fff7e8]', deco: '🎮' },
+  utilities: { activeBg: 'bg-gradient-to-r from-[#ffe4e9] to-[#fff0f3]', activeText: 'text-[#be123c]', iconIdle: 'text-[#e11d48]', hoverBg: 'hover:bg-[#fff0f3]', deco: '🧰' },
+  admin: { activeBg: 'bg-gradient-to-r from-[#fee2e0] to-[#fff1f0]', activeText: 'text-[#b91c1c]', iconIdle: 'text-[#dc2626]', hoverBg: 'hover:bg-[#fff1f0]', deco: '🛡️' },
 };
 
 interface SidebarProps {
@@ -226,12 +228,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-[260px] bg-white border-r-[3px] border-[#bfdbfe] flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-[260px] bg-white border-r-2 border-[#bfdbfe] flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand / Logo Header */}
-        <div className="h-16 px-5 flex items-center justify-between border-b-[3px] border-[#eaf2ff] shrink-0">
+        <div className="h-16 px-5 flex items-center justify-between border-b-2 border-[#eaf2ff] shrink-0 bg-gradient-to-r from-[#eaf2ff] to-white">
           <div
             onClick={() => {
               setActiveTab('home');
@@ -239,8 +241,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             className="flex items-center gap-1.5 cursor-pointer select-none group"
           >
-            <span className="text-2xl">🎒</span>
-            <span className="text-2xl font-black tracking-tight text-[#1d4ed8]">
+            <span className="anim-wiggle-hover text-2xl inline-block">🎒</span>
+            <span className="text-2xl font-black tracking-tight bg-gradient-to-r from-[#2563eb] to-[#7c3aed] bg-clip-text text-transparent">
               QLLH
             </span>
           </div>
@@ -272,19 +274,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div key={item.label}>
                 <button
                   onClick={() => handleNavClick(item)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+                  className={`group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 ${
                     isActive
-                      ? `${navColor.activeBg} ${navColor.activeText} font-black shadow-sm border-2 border-current/20`
-                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
+                      ? `${navColor.activeBg} ${navColor.activeText} font-black shadow-[0_2px_0_0_rgba(0,0,0,0.06)] border-2 border-current/20 scale-[1.02]`
+                      : `text-slate-700 hover:text-slate-900 ${navColor.hoverBg} hover:scale-[1.02] hover:shadow-sm`
                   }`}
                 >
-                  <span className={isActive ? navColor.activeText : navColor.iconIdle}>
+                  <span className={`transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 ${isActive ? navColor.activeText : navColor.iconIdle}`}>
                     {item.icon}
                   </span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate flex-1 text-left">{item.label}</span>
+                  <span className="text-xs opacity-0 group-hover:opacity-100 transition-opacity">{navColor.deco}</span>
                   {item.isDropdown && (
                     <ChevronDown
-                      className={`w-4 h-4 ml-auto transition-transform ${
+                      className={`w-4 h-4 transition-transform ${
                         isYearDropdownOpen ? `rotate-180 ${navColor.activeText}` : 'text-slate-400'
                       }`}
                     />
@@ -293,7 +296,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {/* Submenu for Năm học (matching reference code structure) */}
                 {item.isDropdown && isYearDropdownOpen && (
-                  <div className="pl-4 pr-1 py-2.5 space-y-2.5 text-xs bg-[#eaf2ff] rounded-2xl my-1 border-2 border-[#bfdbfe]">
+                  <div className="pl-4 pr-1 py-2.5 space-y-2.5 text-xs bg-gradient-to-br from-[#dbeafe] to-[#eaf2ff] rounded-2xl my-1 border-2 border-[#bfdbfe]">
                     {/* Year select row */}
                     <div className="flex justify-between items-center text-xs font-black text-[#1d4ed8] px-2 pt-1">
                       <select
@@ -465,16 +468,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Bottom Section: Mã phòng học & User info */}
-        <div className="p-4 border-t-[3px] border-[#eaf2ff] bg-white space-y-2.5">
+        <div className="p-4 border-t-2 border-[#eaf2ff] bg-white space-y-2.5">
           {/* Backup toan bo du lieu - phong khi can khoi phuc lai tu may khac hoac lo mat du lieu */}
           {onOpenBackup && (
             <button
               type="button"
               onClick={onOpenBackup}
-              className="w-full p-2.5 rounded-2xl bg-[#eafff4] border-2 border-[#a7f3d0] hover:border-[#34d399] text-[#047857] transition-all shadow-xs flex items-center justify-center gap-2 text-xs font-bold cursor-pointer"
+              className="group w-full p-2.5 rounded-2xl bg-gradient-to-r from-[#d1fae5] to-[#eafff4] border-2 border-[#a7f3d0] hover:border-[#34d399] hover:scale-[1.02] text-[#047857] transition-all duration-200 shadow-xs flex items-center justify-center gap-2 text-xs font-bold cursor-pointer"
               title="Tải về 1 file sao lưu toàn bộ dữ liệu (lớp, học sinh, điểm, điểm danh...) hoặc khôi phục từ file đã lưu"
             >
-              <DatabaseBackup className="w-3.5 h-3.5" />
+              <DatabaseBackup className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-rotate-6" />
               <span>💾 Sao lưu / Khôi phục dữ liệu</span>
             </button>
           )}
@@ -482,8 +485,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Room Code Box */}
           <div
             onClick={onOpenRoomModal}
-            className="p-3 bg-gradient-to-br from-[#60a5fa] to-[#2563eb] rounded-2xl border-2 border-[#bfdbfe] shadow-sm hover:shadow-md transition-all cursor-pointer group"
+            className="relative p-3 bg-gradient-to-br from-[#93c5fd] via-[#3b82f6] to-[#1d4ed8] rounded-2xl border-2 border-[#93c5fd] shadow-sm hover:shadow-lg hover:scale-[1.02] transition-all duration-200 cursor-pointer group overflow-hidden"
           >
+            <span className="anim-float absolute top-1 right-8 text-sm opacity-60 pointer-events-none select-none">⭐</span>
+            <span className="anim-sparkle absolute bottom-1 left-2 text-xs opacity-0 group-hover:opacity-70 transition-opacity pointer-events-none select-none">✨</span>
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
                 🔑 MÃ PHÒNG HỌC
@@ -492,12 +497,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="p-1 rounded-lg text-white/90 hover:bg-white/20 transition-colors"
+                  className="anim-wiggle-hover p-1 rounded-lg text-white/90 hover:bg-white/20 transition-colors"
                   title="Sao chép mã phòng"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
-                <QrCode className="w-3.5 h-3.5 text-white/90" />
+                <QrCode className="anim-wiggle-hover w-3.5 h-3.5 text-white/90" />
               </div>
             </div>
 
@@ -527,18 +532,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onLogout || onOpenLogin}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#fff0f3] hover:bg-rose-100 text-rose-700 border-2 border-[#fecdd3] hover:border-rose-400 shadow-xs transition-all cursor-pointer group"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-[#ffe4e9] to-[#fff0f3] hover:from-rose-100 hover:to-rose-100 text-rose-700 border-2 border-[#fecdd3] hover:border-rose-400 shadow-xs hover:shadow-sm hover:scale-[1.02] transition-all duration-200 cursor-pointer group"
               title="Đăng xuất và mở trang đăng nhập"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 select-none bg-rose-200/80 text-rose-700">
+                <div className="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 select-none bg-gradient-to-br from-rose-200 to-rose-300 text-rose-700 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">
                   {currentUser.avatar || '👨‍🏫'}
                 </div>
                 <span className="text-xs font-bold text-slate-800 group-hover:text-rose-700 transition-colors">
                   Đăng xuất
                 </span>
               </div>
-              <LogOut className="w-4 h-4 text-rose-600 group-hover:translate-x-0.5 transition-transform" />
+              <LogOut className="w-4 h-4 text-rose-600 group-hover:translate-x-1 transition-transform duration-200" />
             </button>
           </div>
         </div>

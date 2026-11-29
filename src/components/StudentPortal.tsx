@@ -36,28 +36,28 @@ interface StudentPortalProps {
   onRecordSubmission?: (sub: QuizSubmission) => void;
 }
 
-// Bang mau "vui nhon" dung chung cho toan Student Portal (dong bo voi HomeDashboard THEME).
+// Bang mau "vui nhon x2" dung chung cho toan Student Portal (dong bo voi HomeDashboard THEME).
 const THEME = {
   blue: {
-    bg: 'bg-[#eaf2ff]',
-    border: 'border-[#bfdbfe]',
-    hoverBorder: 'hover:border-[#60a5fa]',
+    bg: 'bg-gradient-to-br from-[#dbeafe] via-[#eaf2ff] to-[#c7ddff]',
+    border: 'border-[#60a5fa]',
+    hoverBorder: 'hover:border-[#1d4ed8]',
     title: 'text-[#1d4ed8]',
-    button: 'bg-[#2563eb] hover:bg-[#1d4ed8]',
+    button: 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a]',
   },
   purple: {
-    bg: 'bg-[#f5f0ff]',
-    border: 'border-[#ddd6fe]',
-    hoverBorder: 'hover:border-[#a78bfa]',
+    bg: 'bg-gradient-to-br from-[#ede9fe] via-[#f5f0ff] to-[#ddd1ff]',
+    border: 'border-[#a78bfa]',
+    hoverBorder: 'hover:border-[#6d28d9]',
     title: 'text-[#6d28d9]',
-    button: 'bg-[#7c3aed] hover:bg-[#6d28d9]',
+    button: 'bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] hover:from-[#7c3aed] hover:to-[#5b21b6]',
   },
   orange: {
-    bg: 'bg-[#fff7e8]',
-    border: 'border-[#fde68a]',
-    hoverBorder: 'hover:border-[#fbbf24]',
+    bg: 'bg-gradient-to-br from-[#fef3c7] via-[#fff7e8] to-[#fde9b0]',
+    border: 'border-[#fbbf24]',
+    hoverBorder: 'hover:border-[#b45309]',
     title: 'text-[#b45309]',
-    button: 'bg-[#d97706] hover:bg-[#b45309]',
+    button: 'bg-gradient-to-r from-[#f59e0b] to-[#b45309] hover:from-[#d97706] hover:to-[#92400e]',
   },
 } as const;
 
@@ -344,10 +344,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {/* TOP HEADER */}
       {/* ======================================================== */}
-      <header className="bg-white border-b-4 border-[#bfdbfe] px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-40 shadow-sm">
+      <header className="bg-white border-b-2 border-[#bfdbfe] px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-40 shadow-sm">
         {/* Left: Logo & Slogan */}
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#2563eb] text-white flex items-center justify-center shadow-[0_3px_0_0_#1d4ed8]">
+          <div className="anim-wiggle-hover w-11 h-11 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#2563eb] text-white flex items-center justify-center shadow-[0_3px_0_0_#1d4ed8]">
             <BookOpen className="w-5.5 h-5.5" />
           </div>
           <div>
@@ -395,10 +395,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {currentView === 'code_entry' && (
         <div className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border-4 border-[#bfdbfe] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="anim-pop w-full max-w-md bg-white rounded-3xl shadow-xl border-2 border-[#bfdbfe] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Candy Gradient Header with Book Icon */}
-            <div className="bg-gradient-to-br from-[#38bdf8] to-[#0ea5e9] text-white p-7 text-center relative flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-white/25 backdrop-blur-xs flex items-center justify-center mb-3 shadow-inner">
+            <div className="bg-gradient-to-br from-[#38bdf8] to-[#0ea5e9] text-white p-7 text-center relative flex flex-col items-center overflow-hidden">
+              <span className="anim-float absolute top-3 left-6 text-xl opacity-70 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>⭐</span>
+              <span className="anim-sparkle absolute top-4 right-8 text-lg opacity-80 select-none pointer-events-none">✨</span>
+              <span className="anim-float absolute bottom-4 right-10 text-lg opacity-60 select-none pointer-events-none" style={{ animationDelay: '0.8s' }}>🌈</span>
+              <div className="anim-wiggle-hover w-16 h-16 rounded-2xl bg-white/25 backdrop-blur-xs flex items-center justify-center mb-3 shadow-inner">
                 <BookOpen className="w-8 h-8 text-white" />
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
@@ -424,7 +427,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     setCodeError('');
                   }}
                   placeholder="VÍ DỤ: A1B2C3"
-                  className="w-full py-3.5 px-6 text-center text-lg sm:text-xl font-mono font-black tracking-widest text-slate-800 placeholder-slate-400 bg-white border-[3px] border-sky-200 focus:border-sky-500 rounded-full focus:outline-hidden focus:ring-4 focus:ring-sky-100 transition-all uppercase"
+                  className="w-full py-3.5 px-6 text-center text-lg sm:text-xl font-mono font-black tracking-widest text-slate-800 placeholder-slate-400 bg-white border-2 border-sky-200 focus:border-sky-500 rounded-full focus:outline-hidden focus:ring-4 focus:ring-sky-100 transition-all uppercase"
                   autoFocus
                 />
               </div>
@@ -437,10 +440,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-3.5 px-6 bg-[#10b981] hover:bg-[#059669] text-white rounded-full font-extrabold text-base shadow-[0_4px_0_0_#047857] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="relative w-full py-3.5 px-6 bg-gradient-to-r from-[#10b981] to-[#059669] hover:from-[#059669] hover:to-[#047857] text-white rounded-full font-extrabold text-base shadow-[0_4px_0_0_#047857] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center gap-2 cursor-pointer overflow-hidden group"
               >
-                <span>Vào lớp học</span>
-                <span className="text-lg">🚀</span>
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <span className="relative">Vào lớp học</span>
+                <span className="relative text-lg">🚀</span>
               </button>
 
               {/* Quick helper for students — chỉ hiện khi có mã phòng thật (vd giáo viên đang xem thử Cổng Học sinh) */}
@@ -482,7 +486,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
 
           {/* Grade Selector Container */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border-[3px] border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] space-y-4">
+          <div className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#bfdbfe] shadow-[0_3px_0_0_rgba(0,0,0,0.05)] space-y-4">
             <h3 className="text-center font-extrabold text-slate-800 text-sm sm:text-base flex items-center justify-center gap-2">
               <span className="text-lg">🎒</span>
               <span>Chọn Khối lớp của em để học và làm bài tập</span>
@@ -507,13 +511,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       soundManager.playStarSound();
                     }}
                     style={isSelected ? { backgroundColor: color, boxShadow: `0 3px 0 0 ${color}cc` } : undefined}
-                    className={`py-3 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:translate-y-0.5 ${
+                    className={`py-3 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:translate-y-0.5 hover:scale-105 ${
                       isSelected
                         ? 'text-white scale-[1.04]'
-                        : 'bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50'
+                        : 'bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:shadow-md'
                     }`}
                   >
-                    <span className="text-base">{item.icon}</span>
+                    <span className={`text-base transition-transform duration-200 ${isSelected ? 'anim-wiggle-hover' : 'hover:rotate-12'}`}>{item.icon}</span>
                     <span>{item.label}</span>
                   </button>
                 );
@@ -522,7 +526,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
 
           {/* Big Hero Card: Luyện tập trực tuyến (Rich blue gradient) */}
-          <div className="relative rounded-3xl bg-gradient-to-r from-[#38bdf8] via-[#0ea5e9] to-[#2563eb] text-white p-6 sm:p-10 shadow-[0_6px_0_0_#1d4ed8] border-4 border-white/40 overflow-hidden space-y-6">
+          <div className="relative rounded-3xl bg-gradient-to-r from-[#38bdf8] via-[#0ea5e9] to-[#2563eb] text-white p-6 sm:p-10 shadow-[0_6px_0_0_#1d4ed8] border-2 border-white/40 overflow-hidden space-y-6">
+            <span className="anim-float absolute top-4 left-10 text-2xl opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.3s' }}>⭐</span>
+            <span className="anim-sparkle absolute top-6 right-14 text-xl opacity-70 select-none pointer-events-none">✨</span>
+            <span className="anim-float absolute bottom-6 right-6 text-2xl opacity-40 select-none pointer-events-none" style={{ animationDelay: '1s' }}>🎈</span>
             {/* Top pill badge */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-md text-white text-xs font-extrabold tracking-wide uppercase">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
@@ -568,10 +575,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               <button
                 onClick={handlePrepareQuiz}
                 disabled={isPreparingExam}
-                className="px-6 sm:px-8 py-3.5 bg-[#ea580c] hover:bg-[#c2410c] text-white rounded-full font-extrabold text-sm sm:text-base shadow-[0_4px_0_0_#9a3412] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="relative px-6 sm:px-8 py-3.5 bg-gradient-to-r from-[#f97316] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white rounded-full font-extrabold text-sm sm:text-base shadow-[0_4px_0_0_#9a3412] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 overflow-hidden group"
               >
-                <Brain className="w-5 h-5" />
-                <span>{isPreparingExam ? 'Đang tải đề...' : 'Bắt đầu làm bài'}</span>
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <Brain className="relative w-5 h-5" />
+                <span className="relative">{isPreparingExam ? 'Đang tải đề...' : 'Bắt đầu làm bài'}</span>
               </button>
             </div>
           </div>
@@ -580,45 +588,64 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div
               onClick={() => setIsResourcesListOpen(true)}
-              className={`group relative ${THEME.purple.bg} rounded-3xl p-5 border-[3px] ${THEME.purple.border} ${THEME.purple.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') setIsResourcesListOpen(true);
+              }}
+              className={`anim-pop group relative ${THEME.purple.bg} rounded-3xl p-5 border-2 ${THEME.purple.border} ${THEME.purple.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1.5 hover:scale-[1.02] transition-all duration-200 cursor-pointer overflow-hidden`}
             >
-              <div className="flex items-start justify-between">
-                <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm transition-transform duration-150 group-hover:scale-110 group-hover:rotate-3">
+              <span className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/30 blur-sm pointer-events-none transition-transform duration-300 group-hover:scale-125" />
+              <span className="anim-float absolute top-3 right-3 text-base opacity-50 group-hover:opacity-90 transition-opacity select-none pointer-events-none" style={{ animationDelay: '0.1s' }}>📚</span>
+              <span className="anim-sparkle absolute bottom-16 left-4 text-sm opacity-0 group-hover:opacity-80 transition-opacity select-none pointer-events-none">🌈</span>
+              <div className="relative flex items-start justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <Video className="w-6 h-6 text-white" />
                 </div>
-                <span className="text-3xl leading-none">🎬</span>
+                <span className="text-4xl leading-none transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12">🎬</span>
               </div>
-              <h3 className={`text-lg font-extrabold ${THEME.purple.title} mt-4`}>Học liệu số</h3>
-              <p className="text-xs text-slate-600 mt-1.5 font-medium">
+              <h3 className={`relative text-lg font-extrabold ${THEME.purple.title} mt-4`}>Học liệu số</h3>
+              <p className="relative text-xs text-slate-600 mt-1.5 font-medium">
                 Video bài giảng và trang web học tập thú vị cho Khối {selectedGrade}
               </p>
               <button
-                className={`mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${THEME.purple.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5`}
+                className={`relative mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${THEME.purple.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 overflow-hidden`}
               >
-                <span>Khám phá ngay</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <span className="relative">Khám phá ngay</span>
+                <ArrowRight className="relative w-3.5 h-3.5 transition-transform group-hover:translate-x-1.5" />
               </button>
             </div>
 
             <div
               onClick={() => setIsGameModalOpen(true)}
-              className={`group relative ${THEME.orange.bg} rounded-3xl p-5 border-[3px] ${THEME.orange.border} ${THEME.orange.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') setIsGameModalOpen(true);
+              }}
+              className={`anim-pop group relative ${THEME.orange.bg} rounded-3xl p-5 border-2 ${THEME.orange.border} ${THEME.orange.hoverBorder} shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1.5 hover:scale-[1.02] transition-all duration-200 cursor-pointer overflow-hidden`}
+              style={{ animationDelay: '80ms' }}
             >
-              <div className="flex items-start justify-between">
-                <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm transition-transform duration-150 group-hover:scale-110 group-hover:rotate-3">
+              <span className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/30 blur-sm pointer-events-none transition-transform duration-300 group-hover:scale-125" />
+              <span className="anim-float absolute top-3 right-3 text-base opacity-50 group-hover:opacity-90 transition-opacity select-none pointer-events-none" style={{ animationDelay: '0.3s' }}>🎲</span>
+              <span className="anim-sparkle absolute bottom-16 left-4 text-sm opacity-0 group-hover:opacity-80 transition-opacity select-none pointer-events-none">🏆</span>
+              <div className="relative flex items-start justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <Gamepad2 className="w-6 h-6 text-white" />
                 </div>
-                <span className="text-3xl leading-none">🎮</span>
+                <span className="text-4xl leading-none transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12">🎮</span>
               </div>
-              <h3 className={`text-lg font-extrabold ${THEME.orange.title} mt-4`}>Giải trí</h3>
-              <p className="text-xs text-slate-600 mt-1.5 font-medium">
+              <h3 className={`relative text-lg font-extrabold ${THEME.orange.title} mt-4`}>Giải trí</h3>
+              <p className="relative text-xs text-slate-600 mt-1.5 font-medium">
                 Trò chơi vui nhộn để thư giãn sau giờ học căng thẳng
               </p>
               <button
-                className={`mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${THEME.orange.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5`}
+                className={`relative mt-5 w-full py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wide ${THEME.orange.button} shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 overflow-hidden`}
               >
-                <span>Chơi ngay</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <span className="relative">Chơi ngay</span>
+                <ArrowRight className="relative w-3.5 h-3.5 transition-transform group-hover:translate-x-1.5" />
               </button>
             </div>
           </div>
@@ -630,7 +657,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isTopicPickerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#bfdbfe] w-full max-w-md overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#bfdbfe] w-full max-w-md overflow-hidden">
             <div className="p-6 bg-gradient-to-r from-[#eaf2ff] to-[#dbeafe] border-b-2 border-[#bfdbfe] flex items-center justify-between">
               <div>
                 <h3 className="font-extrabold text-slate-800 text-base flex items-center gap-1.5">
@@ -655,7 +682,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   key={topic.id}
                   type="button"
                   onClick={() => handleChooseTopic(topic.id)}
-                  className="w-full text-left p-4 rounded-2xl border-[3px] border-slate-200 hover:border-sky-500 hover:bg-sky-50/60 transition-all flex items-center justify-between gap-3 cursor-pointer"
+                  className="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50/60 transition-all flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <h4 className="font-extrabold text-sm text-slate-800 truncate">{topic.name}</h4>
@@ -674,7 +701,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isNameModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#bfdbfe] w-full max-w-md overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#bfdbfe] w-full max-w-md overflow-hidden">
             {/* Modal Header */}
             <div className="p-6 bg-gradient-to-r from-[#eaf2ff] to-[#dbeafe] border-b-2 border-[#bfdbfe] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -803,10 +830,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 <button
                   type="submit"
                   disabled={isFreeEntry ? !freeStudentName.trim() : !studentName.trim() || rosterStudents.length === 0}
-                  className="flex-1 py-2.5 bg-[#ea580c] hover:bg-[#c2410c] disabled:opacity-40 text-white text-xs font-extrabold rounded-2xl shadow-[0_3px_0_0_#9a3412] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="relative flex-1 py-2.5 bg-gradient-to-r from-[#f97316] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] disabled:opacity-40 text-white text-xs font-extrabold rounded-2xl shadow-[0_3px_0_0_#9a3412] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer overflow-hidden group"
                 >
-                  <span>Vào thi ngay</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                  <span className="relative">Vào thi ngay</span>
+                  <ArrowRight className="relative w-4 h-4" />
                 </button>
               </div>
             </form>
@@ -820,7 +848,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {currentView === 'quiz_active' && activeQuizList.length > 0 && (
         <div className="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-4">
           {/* Top Bar with Timer & Progress */}
-          <div className="bg-white p-4 rounded-2xl border-[3px] border-[#bfdbfe] shadow-2xs flex items-center justify-between">
+          <div className="bg-white p-4 rounded-2xl border-2 border-[#bfdbfe] shadow-2xs flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-xs">
                 K{selectedGrade}
@@ -858,7 +886,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
           {/* Question Card */}
           {activeQuizList[currentQIndex] && (
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border-[3px] border-[#bfdbfe] shadow-sm space-y-6">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#bfdbfe] shadow-sm space-y-6">
               <div className="flex items-center justify-between text-xs text-slate-400 border-b-2 border-slate-100 pb-3">
                 <span className="font-extrabold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">
                   Câu hỏi {currentQIndex + 1} / {activeQuizList.length}
@@ -896,7 +924,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         }));
                         soundManager.playTick();
                       }}
-                      className={`w-full text-left p-4 rounded-2xl border-[3px] transition-all flex items-center gap-3.5 cursor-pointer ${
+                      className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 cursor-pointer ${
                         isSelected
                           ? 'border-sky-500 bg-sky-50/80 text-sky-950 font-bold ring-2 ring-sky-200'
                           : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700'
@@ -979,9 +1007,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {currentView === 'quiz_result' && latestSubmission && (
         <div className="flex-1 max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border-4 border-amber-200 shadow-xl text-center space-y-6 animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-200 shadow-xl text-center space-y-6 animate-in zoom-in-95 duration-200">
             {/* Trophy Icon */}
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-50 text-amber-500 border-4 border-amber-200 shadow-lg mx-auto">
+            <div className="anim-pop anim-float inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-100 to-amber-50 text-amber-500 border-2 border-amber-200 shadow-lg mx-auto">
               <Trophy className="w-10 h-10" />
             </div>
 
@@ -1064,10 +1092,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               </button>
               <button
                 onClick={handlePrepareQuiz}
-                className="flex-1 py-3 bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold rounded-2xl shadow-[0_3px_0_0_#9a3412] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="relative flex-1 py-3 bg-gradient-to-r from-[#f97316] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white text-xs font-extrabold rounded-2xl shadow-[0_3px_0_0_#9a3412] active:shadow-none active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer overflow-hidden group"
               >
-                <RotateCcw className="w-4 h-4" />
-                <span>Luyện tập lại bài này</span>
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                <RotateCcw className="relative w-4 h-4" />
+                <span className="relative">Luyện tập lại bài này</span>
               </button>
             </div>
           </div>
@@ -1079,7 +1108,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isResourcesListOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#ddd6fe] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#ddd6fe] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
             <div className="p-5 border-b-2 border-[#ddd6fe] flex items-center justify-between bg-[#f5f0ff]">
               <div className="flex items-center gap-2">
                 <Video className="w-5 h-5 text-[#6d28d9]" />
@@ -1105,7 +1134,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {activeVideosList.map((res) => (
                     <div
                       key={res.id}
-                      className="bg-white rounded-2xl border-[3px] border-[#ddd6fe] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#a78bfa] transition-all flex flex-col justify-between"
+                      className="bg-white rounded-2xl border-2 border-[#ddd6fe] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#a78bfa] transition-all flex flex-col justify-between"
                     >
                       <div
                         onClick={() => setActiveResourceModal(res)}
@@ -1139,7 +1168,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {activeLinksList.map((link) => (
                     <div
                       key={link.id}
-                      className="bg-white rounded-2xl border-[3px] border-[#ddd6fe] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#a78bfa] transition-all flex flex-col justify-between"
+                      className="bg-white rounded-2xl border-2 border-[#ddd6fe] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#a78bfa] transition-all flex flex-col justify-between"
                     >
                       <a href={link.url} target="_blank" rel="noopener noreferrer">
                         <div className="relative aspect-video w-full bg-[#f5f0ff] overflow-hidden cursor-pointer flex items-center justify-center">
@@ -1179,7 +1208,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* Video Player Modal */}
       {activeResourceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#ddd6fe] w-full max-w-2xl overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#ddd6fe] w-full max-w-2xl overflow-hidden">
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
               <h4 className="font-extrabold text-sm truncate">{activeResourceModal.title}</h4>
               <button
@@ -1225,7 +1254,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* Mini Game Modal */}
       {isGameModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl border-4 border-[#fde68a] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#fde68a] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
             <div className="p-4 sm:p-5 border-b-2 border-[#fde68a] flex items-center justify-between bg-[#fff7e8]">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold">
@@ -1261,7 +1290,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {activeGamesList.map((game) => (
                     <div
                       key={game.id}
-                      className="bg-white rounded-2xl border-[3px] border-[#fde68a] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#fbbf24] transition-all flex flex-col justify-between"
+                      className="bg-white rounded-2xl border-2 border-[#fde68a] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#fbbf24] transition-all flex flex-col justify-between"
                     >
                       <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
                         <img

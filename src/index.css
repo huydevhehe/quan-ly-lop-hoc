@@ -85,3 +85,27 @@ td[contenteditable="true"]:focus, input.editable-input:focus, select.editable-in
   background-color: #eef2ff;
 }
 
+/* Hieu ung hoat hinh vui nhon dung chung toan app */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes sparkle-spin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim-wiggle-hover:hover { animation: wiggle 0.4s ease-in-out; }
+  .anim-float { animation: float-y 2.6s ease-in-out infinite; }
+  .anim-pop { animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .anim-sparkle { animation: sparkle-spin 3s linear infinite; }
+}

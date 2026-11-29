@@ -54,11 +54,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl shadow-2xl border-[3px] border-[#bfdbfe] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="anim-pop relative bg-gradient-to-b from-white to-[#eaf2ff] rounded-3xl shadow-2xl border-2 border-[#60a5fa] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-[#eaf2ff] bg-gradient-to-r from-[#60a5fa] to-[#2563eb]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-white/20 border-2 border-white/40 text-white flex items-center justify-center shadow-xs">
+        <div className="relative flex items-center justify-between px-6 py-4 border-b-2 border-[#bfdbfe] bg-gradient-to-r from-[#93c5fd] via-[#3b82f6] to-[#1d4ed8] overflow-hidden">
+          <span className="anim-float absolute top-1 left-14 text-base opacity-60 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>✨</span>
+          <span className="anim-sparkle absolute bottom-1 right-14 text-sm opacity-60 select-none pointer-events-none">⭐</span>
+          <div className="relative flex items-center gap-2.5">
+            <div className="anim-wiggle-hover w-9 h-9 rounded-2xl bg-white/20 border-2 border-white/40 text-white flex items-center justify-center shadow-xs">
               <LogIn className="w-4 h-4" />
             </div>
             <div>
@@ -70,7 +72,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="relative p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/20 hover:rotate-90 transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,7 +108,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1">
-              Tên đăng nhập
+              👤 Tên đăng nhập
             </label>
             <div className="relative">
               <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#2563eb]" />
@@ -115,7 +117,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Nhập tên đăng nhập (vd: trungkien, ngocdu)..."
-                className="w-full pl-9 pr-3 py-2.5 text-xs border-2 border-[#bfdbfe] rounded-xl font-mono focus:outline-hidden focus:ring-2 focus:ring-[#60a5fa] focus:border-[#2563eb]"
+                className="w-full pl-9 pr-3 py-2.5 text-xs border-2 border-[#bfdbfe] rounded-xl font-mono bg-white focus:outline-hidden focus:ring-2 focus:ring-[#60a5fa] focus:border-[#2563eb] transition-colors"
                 required
               />
             </div>
@@ -123,7 +125,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1">
-              Mật khẩu
+              🔑 Mật khẩu
             </label>
             <div className="relative">
               <Key className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#2563eb]" />
@@ -132,13 +134,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Nhập mật khẩu..."
-                className="w-full pl-9 pr-10 py-2.5 text-xs border-2 border-[#bfdbfe] rounded-xl font-mono focus:outline-hidden focus:ring-2 focus:ring-[#60a5fa] focus:border-[#2563eb]"
+                className="w-full pl-9 pr-10 py-2.5 text-xs border-2 border-[#bfdbfe] rounded-xl font-mono bg-white focus:outline-hidden focus:ring-2 focus:ring-[#60a5fa] focus:border-[#2563eb] transition-colors"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#2563eb] hover:text-[#1d4ed8] cursor-pointer p-0.5"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#2563eb] hover:text-[#1d4ed8] cursor-pointer p-0.5 transition-transform hover:scale-125"
                 title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -149,9 +151,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] disabled:bg-blue-300 text-white rounded-2xl text-xs font-extrabold uppercase tracking-wide shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+            className="group relative w-full py-3 px-4 bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a] disabled:bg-blue-300 disabled:bg-none text-white rounded-2xl text-xs font-extrabold uppercase tracking-wide shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-1 transition-all cursor-pointer overflow-hidden"
           >
-            {isSubmitting ? 'Đang đăng nhập...' : '🚀 Đăng nhập ngay'}
+            <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+            <span className="relative">{isSubmitting ? 'Đang đăng nhập...' : '🚀 Đăng nhập ngay'}</span>
           </button>
         </form>
       </div>

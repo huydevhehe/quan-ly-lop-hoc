@@ -102,9 +102,10 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#eef2ff] border-[3px] border-indigo-200 rounded-3xl p-4 space-y-3">
-      <div className="flex items-center gap-2 text-indigo-700 font-extrabold text-xs pb-1">
-        <span className="w-7 h-7 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0">
+    <form onSubmit={handleSubmit} className="relative bg-gradient-to-br from-indigo-50 via-[#eef2ff] to-indigo-100 border-2 border-indigo-300 rounded-3xl p-4 space-y-3 overflow-hidden">
+      <span className="anim-float absolute top-2 right-4 text-lg opacity-50 select-none pointer-events-none">🔗</span>
+      <div className="relative flex items-center gap-2 text-indigo-700 font-extrabold text-xs pb-1">
+        <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shrink-0 shadow-[0_2px_0_0_rgba(0,0,0,0.2)]">
           <Link2 className="w-3.5 h-3.5 text-white" />
         </span>
         <span>
@@ -224,14 +225,15 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
         <button
           type="submit"
           disabled={isSaving}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wide flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-50 disabled:shadow-none"
+          className="group relative overflow-hidden px-4 py-2 bg-gradient-to-r from-indigo-500 to-indigo-700 hover:from-indigo-600 hover:to-indigo-800 text-white rounded-xl text-xs font-extrabold uppercase tracking-wide flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-50 disabled:shadow-none"
         >
+          <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
           {isSaving ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <Loader2 className="relative w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Check className="w-3.5 h-3.5" />
+            <Check className="relative w-3.5 h-3.5" />
           )}
-          <span>{isSaving ? 'Đang lưu...' : isEditing ? 'Cập nhật liên kết' : 'Lưu liên kết'}</span>
+          <span className="relative">{isSaving ? 'Đang lưu...' : isEditing ? 'Cập nhật liên kết' : 'Lưu liên kết'}</span>
         </button>
       </div>
     </form>

@@ -182,11 +182,12 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
   };
 
   return (
-    <div className="bg-[#eafff4] rounded-3xl p-5 border-[3px] border-[#a7f3d0] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] space-y-4">
+    <div className="relative overflow-hidden bg-gradient-to-br from-[#d1fae5] via-[#eafff4] to-[#bbf7d0] rounded-3xl p-5 border-2 border-[#34d399] shadow-[0_4px_0_0_rgba(0,0,0,0.05)] space-y-4">
+      <span className="anim-float absolute top-3 right-6 text-lg opacity-40 select-none pointer-events-none" style={{ animationDelay: '0.4s' }}>🗂️</span>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[#a7f3d0]">
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[#a7f3d0]">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-sm">
+          <div className="group w-10 h-10 rounded-2xl bg-gradient-to-br from-[#34d399] to-[#047857] text-white flex items-center justify-center shadow-sm transition-transform duration-300 hover:scale-110 hover:-rotate-6">
             <Layers className="w-5 h-5" />
           </div>
           <div>
@@ -218,10 +219,11 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-3 py-1.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+            className="group relative overflow-hidden px-3 py-1.5 bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#059669] hover:to-[#065f46] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Thêm chủ đề</span>
+            <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+            <Plus className="relative w-3.5 h-3.5" />
+            <span className="relative">Thêm chủ đề</span>
           </button>
         </div>
       </div>
@@ -244,12 +246,12 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
             return (
               <div
                 key={topic.id}
-                className={`p-3 rounded-2xl border-[3px] transition-all flex flex-col gap-2 ${
+                className={`group p-3 rounded-2xl border-2 transition-all duration-200 flex flex-col gap-2 hover:-translate-y-0.5 hover:shadow-[0_4px_10px_-3px_rgba(0,0,0,0.15)] ${
                   topic.isForced
-                    ? 'border-amber-400 bg-[#fff7e8] shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
+                    ? 'border-amber-400 bg-gradient-to-br from-amber-50 to-[#fff7e8] shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
                     : isSelected
-                    ? 'border-[#34d399] bg-[#eafff4] shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
-                    : 'border-[#d1fae5] hover:border-[#a7f3d0] bg-white'
+                    ? 'border-[#34d399] bg-gradient-to-br from-[#d1fae5] to-[#eafff4] shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
+                    : 'border-[#d1fae5] hover:border-[#34d399] bg-white'
                 }`}
               >
                 {renamingTopicId === topic.id ? (
@@ -287,7 +289,7 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#047857] text-white shrink-0">
+                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#34d399] to-[#047857] text-white shrink-0 transition-transform duration-200 group-hover:scale-110">
                           K{topic.grade}
                         </span>
                         <h4 className="text-xs font-bold text-slate-800 truncate" title={topic.name}>
@@ -426,9 +428,10 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-60"
+                  className="group relative overflow-hidden px-4 py-2 bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#059669] hover:to-[#065f46] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Đang tạo...' : '✨ Tạo chủ đề'}
+                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+                  <span className="relative">{isSubmitting ? 'Đang tạo...' : '✨ Tạo chủ đề'}</span>
                 </button>
               </div>
             </form>

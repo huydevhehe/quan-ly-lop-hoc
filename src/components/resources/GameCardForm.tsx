@@ -103,9 +103,11 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#fff7e8] border-[3px] border-[#fde68a] rounded-3xl p-5 space-y-4">
-      <div className="flex items-center gap-2.5 text-slate-800 font-bold text-sm pb-2 border-b border-[#fde68a]/60">
-        <div className="w-9 h-9 rounded-2xl bg-[#b45309] text-white flex items-center justify-center shadow-sm">
+    <form onSubmit={handleSubmit} className="relative bg-gradient-to-br from-amber-50 via-[#fff7e8] to-amber-100 border-2 border-[#fbbf24] rounded-3xl p-5 space-y-4 overflow-hidden">
+      <span className="anim-float absolute top-3 right-5 text-lg opacity-50 select-none pointer-events-none">🎮</span>
+      <span className="anim-sparkle absolute bottom-3 right-10 text-base opacity-40 select-none pointer-events-none">🎲</span>
+      <div className="relative flex items-center gap-2.5 text-slate-800 font-bold text-sm pb-2 border-b border-[#fde68a]/60">
+        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#fbbf24] to-[#b45309] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.2)]">
           <Gamepad2 className="w-4 h-4" />
         </div>
         <div>
@@ -216,14 +218,15 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-5 py-2 bg-[#d97706] hover:bg-[#b45309] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide flex items-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-50 disabled:shadow-none"
+          className="group relative overflow-hidden px-5 py-2 bg-gradient-to-r from-[#f59e0b] to-[#b45309] hover:from-[#d97706] hover:to-[#92400e] text-white rounded-xl text-xs font-extrabold uppercase tracking-wide flex items-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-0.5 transition-all disabled:opacity-50 disabled:shadow-none"
         >
+          <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
           {isSubmitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="relative w-4 h-4 animate-spin" />
           ) : (
-            <Check className="w-4 h-4" />
+            <Check className="relative w-4 h-4" />
           )}
-          <span>{isSubmitting ? 'Đang lưu...' : isEditing ? 'Cập nhật thẻ game' : 'Tạo thẻ game'}</span>
+          <span className="relative">{isSubmitting ? 'Đang lưu...' : isEditing ? 'Cập nhật thẻ game' : 'Tạo thẻ game'}</span>
         </button>
       </div>
     </form>

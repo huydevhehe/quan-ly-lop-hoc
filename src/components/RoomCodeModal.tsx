@@ -37,11 +37,11 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl shadow-2xl border-[3px] border-[#bfdbfe] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#bfdbfe] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-[#eaf2ff] bg-[#eaf2ff]">
+        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-[#eaf2ff] bg-gradient-to-r from-[#dbeafe] to-[#eaf2ff]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[#2563eb] text-white flex items-center justify-center shadow-xs">
+            <div className="anim-wiggle-hover w-9 h-9 rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
               <Users className="w-4 h-4" />
             </div>
             <div>
@@ -64,12 +64,14 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
               🔑 Mã phòng học của {teacherName}
             </span>
             <div className="mt-2 flex items-center justify-center gap-3">
-              <div className="px-6 py-3 bg-gradient-to-br from-[#60a5fa] to-[#2563eb] border-[3px] border-[#bfdbfe] rounded-2xl text-3xl font-mono font-extrabold text-white tracking-widest shadow-[0_4px_0_0_#1d4ed8]">
+              <div className="relative px-6 py-3 bg-gradient-to-br from-[#93c5fd] via-[#3b82f6] to-[#1d4ed8] border-2 border-[#93c5fd] rounded-2xl text-3xl font-mono font-extrabold text-white tracking-widest shadow-[0_4px_0_0_#1e3a8a] overflow-hidden">
+                <span className="anim-float absolute top-0 left-1 text-xs opacity-60 select-none">⭐</span>
+                <span className="anim-sparkle absolute bottom-0 right-1 text-xs opacity-70 select-none">✨</span>
                 {roomCode}
               </div>
               <button
                 onClick={handleCopyCode}
-                className="p-3 bg-white border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-2xl text-[#2563eb] transition-colors shadow-xs"
+                className="anim-wiggle-hover p-3 bg-white border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-2xl text-[#2563eb] transition-colors shadow-xs"
                 title="Sao chép mã"
               >
                 {copied ? <Check className="w-5 h-5 text-emerald-600" /> : <Copy className="w-5 h-5" />}
@@ -78,7 +80,7 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
           </div>
 
           {/* QR Code Representation (SVG clean QR pattern) */}
-          <div className="flex flex-col items-center justify-center p-4 bg-[#eaf2ff] rounded-2xl border-2 border-[#bfdbfe]">
+          <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#dbeafe] to-[#eaf2ff] rounded-2xl border-2 border-[#bfdbfe]">
             <div className="bg-white p-3 rounded-2xl shadow-xs border-2 border-[#bfdbfe]">
               <svg
                 className="w-44 h-44 text-[#1d4ed8]"
@@ -119,22 +121,23 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
           <div className="space-y-2">
             <button
               onClick={handleCopyLink}
-              className="w-full py-3 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5"
+              className="group relative w-full py-3 px-4 bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] hover:from-[#2563eb] hover:to-[#1e3a8a] text-white rounded-2xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 overflow-hidden"
             >
-              <Share2 className="w-4 h-4" />
-              {copiedLink ? '🎉 Đã sao chép link tham gia!' : 'Sao chép đường link cho học sinh'}
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              <Share2 className="relative w-4 h-4" />
+              <span className="relative">{copiedLink ? '🎉 Đã sao chép link tham gia!' : 'Sao chép đường link cho học sinh'}</span>
             </button>
 
             <button
               onClick={onRegenerateCode}
-              className="w-full py-2 px-4 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-2 border-[#bfdbfe] rounded-2xl text-xs font-bold transition-colors flex items-center justify-center gap-2"
+              className="group w-full py-2 px-4 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-2xl text-xs font-bold transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180" />
               Tạo mã phòng học ngẫu nhiên mới
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-xs text-[#047857] font-bold bg-[#eafff4] border-2 border-[#a7f3d0] py-2 px-3 rounded-2xl">
+          <div className="flex items-center justify-center gap-2 text-xs text-[#047857] font-bold bg-gradient-to-r from-[#d1fae5] to-[#eafff4] border-2 border-[#a7f3d0] py-2 px-3 rounded-2xl">
             <ShieldCheck className="w-4 h-4" />
             <span>Phòng học được bảo vệ, chỉ học sinh có mã mới tham gia được</span>
           </div>

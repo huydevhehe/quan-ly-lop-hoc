@@ -377,7 +377,9 @@ export const GamesSection: React.FC = () => {
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fff7e8] p-5 rounded-3xl border-[3px] border-[#fde68a] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-br from-[#fef3c7] via-[#fff7e8] to-[#fde9b0] p-5 rounded-3xl border-2 border-[#fbbf24] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] overflow-hidden">
+        <span className="anim-float absolute top-3 right-24 text-xl opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.3s' }}>🎊</span>
+        <span className="anim-sparkle absolute bottom-3 right-10 text-lg opacity-60 select-none pointer-events-none">✨</span>
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#b45309] bg-white px-2.5 py-1 rounded-full border-2 border-[#fde68a]">
@@ -385,7 +387,7 @@ export const GamesSection: React.FC = () => {
             </span>
           </div>
           <h2 className="text-2xl font-extrabold text-[#b45309] mt-2 flex items-center gap-2">
-            <span>🎮</span> Giải trí lớp học
+            <span className="anim-float inline-block">🎮</span> Giải trí lớp học
           </h2>
           <p className="text-xs text-slate-600 mt-0.5 font-medium">
             Không gian trò chơi, vòng quay khen thưởng và hoạt động thư giãn sau giờ học
@@ -393,35 +395,35 @@ export const GamesSection: React.FC = () => {
         </div>
 
         {/* Tab switchers */}
-        <div className="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border-2 border-[#fde68a]">
+        <div className="relative flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border-2 border-[#fde68a]">
           <button
             onClick={() => setActiveGame('wheel')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
-              activeGame === 'wheel' ? 'bg-[#d97706] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-[#b45309] hover:bg-amber-50'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 hover:scale-105 ${
+              activeGame === 'wheel' ? 'bg-gradient-to-r from-[#f59e0b] to-[#d97706] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-[#b45309] hover:bg-amber-50'
             }`}
           >
             🎡 Vòng quay may mắn
           </button>
           <button
             onClick={() => setActiveGame('mysteryBox')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
-              activeGame === 'mysteryBox' ? 'bg-[#e11d48] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-rose-600 hover:bg-rose-50'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 hover:scale-105 ${
+              activeGame === 'mysteryBox' ? 'bg-gradient-to-r from-[#f43f5e] to-[#e11d48] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-rose-600 hover:bg-rose-50'
             }`}
           >
             🎁 Hộp quà bí mật
           </button>
           <button
             onClick={() => setActiveGame('brainBreak')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
-              activeGame === 'brainBreak' ? 'bg-[#059669] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-emerald-700 hover:bg-emerald-50'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 hover:scale-105 ${
+              activeGame === 'brainBreak' ? 'bg-gradient-to-r from-[#10b981] to-[#059669] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-emerald-700 hover:bg-emerald-50'
             }`}
           >
             🤸 Vận động 2 phút
           </button>
           <button
             onClick={() => setActiveGame('cards')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
-              activeGame === 'cards' ? 'bg-[#7c3aed] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-purple-700 hover:bg-purple-50'
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 hover:scale-105 ${
+              activeGame === 'cards' ? 'bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] text-white shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' : 'text-purple-700 hover:bg-purple-50'
             }`}
           >
             🕹️ Trò chơi trực tuyến ({customGames.length})
@@ -431,7 +433,9 @@ export const GamesSection: React.FC = () => {
 
       {/* GAME 1: LUCKY WHEEL */}
       {activeGame === 'wheel' && (
-        <div className="bg-[#fff7e8] rounded-3xl p-6 sm:p-8 border-[3px] border-[#fde68a] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center">
+        <div className="relative bg-gradient-to-br from-[#fef3c7] via-[#fff7e8] to-[#fde9b0] rounded-3xl p-6 sm:p-8 border-2 border-[#fbbf24] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center overflow-hidden">
+          <span className="anim-float absolute top-6 left-6 text-2xl opacity-50 select-none pointer-events-none">⭐</span>
+          <span className="anim-sparkle absolute top-8 right-8 text-xl opacity-60 select-none pointer-events-none">✨</span>
           <div className="text-center mb-6">
             <span className="text-xs font-extrabold text-[#b45309] uppercase tracking-wider bg-white px-3 py-1 rounded-full border-2 border-[#fde68a]">
               🎡 VÒNG QUAY MAY MẮN
@@ -472,10 +476,11 @@ export const GamesSection: React.FC = () => {
             <button
               onClick={handleSpinWheel}
               disabled={isSpinning}
-              className="px-8 py-3.5 bg-[#d97706] hover:bg-[#b45309] disabled:opacity-50 text-white rounded-2xl font-black text-base shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer"
+              className="relative overflow-hidden px-8 py-3.5 bg-gradient-to-r from-[#f59e0b] to-[#d97706] hover:from-[#d97706] hover:to-[#b45309] disabled:opacity-50 text-white rounded-2xl font-black text-base shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer group"
             >
-              <RotateCw className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
-              <span>{isSpinning ? 'Đang quay vòng...' : 'Quay thưởng ngay!'}</span>
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              <RotateCw className={`relative w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
+              <span className="relative">{isSpinning ? 'Đang quay vòng...' : 'Quay thưởng ngay!'}</span>
             </button>
             <button
               onClick={() => setShowWheelManageModal(true)}
@@ -490,7 +495,8 @@ export const GamesSection: React.FC = () => {
 
       {/* GAME 2: MYSTERY BOXES */}
       {activeGame === 'mysteryBox' && (
-        <div className="bg-[#fff0f3] rounded-3xl p-6 sm:p-8 border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
+        <div className="relative bg-gradient-to-br from-[#ffe4e9] via-[#fff0f3] to-[#fecdd7] rounded-3xl p-6 sm:p-8 border-2 border-[#fb7185] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] overflow-hidden">
+          <span className="anim-float absolute top-5 right-6 text-xl opacity-50 select-none pointer-events-none">🎀</span>
           <div className="text-center mb-6">
             <span className="text-xs font-extrabold text-[#be123c] uppercase tracking-wider bg-white px-3 py-1 rounded-full border-2 border-[#fecdd3]">
               🎁 HỘP QUÀ BÍ MẬT
@@ -510,15 +516,18 @@ export const GamesSection: React.FC = () => {
                 <div
                   key={i}
                   onClick={() => handleOpenBox(i)}
-                  className={`h-44 rounded-3xl border-[3px] p-4 flex flex-col items-center justify-center text-center transition-all cursor-pointer relative overflow-hidden ${
+                  className={`h-44 rounded-3xl border-2 p-4 flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer relative overflow-hidden ${
                     isOpened
                       ? 'bg-gradient-to-b from-rose-50 to-pink-50 border-rose-300 shadow-[0_3px_0_0_rgba(0,0,0,0.08)]'
-                      : 'bg-white hover:from-rose-50 hover:to-rose-100 border-[#fecdd3] hover:border-rose-400 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5'
+                      : 'bg-gradient-to-br from-white to-rose-50 hover:from-rose-50 hover:to-rose-100 border-[#fecdd3] hover:border-rose-400 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:scale-105 hover:rotate-1'
                   }`}
                 >
                   <div className="absolute top-2.5 left-3 text-xs font-extrabold text-rose-300 font-mono">
                     #{i + 1}
                   </div>
+                  {!isOpened && (
+                    <span className="anim-sparkle absolute top-2 right-2 text-xs opacity-70 select-none pointer-events-none">✨</span>
+                  )}
 
                   {isOpened ? (
                     <div className="animate-in zoom-in-90 duration-200 space-y-1">
@@ -528,7 +537,7 @@ export const GamesSection: React.FC = () => {
                     </div>
                   ) : (
                     <div className="flex flex-col items-center space-y-2">
-                      <div className="w-14 h-14 rounded-2xl bg-[#e11d48] text-white flex items-center justify-center shadow-md">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#fb7185] to-[#be123c] text-white flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110">
                         <Gift className="w-7 h-7" />
                       </div>
                       <span className="text-xs font-extrabold text-rose-600">Chạm để mở</span>
@@ -548,7 +557,7 @@ export const GamesSection: React.FC = () => {
             </button>
             <button
               onClick={() => setShowMysteryManageModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#e11d48] hover:bg-[#be123c] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#f43f5e] to-[#e11d48] hover:from-[#e11d48] hover:to-[#be123c] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
               <span>Quản lý nội dung hộp quà ({mysteryRewards.length})</span>
@@ -559,7 +568,9 @@ export const GamesSection: React.FC = () => {
 
       {/* GAME 3: BRAIN BREAK 2 MINUTES */}
       {activeGame === 'brainBreak' && (
-        <div className="bg-[#eafff4] rounded-3xl p-6 sm:p-8 border-[3px] border-[#a7f3d0] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center text-center">
+        <div className="relative bg-gradient-to-br from-[#d1fae5] via-[#eafff4] to-[#bbf7d0] rounded-3xl p-6 sm:p-8 border-2 border-[#34d399] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center text-center overflow-hidden">
+          <span className="anim-float absolute top-6 left-8 text-xl opacity-50 select-none pointer-events-none">🍃</span>
+          <span className="anim-sparkle absolute top-10 right-10 text-lg opacity-60 select-none pointer-events-none">✨</span>
           <span className="text-xs font-extrabold text-[#047857] uppercase tracking-wider bg-white px-3 py-1 rounded-full border-2 border-[#a7f3d0]">
             🤸 GIỜ GIẢI LAO NĂNG ĐỘNG
           </span>
@@ -572,7 +583,7 @@ export const GamesSection: React.FC = () => {
 
           {/* Big Timer */}
           <div className="my-8 flex flex-col items-center">
-            <div className="w-48 h-48 rounded-full border-8 border-[#a7f3d0] flex flex-col items-center justify-center bg-white relative shadow-[0_4px_0_0_rgba(0,0,0,0.08)]">
+            <div className="w-48 h-48 rounded-full border-8 border-[#34d399] flex flex-col items-center justify-center bg-gradient-to-br from-white to-emerald-50 relative shadow-[0_4px_0_0_rgba(0,0,0,0.08)]">
               <span className="text-4xl font-mono font-black text-[#047857] tracking-wider">
                 {Math.floor(breakSeconds / 60)}:
                 {(breakSeconds % 60).toString().padStart(2, '0')}
@@ -587,8 +598,8 @@ export const GamesSection: React.FC = () => {
           {(() => {
             const current = exercises[exerciseIndex] || exercises[0];
             return (
-              <div className="max-w-md w-full p-5 bg-white border-2 border-[#a7f3d0] rounded-2xl text-left flex items-start gap-3">
-                <span className="text-3xl select-none">{current.icon}</span>
+              <div className="max-w-md w-full p-5 bg-gradient-to-br from-white to-emerald-50 border-2 border-[#a7f3d0] rounded-2xl text-left flex items-start gap-3">
+                <span className="anim-float text-3xl select-none">{current.icon}</span>
                 <div>
                   <h4 className="font-extrabold text-[#047857] text-sm">
                     Động tác: {current.title}
@@ -605,7 +616,7 @@ export const GamesSection: React.FC = () => {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => setIsBreakRunning(!isBreakRunning)}
-              className="px-6 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 bg-gradient-to-r from-[#10b981] to-[#059669] hover:from-[#059669] hover:to-[#047857] text-white rounded-xl text-xs font-extrabold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer"
             >
               <Activity className="w-4 h-4" />
               <span>{isBreakRunning ? 'Tạm dừng vận động' : 'Bắt đầu 2 phút vận động'}</span>
@@ -635,7 +646,8 @@ export const GamesSection: React.FC = () => {
       {/* GAME 4: ONLINE GAME CARDS (16:9) */}
       {activeGame === 'cards' && (
         <div className="space-y-5 animate-in fade-in duration-150">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f5f0ff] p-4 rounded-3xl border-[3px] border-[#ddd6fe] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-br from-[#ede9fe] via-[#f5f0ff] to-[#ddd1ff] p-4 rounded-3xl border-2 border-[#a78bfa] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] overflow-hidden">
+            <span className="anim-float absolute top-3 right-28 text-lg opacity-50 select-none pointer-events-none">🌈</span>
             <div>
               <h3 className="font-extrabold text-[#6d28d9] text-sm flex items-center gap-2">
                 <Gamepad2 className="w-4 h-4" />
@@ -651,7 +663,7 @@ export const GamesSection: React.FC = () => {
                 setEditingGame(null);
                 setShowAddGameModal((prev) => !prev);
               }}
-              className="px-4 py-2 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
+              className="relative px-4 py-2 bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] hover:from-[#7c3aed] hover:to-[#6d28d9] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all shrink-0 cursor-pointer hover:scale-105"
             >
               <Plus className="w-4 h-4" />
               <span>Thêm thẻ game mới</span>
@@ -690,7 +702,7 @@ export const GamesSection: React.FC = () => {
               {customGames.map((game) => (
                 <div
                   key={game.id}
-                  className="bg-white rounded-3xl border-[3px] border-[#ddd6fe] hover:border-[#a78bfa] overflow-hidden shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+                  className="group bg-gradient-to-br from-white to-purple-50 rounded-3xl border-2 border-[#ddd6fe] hover:border-[#a78bfa] overflow-hidden shadow-[0_4px_0_0_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:scale-[1.02] transition-all duration-200 flex flex-col justify-between"
                 >
                   <div>
                     {/* Aspect 16:9 Thumbnail */}

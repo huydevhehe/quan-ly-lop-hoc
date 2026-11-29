@@ -136,10 +136,12 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#fff0f3] p-5 rounded-3xl border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)]">
-        <div>
+      <div className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-br from-[#ffe4e9] via-[#fff0f3] to-[#fecdd7] p-5 rounded-3xl border-2 border-[#fb7185] shadow-[0_4px_0_0_rgba(0,0,0,0.08)]">
+        <span className="anim-float absolute top-2 right-24 text-xl opacity-60 select-none pointer-events-none" style={{ animationDelay: '0.2s' }}>🧰</span>
+        <span className="anim-sparkle absolute top-3 right-6 text-lg opacity-70 select-none pointer-events-none">✨</span>
+        <div className="relative">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#be123c] bg-white px-2.5 py-0.5 rounded-full border-2 border-[#fecdd3]">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#be123c] bg-white px-2.5 py-0.5 rounded-full border-2 border-[#fb7185]">
               🧰 Hộp công cụ tiện ích
             </span>
             <span className="text-xs text-slate-400">·</span>
@@ -152,16 +154,16 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
         </div>
 
         {/* Tab switchers - Thẻ Nhận xét (Excel) placed first and prominent */}
-        <div className="flex items-center flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#fecdd3]">
+        <div className="relative flex items-center flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#fb7185]">
           <button
             onClick={() => setActiveTab('comments')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`group px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'comments'
-                ? 'bg-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                ? 'bg-gradient-to-r from-[#fb7185] to-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
                 : 'text-slate-600 hover:text-[#be123c] hover:bg-rose-50'
             }`}
           >
-            <Award className="w-4 h-4" />
+            <Award className="w-4 h-4 transition-transform group-hover:scale-125 group-hover:-rotate-12" />
             <span>Thẻ Nhận xét (Excel)</span>
             <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${activeTab === 'comments' ? 'bg-white/25 text-white' : 'bg-rose-100 text-[#be123c]'}`}>
               Tự động
@@ -169,24 +171,24 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('timer')}
-            className={`px-3 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`group px-3 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'timer'
-                ? 'bg-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                ? 'bg-gradient-to-r from-[#fb7185] to-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
                 : 'text-slate-600 hover:text-[#be123c] hover:bg-rose-50'
             }`}
           >
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="w-3.5 h-3.5 transition-transform group-hover:scale-125 group-hover:rotate-12" />
             <span>⏰ Đồng hồ đếm ngược</span>
           </button>
           <button
             onClick={() => setActiveTab('links')}
-            className={`px-3 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`group px-3 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'links'
-                ? 'bg-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
+                ? 'bg-gradient-to-r from-[#fb7185] to-[#e11d48] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)]'
                 : 'text-slate-600 hover:text-[#be123c] hover:bg-rose-50'
             }`}
           >
-            <Link2 className="w-3.5 h-3.5" />
+            <Link2 className="w-3.5 h-3.5 transition-transform group-hover:scale-125 group-hover:rotate-12" />
             <span>🔗 Liên kết tiện ích</span>
           </button>
         </div>
@@ -195,10 +197,12 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
       {/* TAB 1: COUNTDOWN TIMER */}
       {activeTab === 'timer' && (
         <div
-          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] flex flex-col items-center transition-all bg-gradient-to-br from-rose-50 via-fuchsia-50 to-amber-50 ${
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 border-2 border-[#fb7185] shadow-[0_4px_0_0_rgba(0,0,0,0.08)] flex flex-col items-center transition-all bg-gradient-to-br from-rose-100 via-fuchsia-50 to-amber-100 ${
             isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none p-12 justify-center' : ''
           }`}
         >
+          <span className="anim-float absolute top-6 left-8 text-2xl opacity-50 select-none pointer-events-none" style={{ animationDelay: '0.3s' }}>⏳</span>
+          <span className="anim-sparkle absolute top-8 right-10 text-xl opacity-60 select-none pointer-events-none">✨</span>
           <div className="w-full flex items-center justify-between mb-4">
             <span className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-[#e11d48] via-fuchsia-500 to-amber-500 bg-clip-text text-transparent">
               ⏰ ĐỒNG HỒ ĐẾM NGƯỢC LỚP HỌC
@@ -238,14 +242,15 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsTimerRunning(!isTimerRunning)}
-              className={`px-8 py-3.5 rounded-2xl text-white font-extrabold text-base shadow-[0_4px_0_0_rgba(0,0,0,0.18)] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer ${
+              className={`group relative overflow-hidden px-8 py-3.5 rounded-2xl text-white font-extrabold text-base shadow-[0_4px_0_0_rgba(0,0,0,0.18)] active:shadow-none active:translate-y-1 transition-all flex items-center gap-2 cursor-pointer ${
                 isTimerRunning
                   ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600'
                   : 'bg-gradient-to-r from-fuchsia-600 to-[#e11d48] hover:from-fuchsia-700 hover:to-[#be123c]'
               }`}
             >
-              {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-white" />}
-              <span>{isTimerRunning ? 'Tạm dừng' : 'Bắt đầu đếm'}</span>
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
+              {isTimerRunning ? <Pause className="relative w-5 h-5" /> : <Play className="relative w-5 h-5 fill-white" />}
+              <span className="relative">{isTimerRunning ? 'Tạm dừng' : 'Bắt đầu đếm'}</span>
             </button>
 
             <button
@@ -253,10 +258,10 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                 setIsTimerRunning(false);
                 setTimerSeconds(initialSeconds);
               }}
-              className="p-3.5 rounded-2xl bg-white hover:bg-rose-50 text-[#be123c] transition-colors shadow-[0_3px_0_0_rgba(0,0,0,0.1)] active:shadow-none active:translate-y-0.5 border-2 border-[#fecdd3]"
+              className="group p-3.5 rounded-2xl bg-white hover:bg-rose-50 text-[#be123c] transition-colors shadow-[0_3px_0_0_rgba(0,0,0,0.1)] active:shadow-none active:translate-y-0.5 border-2 border-[#fb7185]"
               title="Đặt lại thời gian ban đầu"
             >
-              <RotateCcw className="w-5 h-5" />
+              <RotateCcw className="w-5 h-5 transition-transform duration-300 group-hover:-rotate-180" />
             </button>
           </div>
 
@@ -278,10 +283,10 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                 <button
                   key={p.val}
                   onClick={() => handleSetTimer(p.val)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all hover:scale-110 ${
                     initialSeconds === p.val && !isTimerRunning
                       ? 'bg-gradient-to-r from-fuchsia-500 to-[#e11d48] text-white shadow-sm'
-                      : 'bg-white text-slate-600 hover:bg-rose-50 border-2 border-[#fecdd3]'
+                      : 'bg-white text-slate-600 hover:bg-rose-50 border-2 border-[#fb7185]'
                   }`}
                 >
                   {p.label}
@@ -325,14 +330,15 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
             onCancel={editingLink ? () => setEditingLink(null) : undefined}
           />
 
-          <div className="bg-[#fff0f3] rounded-3xl p-6 border-[3px] border-[#fecdd3] shadow-[0_4px_0_0_rgba(0,0,0,0.06)] space-y-4">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#ffe4e9] to-[#fff0f3] rounded-3xl p-6 border-2 border-[#fb7185] shadow-[0_4px_0_0_rgba(0,0,0,0.08)] space-y-4">
+            <span className="anim-float absolute top-4 right-6 text-xl opacity-50 select-none pointer-events-none">🔗</span>
             <h3 className="font-extrabold text-[#be123c] text-sm flex items-center gap-2">
               <Link2 className="w-4 h-4" />
               <span>🔗 Danh sách liên kết web tiện ích đã lưu</span>
             </h3>
 
             {utilityLinks.length === 0 ? (
-              <p className="text-center py-8 text-xs text-slate-500 font-medium bg-white border-2 border-dashed border-[#fecdd3] rounded-2xl">
+              <p className="text-center py-8 text-xs text-slate-500 font-medium bg-white border-2 border-dashed border-[#fb7185] rounded-2xl">
                 Chưa có liên kết tiện ích nào được lưu. Hãy nhập liên kết ở biểu mẫu phía trên.
               </p>
             ) : (
@@ -340,8 +346,9 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                 {utilityLinks.map((link) => (
                   <div
                     key={link.id}
-                    className="rounded-2xl border-[3px] border-[#fecdd3] hover:border-[#fb7185] bg-white hover:shadow-[0_4px_0_0_rgba(0,0,0,0.06)] transition-all flex flex-col justify-between overflow-hidden"
+                    className="group relative rounded-2xl border-2 border-[#fecdd3] hover:border-[#fb7185] bg-white hover:shadow-[0_6px_14px_-4px_rgba(0,0,0,0.18)] hover:-translate-y-1 transition-all flex flex-col justify-between overflow-hidden"
                   >
+                    <span className="anim-sparkle absolute top-2 right-2 text-sm opacity-0 group-hover:opacity-80 transition-opacity select-none pointer-events-none z-10">✨</span>
                     <a
                       href={link.url}
                       target="_blank"
@@ -354,11 +361,11 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                           src={link.thumbnailUrl}
                           alt={link.title}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-rose-50">
-                          <ExternalLink className="w-6 h-6 text-[#fb7185]" />
+                          <ExternalLink className="w-6 h-6 text-[#fb7185] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12" />
                         </div>
                       )}
                     </a>
