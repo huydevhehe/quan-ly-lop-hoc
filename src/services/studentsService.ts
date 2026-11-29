@@ -15,7 +15,7 @@ export interface StudentInput {
 export async function listStudentsByClass(classId: string): Promise<Student[]> {
   const { data, error } = await supabase
     .from('students')
-    .select('id, class_id, student_code, full_name, avatar, created_at, order_index')
+    .select('id, class_id, student_code, full_name, avatar, dob, gender, created_at, order_index')
     .eq('class_id', classId)
     .order('order_index', { ascending: true });
 
@@ -61,6 +61,8 @@ export async function upsertStudents(classId: string, students: StudentInput[]):
     student_code: s.code.trim(),
     full_name: s.name.trim(),
     avatar: s.avatar || null,
+    dob: s.dob || null,
+    gender: s.gender || null,
     order_index: startIndex + idx,
   }));
 

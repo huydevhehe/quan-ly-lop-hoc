@@ -1143,6 +1143,20 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   };
 
   // Action: Grade change handler
+  // Lam tron diem ve boi so gan nhat cua 0.5 (chi cho phep .0 hoac .5), theo dung quy dinh
+  // cham diem thuc te cua truong - go xong roi (blur) thi moi ep lam tron, khong ep ngay luc
+  // dang go de khong lam phien nguoi dung dang nhap do.
+  const handleGradeBlur = (stId: string, type: 'lt' | 'th', rawValue: string) => {
+    const trimmed = rawValue.trim();
+    if (trimmed === '') return;
+    const num = parseFloat(trimmed);
+    if (isNaN(num)) return;
+    const rounded = Math.round(num * 2) / 2;
+    if (rounded.toString() !== trimmed) {
+      handleGradeChange(stId, type, rounded.toString());
+    }
+  };
+
   const handleGradeChange = (stId: string, type: 'lt' | 'th', value: string) => {
     if (!canManage) return;
     const stObj = studentsData.find((s) => s.id === stId);
@@ -2717,24 +2731,25 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  {/* Học kỳ 1 vs Cuối năm */}
-                  <div className="flex bg-slate-100 p-1 rounded-xl">
+                  {/* Học kỳ 1 vs Cuối năm - tab dang chon phai noi bat ro rang, khong chi khac
+                      mau chu nhat nhat kho phan biet nhu truoc */}
+                  <div className="flex bg-slate-100 p-1 rounded-xl gap-1">
                     <button
                       onClick={() => setCurrentTerm('hk1')}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      className={`px-4 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 ${
                         currentTerm === 'hk1'
-                          ? 'bg-white text-[#0070f3] shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
+                          : 'text-slate-500 hover:bg-slate-200 hover:text-slate-700'
                       }`}
                     >
                       Học kỳ 1
                     </button>
                     <button
                       onClick={() => setCurrentTerm('hk2')}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      className={`px-4 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 ${
                         currentTerm === 'hk2'
-                          ? 'bg-white text-[#0070f3] shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
+                          : 'text-slate-500 hover:bg-slate-200 hover:text-slate-700'
                       }`}
                     >
                       Cuối năm
@@ -2812,20 +2827,26 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                             <td className="p-3 text-center">
                               <input
                                 type="text"
+                                inputMode="decimal"
                                 value={rec.lt}
                                 onChange={(e) => handleGradeChange(st.id, 'lt', e.target.value)}
+                                onBlur={(e) => handleGradeBlur(st.id, 'lt', e.target.value)}
                                 disabled={!canManage}
-                                placeholder="0 - 5"
+                                placeholder="0 - 5 (bước 0.5)"
+                                title="Chỉ nhập điểm theo bước 0.5 (vd: 4, 4.5, 5)"
                                 className="grade-input"
                               />
                             </td>
                             <td className="p-3 text-center">
                               <input
                                 type="text"
+                                inputMode="decimal"
                                 value={rec.th}
                                 onChange={(e) => handleGradeChange(st.id, 'th', e.target.value)}
+                                onBlur={(e) => handleGradeBlur(st.id, 'th', e.target.value)}
                                 disabled={!canManage}
-                                placeholder="0 - 5"
+                                placeholder="0 - 5 (bước 0.5)"
+                                title="Chỉ nhập điểm theo bước 0.5 (vd: 4, 4.5, 5)"
                                 className="grade-input"
                               />
                             </td>
