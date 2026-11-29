@@ -63,6 +63,14 @@ const THEME = {
 
 const GRADE_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#e11d48'];
 
+const TOPIC_PICKER_THEMES = [
+  { bg: 'bg-gradient-to-br from-[#dbeafe] to-[#eaf2ff]', border: 'border-[#bfdbfe] hover:border-[#3b82f6]', text: 'text-[#1d4ed8]', icon: '📘' },
+  { bg: 'bg-gradient-to-br from-[#d1fae5] to-[#eafff4]', border: 'border-[#a7f3d0] hover:border-[#10b981]', text: 'text-[#047857]', icon: '🧩' },
+  { bg: 'bg-gradient-to-br from-[#fef3c7] to-[#fffbeb]', border: 'border-[#fde68a] hover:border-[#f59e0b]', text: 'text-[#b45309]', icon: '🎯' },
+  { bg: 'bg-gradient-to-br from-[#fce7f3] to-[#fff0f7]', border: 'border-[#fbcfe8] hover:border-[#ec4899]', text: 'text-[#be185d]', icon: '🚀' },
+  { bg: 'bg-gradient-to-br from-[#ede9fe] to-[#f5f3ff]', border: 'border-[#ddd6fe] hover:border-[#8b5cf6]', text: 'text-[#6d28d9]', icon: '🎲' },
+];
+
 export const StudentPortal: React.FC<StudentPortalProps> = ({
   roomCode,
   teacherUsername = 'Giáo viên',
@@ -657,40 +665,55 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* ======================================================== */}
       {isTopicPickerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#bfdbfe] w-full max-w-md overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-[#eaf2ff] to-[#dbeafe] border-b-2 border-[#bfdbfe] flex items-center justify-between">
-              <div>
-                <h3 className="font-extrabold text-slate-800 text-base flex items-center gap-1.5">
-                  <span>🧠</span>
-                  <span>Chọn chủ đề thi</span>
-                </h3>
-                <p className="text-xs text-slate-500 font-semibold">
-                  Khối {selectedGrade} - Chọn đúng 1 chủ đề để bắt đầu làm bài
-                </p>
+          <div className="relative bg-white rounded-3xl shadow-2xl border-2 border-[#bfdbfe] w-full max-w-md overflow-hidden">
+            <span className="anim-float absolute top-3 right-12 text-lg opacity-50 select-none pointer-events-none">✨</span>
+            <span className="anim-sparkle absolute bottom-3 left-4 text-base opacity-30 select-none pointer-events-none">🌈</span>
+            <div className="relative p-6 bg-gradient-to-r from-[#7c3aed] via-[#6366f1] to-[#1d4ed8] border-b-2 border-[#bfdbfe] flex items-center justify-between overflow-hidden">
+              <span className="anim-float absolute -top-2 right-20 text-2xl opacity-20 select-none pointer-events-none">⭐</span>
+              <div className="relative flex items-center gap-3">
+                <div className="anim-wiggle-hover w-11 h-11 rounded-2xl bg-white/20 border-2 border-white/40 text-white flex items-center justify-center text-xl shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
+                  🧠
+                </div>
+                <div>
+                  <h3 className="font-black text-white text-base flex items-center gap-1.5">
+                    <span>Chọn chủ đề thi</span>
+                    <span className="anim-sparkle inline-block">🎉</span>
+                  </h3>
+                  <p className="text-xs text-white/80 font-bold">
+                    Khối {selectedGrade} - Chọn đúng 1 chủ đề để bắt đầu làm bài
+                  </p>
+                </div>
               </div>
               <button
                 onClick={() => setIsTopicPickerOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white"
+                className="relative p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-2.5 max-h-[60vh] overflow-y-auto">
-              {pickableTopics.map((topic) => (
-                <button
-                  key={topic.id}
-                  type="button"
-                  onClick={() => handleChooseTopic(topic.id)}
-                  className="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50/60 transition-all flex items-center justify-between gap-3 cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <h4 className="font-extrabold text-sm text-slate-800 truncate">{topic.name}</h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5 font-semibold">{topic.questionCount} câu hỏi</p>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-sky-500 shrink-0" />
-                </button>
-              ))}
+            <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+              {pickableTopics.map((topic, idx) => {
+                const theme = TOPIC_PICKER_THEMES[idx % TOPIC_PICKER_THEMES.length];
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => handleChooseTopic(topic.id)}
+                    className={`group relative w-full text-left p-4 rounded-2xl border-2 ${theme.border} ${theme.bg} hover:scale-[1.02] hover:shadow-[0_3px_0_0_rgba(0,0,0,0.1)] transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer overflow-hidden`}
+                  >
+                    <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12 pointer-events-none" />
+                    <div className="relative flex items-center gap-3 min-w-0">
+                      <span className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-200 text-2xl shrink-0">{theme.icon}</span>
+                      <div className="min-w-0">
+                        <h4 className={`font-extrabold text-sm truncate ${theme.text}`}>{topic.name}</h4>
+                        <p className="text-[11px] text-slate-500 mt-0.5 font-bold">{topic.questionCount} câu hỏi</p>
+                      </div>
+                    </div>
+                    <ArrowRight className={`relative w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform duration-200 ${theme.text}`} />
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
