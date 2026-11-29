@@ -401,6 +401,7 @@ export async function listExamResults(classId?: string): Promise<QuizSubmission[
         student_name,
         class_id,
         school_name,
+        grade,
         classes (name, grade)
       )
     `)
@@ -425,7 +426,10 @@ export async function listExamResults(classId?: string): Promise<QuizSubmission[
       studentName: session.student_name || 'Học sinh',
       className: cls.name || 'Tự do',
       schoolName: session.school_name || undefined,
-      grade: cls.grade || 1,
+      // Uu tien khoi hoc sinh THUC SU chon luc lam bai (session.grade) - khoi cua lop (cls.grade)
+      // chi la fallback cho cac phien thi cu truoc khi co cot nay, vi 1 lop (vd "Phong chung")
+      // co the dung chung cho ca 5 khoi nen grade co dinh cua lop khong phan anh dung bai thi.
+      grade: session.grade || cls.grade || 1,
       score: r.score !== null ? Number(r.score) : 0,
       totalQuestions: 10,
       correctAnswers: r.correct_count || 0,

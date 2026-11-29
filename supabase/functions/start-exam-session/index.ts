@@ -35,7 +35,7 @@ Deno.serve(async (req: Request) => {
 
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
     const body = await req.json();
-    const { studentName, classId, isFreeSlot = false, topicIds = [], schoolName } = body;
+    const { studentName, classId, isFreeSlot = false, topicIds = [], schoolName, grade } = body;
 
     if (!studentName || !topicIds || topicIds.length === 0) {
       return new Response(
@@ -103,6 +103,7 @@ Deno.serve(async (req: Request) => {
         school_name: schoolName || null,
         topic_ids: topicIds,
         question_order: questionOrder,
+        grade: grade || null,
       })
       .select("id")
       .single();

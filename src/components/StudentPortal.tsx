@@ -248,7 +248,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         isFreeEntry ? null : joinedClassId,
         isFreeEntry,
         pendingTopicIds,
-        isFreeEntry ? freeSchoolName.trim() || undefined : undefined
+        isFreeEntry ? freeSchoolName.trim() || undefined : undefined,
+        selectedGrade
       );
       setCurrentSessionId(sessionId);
       setActiveQuizList(questions);
