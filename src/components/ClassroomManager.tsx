@@ -42,6 +42,7 @@ import {
 import { getClassScores, saveScore, saveBulkScores } from '../services/scoresService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getMyTimetable, saveMyTimetable, deleteMyTimetable } from '../services/timetableService';
+import { registerUnsavedGuard } from '../utils/unsavedGuard';
 import { RandomPickerModal } from './RandomPickerModal';
 
 export interface ClassItem {
@@ -479,6 +480,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     return 'default';
   });
   const [saveGradeSuccess, setSaveGradeSuccess] = useState(false);
+  // True khi co diem da go nhung CHUA bam "Luu diem" - dung de canh bao truoc khi roi man
+  // hinh nay (chuyen tab/dong trinh duyet), tranh go xong roi quen luu la mat trang.
+  const [hasUnsavedGrades, setHasUnsavedGrades] = useState(false);
 
   useEffect(() => {
     localStorage.setItem('qllh_grade_sort_type', gradeSortType);
@@ -1166,11 +1170,25 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
   const handleGradeChange = (stId: string, type: 'lt' | 'th', value: string) => {
     if (!canManage) return;
+    setHasUnsavedGrades(true);
     const stObj = studentsData.find((s) => s.id === stId);
     const key = `${stId}_${currentTerm}`;
     const keyCode = stObj?.code ? `${stObj.code}_${currentTerm}` : null;
     const existing = gradeData[key] || (keyCode ? gradeData[keyCode] : null) || { lt: '', th: '', total: '', rank: '' };
     const updated = { ...existing, [type]: value };
+
+    // Rang buoc: tong Ly thuyet + Thuc hanh KHONG duoc vuot qua 10 (vd ly thuyet=4 thi thuc
+    // hanh toi da chi con 6) - tu dong cat gon ngay o cot VUA GO xuong muc con lai cho phep,
+    // thay vi de nguoi dung nhap duoc tong > 10 roi moi bao loi sau.
+    const otherNum = parseFloat((type === 'lt' ? updated.th : updated.lt) || '');
+    let editedNum = parseFloat(updated[type] || '');
+    if (!isNaN(editedNum)) {
+      const maxAllowed = isNaN(otherNum) ? 10 : Math.max(0, 10 - otherNum);
+      if (editedNum > maxAllowed) {
+        editedNum = maxAllowed;
+        updated[type] = editedNum.toString();
+      }
+    }
 
     const ltStr = (updated.lt || '').trim();
     const thStr = (updated.th || '').trim();
@@ -1248,10 +1266,47 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     try {
       await saveBulkScores(itemsToSave);
       setSaveGradeSuccess(true);
+      setHasUnsavedGrades(false);
       setTimeout(() => setSaveGradeSuccess(false), 2000);
     } catch (err: any) {
       alert(`Không thể lưu bảng điểm: ${err.message || 'Lỗi không xác định'}`);
     }
+  };
+
+  // Canh bao mat diem chua luu: (1) dang ky guard chung de App.tsx chan khi bam chuyen tab o
+  // Sidebar, (2) chan dong/tai lai trinh duyet qua beforeunload.
+  useEffect(() => {
+    registerUnsavedGuard(
+      hasUnsavedGrades
+        ? () => window.confirm('Bạn có điểm vừa nhập CHƯA LƯU. Rời khỏi đây sẽ mất các điểm chưa lưu. Bạn có chắc muốn rời đi không?')
+        : null
+    );
+    return () => registerUnsavedGuard(null);
+  }, [hasUnsavedGrades]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!hasUnsavedGrades) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedGrades]);
+
+  // Doi lop/ky thi coi nhu vao 1 trang diem moi (du lieu vua tai lai tu server) - khong con gi
+  // "chua luu" cua trang truoc de canh bao nua.
+  useEffect(() => {
+    setHasUnsavedGrades(false);
+  }, [currentClassId, currentTerm]);
+
+  const handleSubTabChange = (tab: 'week' | 'student' | 'grade') => {
+    if (subTab === 'grade' && hasUnsavedGrades && tab !== 'grade') {
+      const ok = window.confirm('Bạn có điểm vừa nhập CHƯA LƯU. Rời khỏi đây sẽ mất các điểm chưa lưu. Bạn có chắc muốn rời đi không?');
+      if (!ok) return;
+      setHasUnsavedGrades(false);
+    }
+    setSubTab(tab);
   };
 
   // Action: Export Student List to Excel
@@ -2241,7 +2296,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setSubTab('week')}
+                  onClick={() => handleSubTabChange('week')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all duration-200 ${
                     subTab === 'week'
                       ? 'bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
@@ -2252,7 +2307,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                   <span>📅 Tuần</span>
                 </button>
                 <button
-                  onClick={() => setSubTab('student')}
+                  onClick={() => handleSubTabChange('student')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all duration-200 ${
                     subTab === 'student'
                       ? 'bg-gradient-to-r from-[#10b981] to-[#047857] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'
@@ -2263,7 +2318,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                   <span>🧒 Học sinh</span>
                 </button>
                 <button
-                  onClick={() => setSubTab('grade')}
+                  onClick={() => handleSubTabChange('grade')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all duration-200 ${
                     subTab === 'grade'
                       ? 'bg-gradient-to-r from-[#f59e0b] to-[#b45309] text-white shadow-[0_3px_0_0_rgba(0,0,0,0.15)] scale-105'

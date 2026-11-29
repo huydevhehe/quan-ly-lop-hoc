@@ -34,6 +34,7 @@ import confetti from 'canvas-confetti';
 import { restoreSession, signOut } from './services/authService';
 import { listMyClasses, updateClass, createClass } from './services/classesService';
 import { listStudentsByClass } from './services/studentsService';
+import { confirmLeave } from './utils/unsavedGuard';
 
 const GUEST_ACCOUNT: UserAccount = {
   id: '',
@@ -68,6 +69,13 @@ export default function App() {
     if (selectedYear) localStorage.setItem('qllh_current_year', selectedYear);
   }, [selectedYear]);
   const [targetSubTab, setTargetSubTab] = useState<'week' | 'student' | 'grade'>('week');
+  // Chan chuyen tab neu man hinh hien tai (vd bang diem) dang co thay doi chua luu - xem
+  // src/utils/unsavedGuard.ts. Chi ap dung cho thao tac NGUOI DUNG bam chuyen tab (Sidebar),
+  // khong ap dung cho cac lan tu dong chuyen tab cua chinh App (vd redirect khi mat quyen xem).
+  const guardedSetActiveTab = (tab: ActiveTab) => {
+    if (!confirmLeave()) return;
+    setActiveTab(tab);
+  };
 
 
   // Accounts & RBAC Authentication State
@@ -500,7 +508,7 @@ export default function App() {
         {/* Left Navigation Sidebar (Desktop sticky & Mobile drawer) */}
         <Sidebar
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={guardedSetActiveTab}
           roomCode={currentRoomCode}
           onOpenRoomModal={handleOpenRoomModal}
           isMobileOpen={isMobileSidebarOpen}
