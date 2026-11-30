@@ -14,7 +14,13 @@ export async function getMyTimetable(schoolYearId: string): Promise<string[][] |
     .eq('school_year_id', schoolYearId)
     .maybeSingle();
 
-  if (error || !data) return null;
+  // Truoc day go chung error va "khong co du lieu" lam 1 (deu tra ve null), nen loi that
+  // (mang, RLS...) hien ra y het nhu "chua tung luu thoi khoa bieu" - giao vien tuong mat du
+  // lieu that su du no van con, chi la tai loi. Phai bao loi that de con biet ma thu tai lai.
+  if (error) {
+    throw new Error(`Lỗi khi tải thời khóa biểu: ${error.message}`);
+  }
+  if (!data) return null;
   return (data.grid as string[][]) || null;
 }
 

@@ -155,3 +155,20 @@ export async function saveWeekEvaluation(
     throw new Error(`Không thể lưu nhận xét: ${error.message}`);
   }
 }
+
+/**
+ * Xóa hẳn đánh giá/nhận xét tuần của 1 học sinh (dùng khi giáo viên bấm "Xóa đánh giá" để
+ * gỡ bỏ đánh giá đã chấm nhầm, khác với việc chỉ xóa trống rank/comment rồi lưu lại - trước đây
+ * xóa trống rồi lưu sẽ KHÔNG xóa được dòng cũ trong weekly_evaluations, dữ liệu cũ vẫn còn).
+ */
+export async function deleteWeekEvaluation(studentId: string, weekNumber: number): Promise<void> {
+  const { error } = await supabase
+    .from('weekly_evaluations')
+    .delete()
+    .eq('student_id', studentId)
+    .eq('week_number', weekNumber);
+
+  if (error) {
+    throw new Error(`Không thể xóa đánh giá tuần ${weekNumber}: ${error.message}`);
+  }
+}

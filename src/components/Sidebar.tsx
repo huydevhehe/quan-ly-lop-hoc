@@ -11,7 +11,6 @@ import {
   Copy,
   Check,
   QrCode,
-  Menu,
   X,
   ShieldCheck,
   Key,
@@ -256,11 +255,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
 
           <button
-            onClick={() => setActiveTab('home')}
-            className="hidden lg:flex p-1.5 rounded-xl text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors"
-            title="Menu"
+            onClick={() => setActiveTab('classroom')}
+            className="hidden lg:block px-2.5 py-1.5 rounded-xl text-xs font-bold text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors whitespace-nowrap"
+            title="Quản lý học sinh"
           >
-            <Menu className="w-5 h-5" />
+            Quản lý học sinh
           </button>
         </div>
 

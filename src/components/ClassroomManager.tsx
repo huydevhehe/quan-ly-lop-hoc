@@ -38,6 +38,7 @@ import {
   deleteWeekAttendance,
   getWeekEvaluations,
   saveWeekEvaluation,
+  deleteWeekEvaluation,
 } from '../services/attendanceService';
 import { getClassScores, saveScore, saveBulkScores } from '../services/scoresService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
@@ -236,7 +237,11 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           setTimetable(Array(10).fill(null).map((_, i) => Array(5).fill(null).map((_, j) => grid[i]?.[j] || '')));
         }
       })
-      .catch(() => {})
+      .catch((err: any) => {
+        // Khong duoc im lang - neu khong, loi tai (mang/RLS) se hien ra giong het "chua
+        // tung luu thoi khoa bieu" khien giao vien tuong mat du lieu that su van con tren server.
+        alert(`Không tải được thời khóa biểu đã lưu (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
+      })
       .finally(() => {
         timetableLoadedRef.current = true;
       });
@@ -455,6 +460,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
   // Eval subtab state
   const [evalStudentSearch, setEvalStudentSearch] = useState('');
+  const evalSearchInputRef = useRef<HTMLInputElement>(null);
   const [isEvalDropdownOpen, setIsEvalDropdownOpen] = useState(false);
   const [selectedEvalStudentId, setSelectedEvalStudentId] = useState<string>('');
   const [currentAttVal, setCurrentAttVal] = useState<'Có mặt' | 'Vắng' | 'Để trống'>('Để trống');
@@ -869,12 +875,36 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
             ]),
         evalCustomText.trim() || currentRankVal
           ? saveWeekEvaluation(selectedEvalStudentId, currentWeek, evalCustomText.trim(), currentRankVal)
-          : Promise.resolve(),
+          : // Xoa het muc danh gia + nhan xet nghia la nguoi dung muon GO BO danh gia cu, khong
+            // phai "khong doi gi" - phai xoa that dong cu trong weekly_evaluations, neu khong
+            // no-op nay se de lai du lieu danh gia cu khong con dung voi nhung gi hien tren man hinh.
+            deleteWeekEvaluation(selectedEvalStudentId, currentWeek),
       ]);
       setSaveEvalSuccess(true);
       setTimeout(() => setSaveEvalSuccess(false), 1500);
     } catch (err: any) {
       alert(err.message || 'Không thể lưu đánh giá học sinh, vui lòng thử lại.');
+    }
+  };
+
+  // Action: Xóa hẳn đánh giá tuần của học sinh đang chọn (nút "Xóa đánh giá" riêng, không cần
+  // tự tay bấm xóa từng ô rồi bấm Lưu mới xóa được như trước).
+  const handleDeleteStudentEval = async () => {
+    if (!selectedEvalStudentId) return;
+    if (!confirm('Xóa đánh giá tuần này của học sinh? Hành động không thể hoàn tác.')) return;
+    const key = `${selectedEvalStudentId}_${currentWeek}`;
+    try {
+      await deleteWeekEvaluation(selectedEvalStudentId, currentWeek);
+      setEvalData((prev) => ({
+        ...prev,
+        [key]: { status: currentAttVal, rank: '', note: '' },
+      }));
+      setCurrentRankVal('');
+      setEvalCustomText('');
+      setSaveEvalSuccess(true);
+      setTimeout(() => setSaveEvalSuccess(false), 1500);
+    } catch (err: any) {
+      alert(err.message || 'Không thể xóa đánh giá tuần, vui lòng thử lại.');
     }
   };
 
@@ -2447,7 +2477,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                       : 'Chưa lưu điểm danh tuần này.'}
                   </p>
                 </div>
-                <div className="relative overflow-hidden bg-gradient-to-br from-amber-100 via-[#fff7e8] to-yellow-100 border-2 border-[#fbbf24] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_12px_-2px_rgba(0,0,0,0.12)] transition-all">
+                <button
+                  type="button"
+                  onClick={() => evalSearchInputRef.current?.focus()}
+                  className="relative overflow-hidden text-left w-full bg-gradient-to-br from-amber-100 via-[#fff7e8] to-yellow-100 border-2 border-[#fbbf24] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_12px_-2px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all cursor-pointer"
+                  title="Bấm để nhập/sửa/xóa đánh giá tuần ngay"
+                >
                   <span className="anim-sparkle absolute top-2 right-3 text-xl opacity-40 select-none pointer-events-none">⭐</span>
                   <h5 className="text-sm font-black text-[#b45309] uppercase tracking-wider mb-2">
                     ⭐ Đánh giá Tuần {currentWeek}
@@ -2455,9 +2490,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                   <p className="text-slate-950 font-black text-sm">
                     {evaluatedWeekCount > 0
                       ? `Đã đánh giá ${evaluatedWeekCount}/${classStudents.length} HS (Tốt: ${goodRankCount}).`
-                      : 'Chưa có đánh giá tuần này. Tìm tên học sinh ở khung bên dưới để chấm.'}
+                      : 'Chưa có đánh giá tuần này.'}
                   </p>
-                </div>
+                  <p className="text-[11px] text-[#b45309]/70 font-bold mt-1">👉 Bấm vào đây để nhập/sửa/xóa đánh giá</p>
+                </button>
               </div>
 
               {/* Box 2: Attendance & Student Evaluation Area */}
@@ -2467,6 +2503,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                   <label className="block text-sm font-bold text-slate-900 mb-2">Học sinh</label>
                   <div className="relative">
                     <input
+                      ref={evalSearchInputRef}
                       type="text"
                       placeholder="Gõ tên để tìm kiếm (VD: Nguyễn Văn A)..."
                       value={evalStudentSearch}
@@ -2539,17 +2576,27 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                             </div>
 
                             {canManage && (
-                              <button
-                                onClick={handleSaveStudentEval}
-                                className={`text-sm font-extrabold px-5 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 whitespace-nowrap shrink-0 ${
-                                  saveEvalSuccess
-                                    ? 'bg-[#059669] hover:bg-[#047857] text-white'
-                                    : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white'
-                                }`}
-                              >
-                                {saveEvalSuccess ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-                                <span>{saveEvalSuccess ? '✅ Đã lưu đánh giá' : '💾 Lưu đánh giá'}</span>
-                              </button>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  onClick={handleDeleteStudentEval}
+                                  className="text-sm font-extrabold px-4 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.1)] active:shadow-none active:translate-y-0.5 whitespace-nowrap bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-200"
+                                  title="Xóa hẳn đánh giá tuần này của học sinh"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  <span>Xóa đánh giá</span>
+                                </button>
+                                <button
+                                  onClick={handleSaveStudentEval}
+                                  className={`text-sm font-extrabold px-5 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 whitespace-nowrap ${
+                                    saveEvalSuccess
+                                      ? 'bg-[#059669] hover:bg-[#047857] text-white'
+                                      : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white'
+                                  }`}
+                                >
+                                  {saveEvalSuccess ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+                                  <span>{saveEvalSuccess ? '✅ Đã lưu đánh giá' : '💾 Lưu đánh giá'}</span>
+                                </button>
+                              </div>
                             )}
                           </div>
 
