@@ -221,9 +221,17 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
   // Evaluation data
   const [evalData, setEvalData] = useState<Record<string, EvalRecord>>({});
+  // True khi diem danh + danh gia tuan dang xem da tai XONG tu server. Giong het ly do can
+  // isTimetableLoaded/isGradeLoaded: neu bam "Luu danh gia" truoc khi du lieu that tai xong,
+  // state local van la mac dinh rong ("De trong") se de len du lieu that da luu truoc do.
+  const [isEvalLoaded, setIsEvalLoaded] = useState(false);
 
   // Grades data
   const [gradeData, setGradeData] = useState<Record<string, GradeRecord>>({});
+  // True khi bang diem cua lop+hoc ky dang xem da tai XONG tu server - xem giai thich o
+  // isTimetableLoaded: neu go diem truoc khi gradeData that tai xong, handleGradeChange se
+  // tinh tren state rong mac dinh roi saveScore() upsert de mat diem cot kia da luu truoc do.
+  const [isGradeLoaded, setIsGradeLoaded] = useState(false);
 
   // Timetable state (luu that len Supabase theo tai khoan giao vien, khong chi o local nua)
   const [timetable, setTimetable] = useState<string[][]>(() =>
@@ -407,6 +415,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   // Tai ngay cac tuan cua TAT CA cac lop (khong chi lop dang mo) de man danh sach lop co the
   // tinh "tuan thuc te" (theo ngay hom nay) cho tung lop, thay vi hien theo tuan dang xem tam.
   const loadedWeekDatesClassIdsRef = useRef<Set<string>>(new Set());
+  // Set cac classId da tai XONG (khac voi ref o tren chi danh dau "da BAT DAU tai") - dung de
+  // chan nut "Luu ngay tuan" cho den khi chac chan da co du lieu that, tranh de ngay tu tinh
+  // (auto-guess) de len ngay that da luu truoc do neu bam Luu qua som.
+  const [weekDatesLoadedClassIds, setWeekDatesLoadedClassIds] = useState<Set<string>>(new Set());
   useEffect(() => {
     const idsToLoad = classesData
       .map((c) => c.id)
@@ -418,11 +430,17 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
         const merged: Record<string, WeekDateRecord> = {};
         results.forEach((r) => Object.assign(merged, r));
         setWeeksData((prev) => ({ ...prev, ...merged }));
+        setWeekDatesLoadedClassIds((prev) => {
+          const next = new Set(prev);
+          idsToLoad.forEach((id) => next.add(id));
+          return next;
+        });
       });
   }, [classesData]);
 
   useEffect(() => {
     if (currentClassId) {
+      setIsGradeLoaded(false);
       const termParam = currentTerm === 'hk1' ? 'hk1' : 'ca_nam';
       getClassScores(currentClassId, termParam)
         .then((scores) => {
@@ -438,12 +456,16 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           });
           setGradeData(map);
         })
-        .catch(() => {});
+        .catch((err: any) => {
+          alert(`Không tải được bảng điểm đã lưu (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang trước khi nhập điểm. Chi tiết lỗi: ${err?.message || err}`);
+        })
+        .finally(() => setIsGradeLoaded(true));
     }
   }, [currentClassId, currentTerm]);
 
   useEffect(() => {
     if (currentClassId && currentWeek) {
+      setIsEvalLoaded(false);
       Promise.all([
         getWeekAttendance(currentClassId, currentWeek),
         getWeekEvaluations(currentClassId, currentWeek),
@@ -473,7 +495,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           });
           setEvalData(map);
         })
-        .catch(() => {});
+        .catch((err: any) => {
+          alert(`Không tải được điểm danh/đánh giá tuần đã lưu (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang trước khi chấm. Chi tiết lỗi: ${err?.message || err}`);
+        })
+        .finally(() => setIsEvalLoaded(true));
     }
   }, [currentClassId, currentWeek]);
 
@@ -899,6 +924,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   // Action: Save Week Dates - luu that len Supabase (truoc day chi doi state React, F5 mat)
   const handleSaveWeekDates = () => {
     if (!currentClassId) return;
+    // Chan luu khi CHUA tai xong ngay tuan that cua lop nay - xem giai thich o
+    // weekDatesLoadedClassIds, tranh ghi de ngay that da luu bang ngay tu tinh (auto-guess).
+    if (!weekDatesLoadedClassIds.has(currentClassId)) {
+      alert('Đang tải ngày tuần học, vui lòng chờ tải xong rồi hãy lưu để tránh ghi đè mất ngày đã lưu trước đó.');
+      return;
+    }
     const key = `${currentClassId}_${currentWeek}`;
     setWeeksData((prev) => ({
       ...prev,
@@ -916,6 +947,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   // Action: Save Student Evaluation
   const handleSaveStudentEval = async () => {
     if (!selectedEvalStudentId) return;
+    // Chan luu khi CHUA tai xong diem danh/danh gia that tu server - xem giai thich o
+    // isEvalLoaded, tranh de "De trong" mac dinh len that du lieu da luu truoc do.
+    if (!isEvalLoaded) {
+      alert('Đang tải dữ liệu tuần này, vui lòng chờ tải xong rồi hãy lưu để tránh ghi đè mất dữ liệu đã lưu trước đó.');
+      return;
+    }
     const key = `${selectedEvalStudentId}_${currentWeek}`;
     setEvalData((prev) => ({
       ...prev,
@@ -1270,6 +1307,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
   const handleGradeChange = (stId: string, type: 'lt' | 'th', value: string) => {
     if (!canManage) return;
+    // Chan sua khi CHUA tai xong bang diem that tu server - xem giai thich o isGradeLoaded.
+    if (!isGradeLoaded) return;
     setHasUnsavedGrades(true);
     const stObj = studentsData.find((s) => s.id === stId);
     const key = `${stId}_${currentTerm}`;
@@ -1339,6 +1378,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   const handleSaveAllGrades = async () => {
     if (!currentClassId || classStudents.length === 0) {
       alert('Không có học sinh trong lớp để lưu điểm!');
+      return;
+    }
+    if (!isGradeLoaded) {
+      alert('Bảng điểm đang tải, vui lòng chờ tải xong rồi hãy lưu để tránh ghi đè mất điểm đã lưu trước đó.');
       return;
     }
     const semParam = currentTerm === 'hk1' ? 'hk1' : 'ca_nam';
@@ -2496,7 +2539,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                       <div className="relative flex flex-col items-center">
                         <button
                           onClick={handleSaveWeekDates}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                          disabled={!weekDatesLoadedClassIds.has(currentClassId)}
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                             saveWeekDateSuccess
                               ? 'bg-emerald-600 text-white'
                               : 'bg-[#0070f3] hover:bg-blue-700 text-white'
@@ -2690,6 +2734,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
                             {canManage && (
                               <div className="flex items-center gap-2 shrink-0">
+                                {!isEvalLoaded && (
+                                  <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-1.5 rounded-xl font-bold">
+                                    <Clock className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Đang tải...</span>
+                                  </span>
+                                )}
                                 <button
                                   onClick={handleDeleteStudentEval}
                                   className="text-sm font-extrabold px-4 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.1)] active:shadow-none active:translate-y-0.5 whitespace-nowrap bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-200"
@@ -2700,7 +2750,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                                 </button>
                                 <button
                                   onClick={handleSaveStudentEval}
-                                  className={`text-sm font-extrabold px-5 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 whitespace-nowrap ${
+                                  disabled={!isEvalLoaded}
+                                  className={`text-sm font-extrabold px-5 py-2.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
                                     saveEvalSuccess
                                       ? 'bg-[#059669] hover:bg-[#047857] text-white'
                                       : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white'
@@ -3006,10 +3057,17 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                     <Download className="w-3.5 h-3.5" /> Xuất Excel
                   </button>
 
+                  {!isGradeLoaded && (
+                    <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 border border-slate-300 px-3 py-2 rounded-xl font-bold">
+                      <Clock className="w-3.5 h-3.5 animate-spin" />
+                      <span>Đang tải bảng điểm...</span>
+                    </span>
+                  )}
                   {canManage && (
                     <button
                       onClick={handleSaveAllGrades}
-                      className={`px-4 py-2 rounded-xl font-bold transition flex items-center justify-center gap-2 text-xs shadow-2xs whitespace-nowrap ${
+                      disabled={!isGradeLoaded}
+                      className={`px-4 py-2 rounded-xl font-bold transition flex items-center justify-center gap-2 text-xs shadow-2xs whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
                         saveGradeSuccess
                           ? 'bg-emerald-600 text-white'
                           : 'bg-[#0070f3] hover:bg-blue-700 text-white'
@@ -3060,7 +3118,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                                 value={rec.lt}
                                 onChange={(e) => handleGradeChange(st.id, 'lt', e.target.value)}
                                 onBlur={(e) => handleGradeBlur(st.id, 'lt', e.target.value)}
-                                disabled={!canManage}
+                                disabled={!canManage || !isGradeLoaded}
                                 placeholder="0 - 5 (bước 0.5)"
                                 title="Chỉ nhập điểm theo bước 0.5 (vd: 4, 4.5, 5)"
                                 className="grade-input"
@@ -3073,7 +3131,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                                 value={rec.th}
                                 onChange={(e) => handleGradeChange(st.id, 'th', e.target.value)}
                                 onBlur={(e) => handleGradeBlur(st.id, 'th', e.target.value)}
-                                disabled={!canManage}
+                                disabled={!canManage || !isGradeLoaded}
                                 placeholder="0 - 5 (bước 0.5)"
                                 title="Chỉ nhập điểm theo bước 0.5 (vd: 4, 4.5, 5)"
                                 className="grade-input"
