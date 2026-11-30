@@ -230,7 +230,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   );
   const [timetableSaveState, setTimetableSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const timetableSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const timetableLoadedRef = useRef(false);
+  // True khi da tai XONG thoi khoa bieu that tu server cho nam hoc dang xem. CUC KY QUAN
+  // TRONG: phai dung gia tri nay de KHOA input lai cho den khi tai xong, neu khong giao vien
+  // go vao 1 o ngay luc ban dau (truoc khi fetch tra ve) se khien handleTimetableChange luu
+  // de lua "prev" von van la grid RONG BAN DAU len server, GHI DE mat toan bo du lieu that su
+  // da luu truoc do (day chinh la nguyen nhan that cua cac lan bao "mat thoi khoa bieu").
+  const [isTimetableLoaded, setIsTimetableLoaded] = useState(false);
 
   // Tai thoi khoa bieu that tu Supabase theo NAM HOC dang chon (giao vien chi can biet
   // buoi do day lop nao trong 1 tuan - khac truong/khac giao vien thi rieng)
@@ -241,7 +246,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
       return;
     }
 
-    timetableLoadedRef.current = false;
+    setIsTimetableLoaded(false);
     setTimetable(Array(10).fill(null).map(() => Array(5).fill('')));
 
     getMyTimetable(schoolYearId)
@@ -256,7 +261,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
         alert(`Không tải được thời khóa biểu đã lưu (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
       })
       .finally(() => {
-        timetableLoadedRef.current = true;
+        setIsTimetableLoaded(true);
       });
   }, [currentYear, yearNameToId]);
 
@@ -925,6 +930,8 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   const handleTimetableChange = (rowIdx: number, colIdx: number, value: string) => {
     const schoolYearId = yearNameToId[currentYear];
     if (!canManage || !schoolYearId) return;
+    // Chan sua khi CHUA tai xong du lieu that tu server - xem giai thich o isTimetableLoaded.
+    if (!isTimetableLoaded) return;
     setTimetable((prev) => {
       const next = prev.map((row) => [...row]);
       next[rowIdx][colIdx] = value;
@@ -944,7 +951,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   // Action: Xoá toàn bộ TKB của năm học đang xem
   const handleClearTimetable = () => {
     const schoolYearId = yearNameToId[currentYear];
-    if (!canManage || !schoolYearId) return;
+    if (!canManage || !schoolYearId || !isTimetableLoaded) return;
     if (!window.confirm('Xoá toàn bộ thời khóa biểu của năm học này? Hành động không thể hoàn tác.')) return;
 
     const blank = Array(10).fill(null).map(() => Array(5).fill(''));
@@ -1970,13 +1977,19 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 {canManage && yearNameToId[currentYear] && (
                   <button
                     onClick={handleClearTimetable}
-                    className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1 rounded-full font-bold transition-colors"
+                    disabled={!isTimetableLoaded}
+                    className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1 rounded-full font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Xóa toàn bộ</span>
                   </button>
                 )}
-              {timetableSaveState === 'saving' ? (
+              {!isTimetableLoaded ? (
+                <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 border border-slate-300 px-3 py-1 rounded-full font-bold">
+                  <Clock className="w-3.5 h-3.5 animate-spin" />
+                  <span>Đang tải thời khóa biểu...</span>
+                </span>
+              ) : timetableSaveState === 'saving' ? (
                 <span className="inline-flex items-center gap-1.5 text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full font-bold">
                   <Clock className="w-3.5 h-3.5 animate-spin" />
                   <span>Đang lưu...</span>
@@ -2027,7 +2040,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                             type="text"
                             value={timetable[periodIdx]?.[dayIdx] || ''}
                             onChange={(e) => handleTimetableChange(periodIdx, dayIdx, e.target.value)}
-                            disabled={!canManage}
+                            disabled={!canManage || !isTimetableLoaded}
                             className={`w-full py-1.5 px-2 text-center text-xs font-semibold rounded outline-none transition-colors ${
                               timetable[periodIdx]?.[dayIdx]
                                 ? 'bg-blue-50/70 text-blue-900 font-bold'
@@ -2057,7 +2070,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                             type="text"
                             value={timetable[periodIdx]?.[dayIdx] || ''}
                             onChange={(e) => handleTimetableChange(periodIdx, dayIdx, e.target.value)}
-                            disabled={!canManage}
+                            disabled={!canManage || !isTimetableLoaded}
                             className={`w-full py-1.5 px-2 text-center text-xs font-semibold rounded outline-none transition-colors ${
                               timetable[periodIdx]?.[dayIdx]
                                 ? 'bg-amber-50/70 text-amber-900 font-bold'
