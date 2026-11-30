@@ -8,10 +8,19 @@ import { supabase } from '../lib/supabaseClient';
 export async function getMyTimetable(schoolYearId: string): Promise<string[][] | null> {
   if (!schoolYearId) return null;
 
+  const { data: sessionRes } = await supabase.auth.getSession();
+  const uid = sessionRes?.session?.user?.id;
+  if (!uid) return null;
+
+  // THIEU loc theo teacher_id la bug goc that su: truoc day chi loc theo school_year_id, nen
+  // hễ co TU 2 GIAO VIEN tro len cung luu thoi khoa bieu chung 1 nam hoc la query tra ve nhieu
+  // hon 1 dong, .maybeSingle() bao loi "JSON object requested, multiple (or no) rows returned" -
+  // truoc day loi nay bi nuot am tham (catch roi tra null) nen nhin giong het "chua luu gi".
   const { data, error } = await supabase
     .from('teacher_timetables')
     .select('grid')
     .eq('school_year_id', schoolYearId)
+    .eq('teacher_id', uid)
     .maybeSingle();
 
   // Truoc day go chung error va "khong co du lieu" lam 1 (deu tra ve null), nen loi that
