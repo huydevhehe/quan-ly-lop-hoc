@@ -227,7 +227,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
           <div className="flex items-center gap-2.5">
             <span className="text-3xl sm:text-4xl font-black text-white tracking-[0.2em] font-mono select-all drop-shadow-md">
-              {roomCode}
+              {roomCode || <span className="text-base sm:text-lg tracking-normal opacity-80">Đang tải...</span>}
             </span>
             <button
               onClick={handleCopyCode}

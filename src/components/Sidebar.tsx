@@ -507,7 +507,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <div className="mt-1 flex items-center justify-between">
               <span className="text-xl font-extrabold text-white tracking-wider font-mono drop-shadow-sm">
-                {roomCode}
+                {roomCode || 'Đang tải...'}
               </span>
               <span className="text-[10px] text-emerald-700 font-black bg-white px-1.5 py-0.5 rounded-full">
                 ● Đang mở

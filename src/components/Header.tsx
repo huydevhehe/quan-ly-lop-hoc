@@ -68,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-1.5 bg-blue-50 border border-blue-200 py-1 px-2.5 rounded-lg text-blue-700 cursor-pointer shadow-2xs"
         >
           <span className="text-[10px] font-bold text-blue-500 uppercase">MÃ:</span>
-          <span className="text-xs font-mono font-extrabold tracking-wide">{roomCode}</span>
+          <span className="text-xs font-mono font-extrabold tracking-wide">{roomCode || 'Đang tải...'}</span>
           <button
             type="button"
             onClick={handleCopyCode}
