@@ -214,8 +214,13 @@ export default function App() {
     } catch {}
   }, [selectedClassId]);
   const [students, setStudents] = useState<Student[]>([]);
-  // Mã phòng thật của lớp đang chọn (mỗi lớp 1 mã riêng, lấy từ Supabase), không phải mã giả cố định
-  const currentRoomCode = classrooms.find((c) => c.id === selectedClassId)?.roomCode || '';
+  // Mã phòng thật của lớp đang chọn (mỗi lớp 1 mã riêng, lấy từ Supabase), không phải mã giả cố định.
+  // Nếu chưa chọn lớp nào (vd sau khi bấm "về danh sách" rồi F5 lại) vẫn phải hiện được mã phòng
+  // cố định của tài khoản (lớp cũ nhất) thay vì kẹt mãi ở "Đang tải..." dù lớp đã tải xong rồi.
+  const currentRoomCode =
+    classrooms.find((c) => c.id === selectedClassId)?.roomCode ||
+    (classrooms.length > 0 ? classrooms[classrooms.length - 1].roomCode : '') ||
+    '';
 
   useEffect(() => {
     const loadClasses = async () => {
