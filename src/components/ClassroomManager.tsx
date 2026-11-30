@@ -185,10 +185,23 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
         if (preferYear && nameToId[preferYear]) return preferYear;
         if (prev && nameToId[prev]) return prev;
         const active = years.find((y) => y.isActive);
-        return active?.name || years[0].name;
+        if (active) return active.name;
+        // Khong co nam hoc nao duoc danh dau is_active=true (chua co noi nao trong app cho
+        // phep bat co nay), nen truoc day roi vao years[0] - vi listSchoolYears() sap xep TEN
+        // giam dan, "Chua gan nam hoc" luon dung dau bang chu cai (C > so), khien may/trinh
+        // duyet MOI (chua co localStorage) luon mac dinh vao do thay vi nam hoc that dang hoc,
+        // lam thoi khoa bieu/du lieu da luu o nam hoc that bi "bien mat" khoi man hinh (van con
+        // tren server, chi la dang xem nham nam hoc khac). Doan nay tu tinh nam hoc THAT theo
+        // ngay hom nay (nam hoc VN bat dau thang 8) va uu tien chon dung ten do neu co trong danh
+        // sach, truoc khi roi vao years[0] nhu mot phuong an cuoi cung.
+        const now = new Date();
+        const startYear = now.getMonth() + 1 >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+        const expectedName = `${startYear}-${startYear + 1}`;
+        if (nameToId[expectedName]) return expectedName;
+        return years[0].name;
       });
-    } catch (err) {
-      console.error('Lỗi tải danh sách năm học:', err);
+    } catch (err: any) {
+      alert(`Không tải được danh sách năm học (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
     }
   };
 
