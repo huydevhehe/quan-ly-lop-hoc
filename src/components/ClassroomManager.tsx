@@ -44,6 +44,7 @@ import { getClassScores, saveScore, saveBulkScores } from '../services/scoresSer
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getMyTimetable, saveMyTimetable, deleteMyTimetable } from '../services/timetableService';
 import { registerUnsavedGuard } from '../utils/unsavedGuard';
+import { getClassWeeklyNote, saveClassWeeklyNote, deleteClassWeeklyNote } from '../services/classWeeklyNoteService';
 import { RandomPickerModal } from './RandomPickerModal';
 
 export interface ClassItem {
@@ -486,6 +487,55 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   const [evalCustomText, setEvalCustomText] = useState('');
   const [saveEvalSuccess, setSaveEvalSuccess] = useState(false);
   const [saveWeekDateSuccess, setSaveWeekDateSuccess] = useState(false);
+
+  // Nhan xet CHUNG cho ca lop trong tuan dang xem (khac voi danh gia tung hoc sinh rieng o tren)
+  const [classWeeklyNote, setClassWeeklyNote] = useState('');
+  const [isClassNoteLoaded, setIsClassNoteLoaded] = useState(false);
+  const [classNoteSaveSuccess, setClassNoteSaveSuccess] = useState(false);
+  const [hasUnsavedClassNote, setHasUnsavedClassNote] = useState(false);
+
+  useEffect(() => {
+    if (!currentClassId) {
+      setClassWeeklyNote('');
+      setIsClassNoteLoaded(false);
+      return;
+    }
+    setIsClassNoteLoaded(false);
+    setHasUnsavedClassNote(false);
+    getClassWeeklyNote(currentClassId, currentWeek)
+      .then((note) => setClassWeeklyNote(note))
+      .catch((err: any) => {
+        alert(`Không tải được nhận xét chung của lớp (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
+        setClassWeeklyNote('');
+      })
+      .finally(() => setIsClassNoteLoaded(true));
+  }, [currentClassId, currentWeek]);
+
+  const handleSaveClassWeeklyNote = async () => {
+    if (!currentClassId) return;
+    try {
+      await saveClassWeeklyNote(currentClassId, currentWeek, classWeeklyNote);
+      setHasUnsavedClassNote(false);
+      setClassNoteSaveSuccess(true);
+      setTimeout(() => setClassNoteSaveSuccess(false), 1500);
+    } catch (err: any) {
+      alert(err.message || 'Không thể lưu nhận xét chung của lớp, vui lòng thử lại.');
+    }
+  };
+
+  const handleDeleteClassWeeklyNote = async () => {
+    if (!currentClassId) return;
+    if (!confirm('Xóa nhận xét chung của cả lớp tuần này? Hành động không thể hoàn tác.')) return;
+    try {
+      await deleteClassWeeklyNote(currentClassId, currentWeek);
+      setClassWeeklyNote('');
+      setHasUnsavedClassNote(false);
+      setClassNoteSaveSuccess(true);
+      setTimeout(() => setClassNoteSaveSuccess(false), 1500);
+    } catch (err: any) {
+      alert(err.message || 'Không thể xóa nhận xét chung của lớp, vui lòng thử lại.');
+    }
+  };
 
   // Week Dates
   const [weekStartDate, setWeekStartDate] = useState('');
@@ -1323,26 +1373,27 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     }
   };
 
-  // Canh bao mat diem chua luu: (1) dang ky guard chung de App.tsx chan khi bam chuyen tab o
-  // Sidebar, (2) chan dong/tai lai trinh duyet qua beforeunload.
+  // Canh bao mat diem/nhan xet lop chua luu: (1) dang ky guard chung de App.tsx chan khi bam
+  // chuyen tab o Sidebar, (2) chan dong/tai lai trinh duyet qua beforeunload.
+  const hasAnyUnsavedWeekData = hasUnsavedGrades || hasUnsavedClassNote;
   useEffect(() => {
     registerUnsavedGuard(
-      hasUnsavedGrades
-        ? () => window.confirm('Bạn có điểm vừa nhập CHƯA LƯU. Rời khỏi đây sẽ mất các điểm chưa lưu. Bạn có chắc muốn rời đi không?')
+      hasAnyUnsavedWeekData
+        ? () => window.confirm('Bạn có điểm/nhận xét vừa nhập CHƯA LƯU. Rời khỏi đây sẽ mất dữ liệu chưa lưu. Bạn có chắc muốn rời đi không?')
         : null
     );
     return () => registerUnsavedGuard(null);
-  }, [hasUnsavedGrades]);
+  }, [hasAnyUnsavedWeekData]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!hasUnsavedGrades) return;
+      if (!hasAnyUnsavedWeekData) return;
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasUnsavedGrades]);
+  }, [hasAnyUnsavedWeekData]);
 
   // Doi lop/ky thi coi nhu vao 1 trang diem moi (du lieu vua tai lai tu server) - khong con gi
   // "chua luu" cua trang truoc de canh bao nua.
@@ -1355,6 +1406,11 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
       const ok = window.confirm('Bạn có điểm vừa nhập CHƯA LƯU. Rời khỏi đây sẽ mất các điểm chưa lưu. Bạn có chắc muốn rời đi không?');
       if (!ok) return;
       setHasUnsavedGrades(false);
+    }
+    if (subTab === 'week' && hasUnsavedClassNote && tab !== 'week') {
+      const ok = window.confirm('Bạn có nhận xét chung của lớp vừa nhập CHƯA LƯU. Rời khỏi đây sẽ mất dữ liệu chưa lưu. Bạn có chắc muốn rời đi không?');
+      if (!ok) return;
+      setHasUnsavedClassNote(false);
     }
     setSubTab(tab);
   };
@@ -2503,23 +2559,54 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                       : 'Chưa lưu điểm danh tuần này.'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => evalSearchInputRef.current?.focus()}
-                  className="relative overflow-hidden text-left w-full bg-gradient-to-br from-amber-100 via-[#fff7e8] to-yellow-100 border-2 border-[#fbbf24] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.06)] hover:shadow-[0_6px_12px_-2px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all cursor-pointer"
-                  title="Bấm để nhập/sửa/xóa đánh giá tuần ngay"
-                >
+                <div className="relative overflow-hidden bg-gradient-to-br from-amber-100 via-[#fff7e8] to-yellow-100 border-2 border-[#fbbf24] rounded-2xl p-5 shadow-[0_3px_0_0_rgba(0,0,0,0.06)] space-y-2.5">
                   <span className="anim-sparkle absolute top-2 right-3 text-xl opacity-40 select-none pointer-events-none">⭐</span>
-                  <h5 className="text-sm font-black text-[#b45309] uppercase tracking-wider mb-2">
-                    ⭐ Đánh giá Tuần {currentWeek}
+                  <h5 className="text-sm font-black text-[#b45309] uppercase tracking-wider">
+                    ⭐ Nhận xét chung Tuần {currentWeek} (cả lớp)
                   </h5>
-                  <p className="text-slate-950 font-black text-sm">
-                    {evaluatedWeekCount > 0
-                      ? `Đã đánh giá ${evaluatedWeekCount}/${classStudents.length} HS (Tốt: ${goodRankCount}).`
-                      : 'Chưa có đánh giá tuần này.'}
-                  </p>
-                  <p className="text-[11px] text-[#b45309]/70 font-bold mt-1">👉 Bấm vào đây để nhập/sửa/xóa đánh giá</p>
-                </button>
+                  <textarea
+                    value={classWeeklyNote}
+                    onChange={(e) => {
+                      setClassWeeklyNote(e.target.value);
+                      setHasUnsavedClassNote(true);
+                    }}
+                    disabled={!canManage || !isClassNoteLoaded}
+                    placeholder="VD: Lớp học ngoan, làm bài tốt, cần cố gắng thêm ở môn..."
+                    rows={2}
+                    className="w-full border-2 border-[#fde68a] rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 bg-white/80 outline-none focus:border-[#f59e0b] resize-none disabled:opacity-60"
+                  />
+                  {canManage && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleSaveClassWeeklyNote}
+                        disabled={!isClassNoteLoaded}
+                        className={`text-xs font-extrabold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 disabled:opacity-50 ${
+                          classNoteSaveSuccess ? 'bg-emerald-600 text-white' : 'bg-[#f59e0b] hover:bg-[#d97706] text-white'
+                        }`}
+                      >
+                        {classNoteSaveSuccess ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+                        <span>{classNoteSaveSuccess ? 'Đã lưu' : 'Lưu nhận xét lớp'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteClassWeeklyNote}
+                        disabled={!isClassNoteLoaded}
+                        className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border-2 border-rose-200 flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Xóa</span>
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => evalSearchInputRef.current?.focus()}
+                    className="text-[11px] text-[#b45309]/80 font-bold hover:underline cursor-pointer"
+                  >
+                    👉 Đánh giá riêng từng học sinh ở khung bên dưới ({evaluatedWeekCount}/{classStudents.length} HS, Tốt: {goodRankCount})
+                  </button>
+                </div>
               </div>
 
               {/* Box 2: Attendance & Student Evaluation Area */}
