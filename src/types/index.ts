@@ -118,5 +118,6 @@ export interface Resource {
   title: string;
   url: string;
   thumbnailUrl?: string;
+  description?: string;
   isActive: boolean;
 }

@@ -13,6 +13,7 @@ interface GameCardFormProps {
 export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, editing = null }) => {
   const [title, setTitle] = useState(editing?.title || '');
   const [url, setUrl] = useState(editing?.url || '');
+  const [description, setDescription] = useState(editing?.description || '');
   const [thumbnailUrl, setThumbnailUrl] = useState(editing?.thumbnailUrl || '');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(editing?.thumbnailUrl || null);
@@ -82,6 +83,7 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
           title: title.trim(),
           url: url.trim(),
           thumbnailUrl: finalThumb,
+          description: description.trim(),
         });
       } else {
         // Lưu vào Supabase resources với type: 'game', mặc định isActive: false
@@ -90,6 +92,7 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
           title: title.trim(),
           url: url.trim(),
           thumbnailUrl: finalThumb,
+          description: description.trim(),
           isActive: false,
         });
       }
@@ -149,6 +152,19 @@ export const GameCardForm: React.FC<GameCardFormProps> = ({ onSaved, onCancel, e
             required
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-bold text-slate-700 mb-1">
+          Ghi chú / mô tả trò chơi (hiển thị cho học sinh)
+        </label>
+        <textarea
+          placeholder="Ví dụ: Trò chơi luyện phản xạ với phép cộng trừ trong 60 giây, chơi được trên điện thoại"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-emerald-500 resize-none"
+        />
       </div>
 
       <div>

@@ -1178,6 +1178,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </div>
                       <div className="p-3.5 space-y-2">
                         <h4 className="font-extrabold text-slate-800 text-xs line-clamp-1">{res.title}</h4>
+                        {res.description && (
+                          <p className="text-[11px] text-slate-500 line-clamp-2">{res.description}</p>
+                        )}
                         <button
                           onClick={() => setActiveResourceModal(res)}
                           className="w-full px-3 py-1.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_2px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all"
@@ -1210,6 +1213,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </a>
                       <div className="p-3.5 space-y-2">
                         <h4 className="font-extrabold text-slate-800 text-xs line-clamp-1">{link.title}</h4>
+                        {link.description && (
+                          <p className="text-[11px] text-slate-500 line-clamp-2">{link.description}</p>
+                        )}
                         <a
                           href={link.url}
                           target="_blank"
@@ -1233,8 +1239,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {activeResourceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
           <div className="bg-white rounded-3xl shadow-2xl border-2 border-[#ddd6fe] w-full max-w-2xl overflow-hidden">
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
-              <h4 className="font-extrabold text-sm truncate">{activeResourceModal.title}</h4>
+            <div className="p-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h4 className="font-extrabold text-sm truncate">{activeResourceModal.title}</h4>
+                {activeResourceModal.description && (
+                  <p className="text-[11px] text-slate-300 line-clamp-2 mt-0.5">{activeResourceModal.description}</p>
+                )}
+              </div>
               <button
                 onClick={() => setActiveResourceModal(null)}
                 className="text-slate-400 hover:text-white"
@@ -1329,6 +1340,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </div>
                       <div className="p-3.5 space-y-2">
                         <h4 className="font-extrabold text-slate-800 text-xs line-clamp-1">{game.title}</h4>
+                        {game.description && (
+                          <p className="text-[11px] text-slate-500 line-clamp-2">{game.description}</p>
+                        )}
                         <button
                           onClick={() => {
                             if (!game.url) {

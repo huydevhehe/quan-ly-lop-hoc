@@ -736,6 +736,9 @@ export const GamesSection: React.FC = () => {
                       <p className="text-[11px] text-slate-400 mt-1 truncate font-mono">
                         {game.url}
                       </p>
+                      {game.description && (
+                        <p className="text-[11px] text-slate-600 mt-1 line-clamp-2">{game.description}</p>
+                      )}
                     </div>
                   </div>
 

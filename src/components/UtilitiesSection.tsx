@@ -389,6 +389,9 @@ export const UtilitiesSection: React.FC<UtilitiesSectionProps> = ({
                       <p className="text-[11px] text-slate-400 mt-1 truncate font-mono">
                         {link.url}
                       </p>
+                      {link.description && (
+                        <p className="text-[11px] text-slate-600 mt-1 line-clamp-2">{link.description}</p>
+                      )}
                     </div>
 
                     {isAdmin && (

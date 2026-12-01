@@ -49,6 +49,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
   const [newTitle, setNewTitle] = useState('');
   const [newGrade, setNewGrade] = useState(3);
   const [newVideoUrl, setNewVideoUrl] = useState('');
+  const [newDescription, setNewDescription] = useState('');
 
   const refreshResources = async () => {
     try {
@@ -62,7 +63,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
           subject: `Khối ${r.grade || 1}`,
           duration: '',
           videoUrl: r.url,
-          description: '',
+          description: r.description || '',
           thumbnail: r.thumbnailUrl || PLACEHOLDER_THUMBNAIL,
           views: 0,
           materialsCount: 0,
@@ -82,9 +83,8 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
   const filteredResources = resources.filter(
     (res) => selectedGrade === 'all' || res.grade === selectedGrade
   );
-  const filteredLinks = links.filter(
-    (link) => selectedGrade === 'all' || link.grade === selectedGrade
-  );
+  // Liên kết trang web không còn phân theo khối lớp nữa nên luôn hiện hết, không lọc theo selectedGrade
+  const filteredLinks = links;
 
   const handleDeleteLink = async (id: string) => {
     if (!confirm('Xóa liên kết này?')) return;
@@ -107,6 +107,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
           grade: newGrade,
           title: newTitle.trim(),
           url: newVideoUrl.trim() || editingVideo.videoUrl,
+          description: newDescription.trim(),
         });
       } else {
         await createResource({
@@ -115,6 +116,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
           title: newTitle.trim(),
           url: newVideoUrl.trim() || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
           thumbnailUrl: PLACEHOLDER_THUMBNAIL,
+          description: newDescription.trim(),
           isActive: true,
         });
       }
@@ -123,6 +125,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
       setEditingVideo(null);
       setNewTitle('');
       setNewVideoUrl('');
+      setNewDescription('');
     } catch (err: any) {
       alert(`Không thể lưu học liệu: ${err.message || 'Lỗi không xác định'}`);
     }
@@ -133,6 +136,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
     setNewTitle(res.title);
     setNewGrade(res.grade);
     setNewVideoUrl(res.videoUrl || '');
+    setNewDescription(res.description || '');
     setShowAddModal(true);
   };
 
@@ -185,6 +189,7 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 setEditingVideo(null);
                 setNewTitle('');
                 setNewVideoUrl('');
+                setNewDescription('');
                 setNewGrade(3);
                 setShowAddModal(true);
               }}
@@ -202,8 +207,6 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
         <SaveLinkForm
           key={editingLink?.id || 'new'}
           type="link"
-          grade={selectedGrade === 'all' ? 1 : selectedGrade}
-          showGrade
           editing={editingLink}
           onSaved={() => {
             setShowSaveLinkForm(false);
@@ -278,9 +281,6 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                             <ExternalLink className="w-5 h-5" />
                           </div>
                         </div>
-                        <div className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full ${palette.badgeBg} ${palette.badgeText} text-[11px] font-bold`}>
-                          Khối {link.grade}
-                        </div>
                         <div className="absolute top-2.5 right-2.5">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${
@@ -304,6 +304,9 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                         {link.title}
                       </a>
                       <span className="block text-xs text-slate-400 truncate">{link.url}</span>
+                      {link.description && (
+                        <p className="text-xs text-slate-600 line-clamp-2 pt-1">{link.description}</p>
+                      )}
                     </div>
                   </div>
 
@@ -413,6 +416,9 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 >
                   {res.title}
                 </h4>
+                {res.description && (
+                  <p className="text-xs text-slate-500 line-clamp-2">{res.description}</p>
+                )}
               </div>
             </div>
 
@@ -512,6 +518,9 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                 <div>
                   <h4 className="font-bold text-slate-800 text-lg">{activeVideo.title}</h4>
                   <p className="text-xs text-slate-500 mt-0.5">Khối {activeVideo.grade}</p>
+                  {activeVideo.description && (
+                    <p className="text-xs text-slate-600 mt-2">{activeVideo.description}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -562,6 +571,17 @@ export const DigitalResources: React.FC<DigitalResourcesProps> = ({ isAdmin = tr
                   value={newVideoUrl}
                   onChange={(e) => setNewVideoUrl(e.target.value)}
                   className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Ghi chú / mô tả (hiển thị cho học sinh)</label>
+                <textarea
+                  placeholder="Ví dụ: Bài giảng ôn tập chương 1, xem trước khi làm bài kiểm tra"
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  rows={2}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg resize-none"
                 />
               </div>
 

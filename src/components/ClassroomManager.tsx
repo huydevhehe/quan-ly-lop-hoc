@@ -1209,7 +1209,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           code: studentFormCode.trim(),
           name: studentFormName.trim(),
           gender: (studentFormGender as 'Nam' | 'Nữ') || 'Nam',
-          dob: studentFormDob || '2016-01-01',
+          dob: studentFormDob || undefined,
         },
       ]);
       await fetchStudents(targetClassId);
@@ -1388,7 +1388,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     const itemsToSave: { studentId: string; semester: 'hk1' | 'ca_nam'; theoryScore: number | null; practiceScore: number | null }[] = [];
 
     for (const st of classStudents) {
-      const g = gradeData[st.id] || gradeData[st.code];
+      const key = `${st.id}_${currentTerm}`;
+      const keyCode = st.code ? `${st.code}_${currentTerm}` : '';
+      const g = gradeData[key] || (keyCode ? gradeData[keyCode] : null);
       const ltNum = g?.lt !== undefined && g?.lt !== '' && !isNaN(parseFloat(String(g.lt))) ? parseFloat(String(g.lt)) : null;
       const thNum = g?.th !== undefined && g?.th !== '' && !isNaN(parseFloat(String(g.th))) ? parseFloat(String(g.th)) : null;
       if (ltNum !== null || thNum !== null) {
@@ -1891,14 +1893,18 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
         setCurrentClassId(targetClassId);
         if (onSelectClassExternal) onSelectClassExternal(targetClassId);
 
-        // 2. Lưu vào Supabase qua studentsService.upsertStudents
+        // 2. Lưu vào Supabase qua studentsService.upsertStudents. KHONG duoc fabricate 1 ngay
+        // sinh gia dinh khi file khong co/khong doc duoc cot Ngay sinh - truoc day gan cung
+        // '2016-01-01' cho MOI dong khong parse duoc khien hang chuc hoc sinh bi ghi CUNG 1
+        // ngay sinh that vao DB (giao vien tuong he thong loi), gio de trong (null that su).
+        const missingDobCount = newStudents.filter((s) => !s.dob).length;
         await upsertStudents(
           targetClassId,
           newStudents.map((s) => ({
             code: s.code,
             name: s.name,
             gender: (s.gender as 'Nam' | 'Nữ') || 'Nam',
-            dob: s.dob || '2016-01-01',
+            dob: s.dob || undefined,
             notes: s.note,
           }))
         );
@@ -1906,7 +1912,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
         // 3. Đóng modal và thông báo thành công
         setShowImportExcelModal(false);
-        alert(`✅ Đã nhập thành công ${newStudents.length} học sinh vào lớp ${targetClass.name}!`);
+        alert(
+          `✅ Đã nhập thành công ${newStudents.length} học sinh vào lớp ${targetClass.name}!` +
+            (missingDobCount > 0
+              ? `\n⚠️ ${missingDobCount} học sinh không đọc được ngày sinh từ file (cột "Ngày sinh" trống hoặc sai định dạng) - vui lòng vào sửa thủ công, KHÔNG phải tất cả cùng 1 ngày sinh thật.`
+              : '')
+        );
 
         // 4. Phát sự kiện đồng bộ
         window.dispatchEvent(new CustomEvent('qllh_data_updated', { detail: { source: 'ClassroomManager' } }));

@@ -222,6 +222,13 @@ export default function App() {
     (classrooms.length > 0 ? classrooms[classrooms.length - 1].roomCode : '') ||
     '';
 
+  // True sau khi lan tai danh sach lop DAU TIEN hoan tat (du thanh cong hay loi). CUC KY QUAN
+  // TRONG cho handleOpenRoomModal: neu bam nut mo ma phong truoc khi lan tai nay xong, classrooms
+  // van con la mang RONG BAN DAU, khien no tuong tai khoan chua co lop nao va tu tao them 1
+  // "Phong chung" MOI - day chinh la nguyen nhan 1 tai khoan bi de ra 5-6 lop "Phong chung"
+  // trung lap rong khong hoc sinh (phat hien qua du lieu that cua acc trungkien).
+  const [isClassroomsLoaded, setIsClassroomsLoaded] = useState(false);
+
   useEffect(() => {
     const loadClasses = async () => {
       try {
@@ -248,6 +255,8 @@ export default function App() {
         // Phai bao ro day la LOI TAI, khong phai that su mat lop - neu im lang, nguoi dung thay
         // danh sach rong se tuong nham da mat het du lieu (dung kich ban da gay hoang hot truoc day).
         alert(`Không tải được danh sách lớp học (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
+      } finally {
+        setIsClassroomsLoaded(true);
       }
     };
     loadClasses();
@@ -362,6 +371,13 @@ export default function App() {
   const handleOpenRoomModal = async () => {
     if (selectedClassId) {
       setIsRoomModalOpen(true);
+      return;
+    }
+    // Chan tao lop MOI khi danh sach lop that CHUA tai xong - neu khong, classrooms van con
+    // rong ban dau nen se di nham vao nhanh "tai khoan moi" ben duoi va de ra 1 "Phong chung"
+    // trung lap moi lan bam truoc khi kip tai xong (xem giai thich o isClassroomsLoaded).
+    if (!isClassroomsLoaded) {
+      alert('Đang tải danh sách lớp học, vui lòng chờ 1-2 giây rồi bấm lại.');
       return;
     }
     // selectedClassId có thể bị rỗng dù tài khoản đã có lớp (sau khi bấm "về danh sách", đổi

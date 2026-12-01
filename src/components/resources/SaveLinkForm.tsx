@@ -23,6 +23,7 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
 }) => {
   const [title, setTitle] = useState(editing?.title || '');
   const [url, setUrl] = useState(editing?.url || '');
+  const [description, setDescription] = useState(editing?.description || '');
   const [selectedGrade, setSelectedGrade] = useState<number>(editing?.grade || grade);
   const [thumbnailUrl, setThumbnailUrl] = useState(editing?.thumbnailUrl || '');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -76,6 +77,7 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
           url: url.trim(),
           grade: showGradeField ? selectedGrade : undefined,
           thumbnailUrl: finalThumb || undefined,
+          description: description.trim(),
         });
       } else {
         await createResource({
@@ -84,12 +86,14 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
           url: url.trim(),
           grade: showGradeField ? selectedGrade : undefined,
           thumbnailUrl: finalThumb || undefined,
+          description: description.trim(),
           isActive: true,
         });
       }
 
       setTitle('');
       setUrl('');
+      setDescription('');
       setThumbnailUrl('');
       setSelectedFile(null);
       setImagePreview(null);
@@ -145,6 +149,19 @@ export const SaveLinkForm: React.FC<SaveLinkFormProps> = ({
             </select>
           </div>
         )}
+      </div>
+
+      <div>
+        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+          Ghi chú / mô tả (hiển thị cho học sinh)
+        </label>
+        <textarea
+          placeholder="Ví dụ: Trang luyện gõ phím 10 ngón, nên luyện 10 phút mỗi ngày"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-emerald-500 resize-none"
+        />
       </div>
 
       <div>
