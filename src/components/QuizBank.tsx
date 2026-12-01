@@ -194,6 +194,14 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
       return;
     }
 
+    // Chan luu khi anh CHUA tai xong - neu khong, newImageUrl van con rong (anh chon xong
+    // dang cho upload) khien cau hoi duoc luu ma KHONG CO anh, dung giong cac loi "luu truoc
+    // khi tai xong" da gap o bang diem/thoi khoa bieu truoc do trong phien lam viec nay.
+    if (isUploadingImage) {
+      alert('Ảnh đang tải lên, vui lòng chờ tải xong rồi hãy bấm Lưu.');
+      return;
+    }
+
     try {
       const payload = {
         grade: newGrade,
@@ -1044,10 +1052,13 @@ export const QuizBank: React.FC<QuizBankProps> = ({ isAdmin = true }) => {
                 </button>
                 <button
                   type="submit"
-                  className="group relative overflow-hidden px-4 py-2 text-xs font-extrabold bg-gradient-to-r from-[#10b981] to-[#047857] text-white rounded-xl hover:from-[#059669] hover:to-[#065f46] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer"
+                  disabled={isUploadingImage}
+                  className="group relative overflow-hidden px-4 py-2 text-xs font-extrabold bg-gradient-to-r from-[#10b981] to-[#047857] text-white rounded-xl hover:from-[#059669] hover:to-[#065f46] shadow-[0_3px_0_0_rgba(0,0,0,0.15)] active:shadow-none active:translate-y-0.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
-                  <span className="relative">{editingQuestionId ? '✅ Lưu thay đổi' : '✅ Lưu câu hỏi'}</span>
+                  <span className="relative">
+                    {isUploadingImage ? '⏳ Đang tải ảnh...' : editingQuestionId ? '✅ Lưu thay đổi' : '✅ Lưu câu hỏi'}
+                  </span>
                 </button>
               </div>
             </form>

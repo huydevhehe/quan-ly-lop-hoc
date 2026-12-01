@@ -791,6 +791,14 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     return Array.from(map.values());
   }, [visibleClasses, currentYear]);
 
+  // Danh sach nam hoc hien o o chon "NAM HOC HIEN TAI": an "Chua gan nam hoc" di neu tai
+  // khoan nay KHONG CON lop nao thuoc ve no nua (da gan het sang nam that) - tranh giao vien
+  // da gan nam that roi van con thay 1 lua chon thua "Chua gan nam hoc" gay roi mat.
+  const hasOrphanYearClass = visibleClasses.some((c: ClassItem) => c.year === 'Chưa gán năm học');
+  const yearsDataForCurrentSelector = yearsData.filter(
+    (y) => y !== 'Chưa gán năm học' || hasOrphanYearClass
+  );
+
   // Danh sách lớp trong năm học
   const filteredClasses = useMemo(() => {
     const getGradeNum = (c: ClassItem) => parseInt(String(c.grade).replace(/[^0-9]/g, ''), 10) || 0;
@@ -2077,40 +2085,44 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           </div>
 
           {/* Thời khóa biểu cá nhân (theo năm học - 1 tuần dạy lớp nào buổi nào) */}
-          <div className="bg-white p-6 shadow-sm border border-slate-200 rounded-2xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <span>Thời khóa biểu cá nhân</span>
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#eef2ff] via-[#eaf2ff] to-[#dbeafe] p-6 shadow-[0_4px_0_0_rgba(0,0,0,0.06)] border-2 border-[#93c5fd] rounded-3xl">
+            <span className="anim-float absolute top-3 right-6 text-xl opacity-50 select-none pointer-events-none">📅</span>
+            <span className="anim-sparkle absolute bottom-3 right-16 text-lg opacity-40 select-none pointer-events-none">✨</span>
+            <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <h3 className="font-extrabold text-[#1d4ed8] text-lg flex items-center gap-2.5">
+                <span className="anim-wiggle-hover w-9 h-9 rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#1d4ed8] text-white flex items-center justify-center shadow-[0_2px_0_0_rgba(0,0,0,0.2)]">
+                  <Calendar className="w-4.5 h-4.5" />
+                </span>
+                <span>🗓️ Thời khóa biểu cá nhân</span>
               </h3>
               <div className="flex items-center gap-2">
                 {canManage && yearNameToId[currentYear] && (
                   <button
                     onClick={handleClearTimetable}
                     disabled={!isTimetableLoaded}
-                    className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1 rounded-full font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 px-3 py-1.5 rounded-full font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Xóa toàn bộ</span>
                   </button>
                 )}
               {!isTimetableLoaded ? (
-                <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 border border-slate-300 px-3 py-1 rounded-full font-bold">
+                <span className="inline-flex items-center gap-1.5 text-xs bg-white text-slate-600 border-2 border-slate-300 px-3 py-1.5 rounded-full font-bold">
                   <Clock className="w-3.5 h-3.5 animate-spin" />
                   <span>Đang tải thời khóa biểu...</span>
                 </span>
               ) : timetableSaveState === 'saving' ? (
-                <span className="inline-flex items-center gap-1.5 text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full font-bold">
+                <span className="inline-flex items-center gap-1.5 text-xs bg-amber-50 text-amber-700 border-2 border-amber-300 px-3 py-1.5 rounded-full font-bold">
                   <Clock className="w-3.5 h-3.5 animate-spin" />
                   <span>Đang lưu...</span>
                 </span>
               ) : timetableSaveState === 'error' ? (
-                <span className="inline-flex items-center gap-1.5 text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full font-bold">
+                <span className="inline-flex items-center gap-1.5 text-xs bg-rose-50 text-rose-700 border-2 border-rose-300 px-3 py-1.5 rounded-full font-bold">
                   <XCircle className="w-3.5 h-3.5" />
                   <span>Lưu lỗi, thử lại</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-bold">
+                <span className="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 border-2 border-emerald-300 px-3 py-1.5 rounded-full font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{timetableSaveState === 'saved' ? 'Đã lưu' : 'Tự động lưu khi gõ'}</span>
                 </span>
@@ -2118,44 +2130,44 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="border-collapse border border-slate-300 text-center text-sm font-medium text-slate-700 w-full max-w-4xl mx-auto shadow-2xs rounded-lg overflow-hidden">
+            <div className="relative overflow-x-auto">
+              <table className="border-collapse text-center text-sm font-medium text-slate-700 w-full max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-[0_4px_0_0_rgba(0,0,0,0.06)] border-2 border-[#93c5fd]">
                 <thead>
-                  <tr className="bg-slate-100 text-slate-700 uppercase text-xs tracking-wider">
-                    <th className="border border-slate-300 px-3 py-3 w-14 font-bold">STT</th>
-                    <th className="border border-slate-300 px-3 py-3 w-24 font-bold">BUỔI</th>
-                    <th className="border border-slate-300 px-4 py-3 font-bold">Thứ 2</th>
-                    <th className="border border-slate-300 px-4 py-3 font-bold">Thứ 3</th>
-                    <th className="border border-slate-300 px-4 py-3 font-bold">Thứ 4</th>
-                    <th className="border border-slate-300 px-4 py-3 font-bold">Thứ 5</th>
-                    <th className="border border-slate-300 px-4 py-3 font-bold">Thứ 6</th>
+                  <tr className="bg-gradient-to-r from-[#60a5fa] to-[#1d4ed8] text-white uppercase text-xs tracking-wider">
+                    <th className="border border-[#93c5fd]/50 px-3 py-3 w-14 font-extrabold">STT</th>
+                    <th className="border border-[#93c5fd]/50 px-3 py-3 w-24 font-extrabold">BUỔI</th>
+                    <th className="border border-[#93c5fd]/50 px-4 py-3 font-extrabold">Thứ 2</th>
+                    <th className="border border-[#93c5fd]/50 px-4 py-3 font-extrabold">Thứ 3</th>
+                    <th className="border border-[#93c5fd]/50 px-4 py-3 font-extrabold">Thứ 4</th>
+                    <th className="border border-[#93c5fd]/50 px-4 py-3 font-extrabold">Thứ 5</th>
+                    <th className="border border-[#93c5fd]/50 px-4 py-3 font-extrabold">Thứ 6</th>
                   </tr>
                 </thead>
                 <tbody>
                   {/* SÁNG (Tiết 1 -> 4) */}
                   {[0, 1, 2, 3].map((periodIdx) => (
-                    <tr key={`morning_${periodIdx}`} className="hover:bg-slate-50 transition-colors">
-                      <td className="border border-slate-300 py-2.5 font-bold text-slate-600">{periodIdx + 1}</td>
+                    <tr key={`morning_${periodIdx}`} className="bg-white hover:bg-blue-50/60 transition-colors">
+                      <td className="border border-[#bfdbfe] py-2.5 font-extrabold text-[#1d4ed8]">{periodIdx + 1}</td>
                       {periodIdx === 0 && (
                         <td
-                          className="border border-slate-300 py-2.5 font-bold text-slate-800 bg-white"
+                          className="border border-[#bfdbfe] py-2.5 font-extrabold text-[#1d4ed8] bg-gradient-to-b from-[#dbeafe] to-[#eaf2ff]"
                           rowSpan={4}
                         >
-                          SÁNG
+                          ☀️ SÁNG
                         </td>
                       )}
                       {[0, 1, 2, 3, 4].map((dayIdx) => (
-                        <td key={`cell_${periodIdx}_${dayIdx}`} className="border border-slate-300 p-1">
+                        <td key={`cell_${periodIdx}_${dayIdx}`} className="border border-[#bfdbfe] p-1">
                           <input
                             type="text"
                             value={timetable[periodIdx]?.[dayIdx] || ''}
                             onChange={(e) => handleTimetableChange(periodIdx, dayIdx, e.target.value)}
                             disabled={!canManage || !isTimetableLoaded}
-                            className={`w-full py-1.5 px-2 text-center text-xs font-semibold rounded outline-none transition-colors ${
+                            className={`w-full py-1.5 px-2 text-center text-xs font-semibold rounded-lg outline-none transition-colors ${
                               timetable[periodIdx]?.[dayIdx]
-                                ? 'bg-blue-50/70 text-blue-900 font-bold'
-                                : 'bg-transparent text-slate-700'
-                            } ${canManage ? 'focus:bg-blue-100/60 focus:ring-1 focus:ring-blue-400 cursor-text' : 'cursor-default'}`}
+                                ? 'bg-gradient-to-br from-blue-100 to-blue-200 text-blue-900 font-extrabold shadow-xs'
+                                : 'bg-transparent text-slate-500'
+                            } ${canManage ? 'focus:bg-blue-100 focus:ring-2 focus:ring-blue-400 cursor-text' : 'cursor-default'}`}
                           />
                         </td>
                       ))}
@@ -2164,28 +2176,28 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
                   {/* CHIỀU (Tiết 5 -> 7) */}
                   {[4, 5, 6].map((periodIdx, i) => (
-                    <tr key={`afternoon_${periodIdx}`} className="hover:bg-slate-50 transition-colors">
-                      <td className="border border-slate-300 py-2.5 font-bold text-slate-600">{periodIdx + 1}</td>
+                    <tr key={`afternoon_${periodIdx}`} className="bg-amber-50/40 hover:bg-amber-100/60 transition-colors">
+                      <td className="border border-[#fde68a] py-2.5 font-extrabold text-amber-700">{periodIdx + 1}</td>
                       {i === 0 && (
                         <td
-                          className="border border-slate-300 py-2.5 font-bold text-slate-800 bg-white"
+                          className="border border-[#fde68a] py-2.5 font-extrabold text-amber-800 bg-gradient-to-b from-amber-100 to-amber-50"
                           rowSpan={3}
                         >
-                          CHIỀU
+                          🌇 CHIỀU
                         </td>
                       )}
                       {[0, 1, 2, 3, 4].map((dayIdx) => (
-                        <td key={`cell_${periodIdx}_${dayIdx}`} className="border border-slate-300 p-1">
+                        <td key={`cell_${periodIdx}_${dayIdx}`} className="border border-[#fde68a] p-1">
                           <input
                             type="text"
                             value={timetable[periodIdx]?.[dayIdx] || ''}
                             onChange={(e) => handleTimetableChange(periodIdx, dayIdx, e.target.value)}
                             disabled={!canManage || !isTimetableLoaded}
-                            className={`w-full py-1.5 px-2 text-center text-xs font-semibold rounded outline-none transition-colors ${
+                            className={`w-full py-1.5 px-2 text-center text-xs font-semibold rounded-lg outline-none transition-colors ${
                               timetable[periodIdx]?.[dayIdx]
-                                ? 'bg-amber-50/70 text-amber-900 font-bold'
-                                : 'bg-transparent text-slate-700'
-                            } ${canManage ? 'focus:bg-amber-100/60 focus:ring-1 focus:ring-amber-400 cursor-text' : 'cursor-default'}`}
+                                ? 'bg-gradient-to-br from-amber-100 to-amber-200 text-amber-900 font-extrabold shadow-xs'
+                                : 'bg-transparent text-slate-500'
+                            } ${canManage ? 'focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 cursor-text' : 'cursor-default'}`}
                           />
                         </td>
                       ))}
@@ -2208,7 +2220,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                     onChange={(e) => setCurrentYear(e.target.value)}
                     className="text-2xl font-black text-[#1d4ed8] bg-transparent outline-none cursor-pointer"
                   >
-                    {yearsData.map((yr) => (
+                    {yearsDataForCurrentSelector.map((yr) => (
                       <option key={yr} value={yr}>
                         {yr}
                       </option>

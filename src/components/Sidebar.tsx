@@ -142,6 +142,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [activeTab, selectedYear, currentUser?.id, currentUser?.username]);
 
   const userFilteredClasses = sidebarClasses;
+  // An "Chua gan nam hoc" khoi o chon nam hoc neu tai khoan nay KHONG CON lop nao thuoc ve
+  // no nua (da gan het sang nam that) - tranh hien 1 lua chon thua gay roi sau khi da co nam that.
+  const hasOrphanYearClass = userFilteredClasses.some((c) => c.year === 'Chưa gán năm học');
+  const visibleSidebarYears = sidebarYears.filter((y) => y !== 'Chưa gán năm học' || hasOrphanYearClass);
   const classesInCurrentYear = userFilteredClasses
     .filter((c) => c.year === selectedYear)
     .sort((a, b) => {
@@ -307,7 +311,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }}
                         className="bg-transparent outline-none cursor-pointer text-[#1d4ed8] text-xs font-black"
                       >
-                        {sidebarYears.map((y) => (
+                        {visibleSidebarYears.map((y) => (
                           <option key={y} value={y}>
                             {y.replace('-', '–')}
                           </option>

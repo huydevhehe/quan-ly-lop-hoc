@@ -27,6 +27,7 @@ import { startExamSession, submitExamSession, ExamQuestion } from '../services/e
 import { listTopics, QuizTopicItem } from '../services/quizService';
 import { listResources } from '../services/resourcesService';
 import { listStudentsByClass } from '../services/studentsService';
+import { getRoomClassInfo } from '../services/classesService';
 
 interface StudentPortalProps {
   roomCode: string;
@@ -92,6 +93,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   // Lớp thật đã xác nhận qua mã phòng (dùng để lấy đúng danh sách học sinh thật của lớp)
   const [joinedClassId, setJoinedClassId] = useState<string | null>(null);
   const [rosterStudents, setRosterStudents] = useState<Student[]>([]);
+  // Ten lop that + nam hoc cua phong vua vao, de hien ro "Lop 3/2 - Nam hoc 2026-2027" thay vi
+  // chi ghi chung chung "Khoi 3" - tranh nham lan khi 1 giao vien co nhieu lop cung khoi (3/1,
+  // 3/2, 3/3...) va hoc sinh/giao vien khong biet dang xem/lam bai dung lop nao.
+  const [joinedClassInfo, setJoinedClassInfo] = useState<{ name: string; grade: number; schoolYearName?: string } | null>(null);
   const [isPreparingExam, setIsPreparingExam] = useState(false);
 
   // Selected grade in Hub (Khối 1 to 5)
@@ -172,6 +177,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       listStudentsByClass(result.classId)
         .then(setRosterStudents)
         .catch(() => setRosterStudents([]));
+      // Tải tên lớp thật + năm học để hiển thị rõ ràng (vd "Lớp 3/2 - Năm học 2026-2027")
+      getRoomClassInfo(result.classId)
+        .then(setJoinedClassInfo)
+        .catch(() => setJoinedClassInfo(null));
 
       soundManager.playFanfare();
       confetti({
@@ -739,6 +748,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   <p className="text-xs text-slate-500 font-semibold">
                     Bài thi trắc nghiệm Tin học - Khối {selectedGrade}
                   </p>
+                  {joinedClassInfo && !isFreeEntry && (
+                    <p className="text-[11px] text-sky-700 font-bold mt-0.5">
+                      🏫 Lớp {joinedClassInfo.name}
+                      {joinedClassInfo.schoolYearName ? ` · Năm học ${joinedClassInfo.schoolYearName}` : ''}
+                    </p>
+                  )}
                 </div>
               </div>
               <button

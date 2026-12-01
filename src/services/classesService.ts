@@ -31,6 +31,30 @@ function generateRoomCode(): string {
 }
 
 /**
+ * Lấy tên lớp thật + năm học của phòng học sinh (anon) vừa vào bằng mã phòng - dùng để hiển
+ * thị rõ "Lớp 3/2 - Năm học 2026-2027" thay vì chỉ ghi chung chung "Khối 3", tránh nhầm lẫn
+ * khi 1 tài khoản giáo viên có nhiều lớp cùng khối (3/1, 3/2, 3/3...).
+ */
+export async function getRoomClassInfo(
+  classId: string
+): Promise<{ name: string; grade: number; schoolYearName?: string } | null> {
+  const { data, error } = await supabase
+    .from('classes')
+    .select('name, grade, school_years (name)')
+    .eq('id', classId)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  const yearName = Array.isArray(data.school_years) ? data.school_years[0]?.name : (data.school_years as any)?.name;
+
+  return {
+    name: data.name,
+    grade: data.grade || 1,
+    schoolYearName: yearName || undefined,
+  };
+}
+
+/**
  * Lấy danh sách lớp học mà giáo viên/admin có quyền xem (RLS tại Supabase tự lọc)
  */
 export async function listMyClasses(): Promise<Classroom[]> {
