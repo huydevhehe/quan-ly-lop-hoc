@@ -419,6 +419,23 @@ export default function App() {
     }
   };
 
+  // Cho phep giao vien tu go mot ma phong tuy y (khong gioi han ky tu/do dai) thay vi chi
+  // duoc random - updateClass tu chuan hoa .trim().toUpperCase(), cot room_code la UNIQUE nen
+  // trung ma se bao loi ro rang (vd da bi lop khac dung) thay vi luu de len mat du lieu.
+  const handleSetCustomRoomCode = async (code: string) => {
+    if (!selectedClassId) return;
+    try {
+      await updateClass(selectedClassId, { roomCode: code });
+      const cls = await listMyClasses();
+      setClassrooms(cls);
+      soundManager.playStarSound();
+    } catch (err: any) {
+      alert(err.message?.includes('duplicate') || err.message?.includes('unique')
+        ? `Mã phòng "${code.trim().toUpperCase()}" đã được dùng bởi lớp khác, vui lòng chọn mã khác.`
+        : (err.message || 'Không thể đổi mã phòng, vui lòng thử lại.'));
+    }
+  };
+
   const handleRewardStudentFromPicker = (studentId: string) => {
     setStudents((prev) =>
       prev.map((s) => {
@@ -665,6 +682,7 @@ export default function App() {
         onClose={() => setIsRoomModalOpen(false)}
         roomCode={currentRoomCode}
         onRegenerateCode={handleRegenerateRoomCode}
+        onSetCustomCode={handleSetCustomRoomCode}
         teacherName={teacherName}
       />
 

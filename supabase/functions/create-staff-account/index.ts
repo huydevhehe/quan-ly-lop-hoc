@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
 
     // 3. Đọc dữ liệu body
     const body = await req.json();
-    const { email, password, fullName, role = "teacher", schoolId } = body;
+    const { email, password, fullName, role = "teacher", schoolId, roomCode } = body;
 
     if (!email || !password || !fullName) {
       return new Response(
@@ -108,28 +108,50 @@ Deno.serve(async (req: Request) => {
     }
 
     // 6. Giáo viên mới luôn có sẵn 1 mã phòng học ngay (không cần tự bấm tạo lớp lần đầu).
-    // Dùng service_role nên không bị ảnh hưởng bởi RLS; thử tối đa 3 lần nếu trùng mã ngẫu nhiên.
+    // Dùng service_role nên không bị ảnh hưởng bởi RLS. Admin có thể tự nhập mã phòng tuỳ ý
+    // (không giới hạn ký tự/độ dài, chữ số gì cũng được) ngay lúc tạo tài khoản; nếu để trống
+    // thì random như cũ, thử tối đa 3 lần nếu trùng mã ngẫu nhiên.
+    let roomCodeError: string | null = null;
     if (role === "teacher") {
+      const customCode = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : "";
       const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       const generateRoomCode = () =>
         Array.from({ length: 6 }, () => ROOM_CODE_CHARS[Math.floor(Math.random() * ROOM_CODE_CHARS.length)]).join("");
 
-      for (let attempt = 0; attempt < 3; attempt++) {
+      if (customCode) {
+        // Admin tự chọn mã cụ thể - khong tu doi sang ma khac neu trung, phai bao loi ro rang.
         const { error: classError } = await adminClient.from("classes").insert({
           name: "Phòng chung",
           grade: 1,
-          room_code: generateRoomCode(),
+          room_code: customCode,
           school_id: schoolId || null,
           created_by: newUserData.user.id,
           is_open: true,
         });
-        if (!classError) break;
-        if (classError.code !== "23505") break; // lỗi khác trùng mã thì không thử lại nữa
+        if (classError) {
+          roomCodeError =
+            classError.code === "23505"
+              ? `Mã phòng "${customCode}" đã được lớp khác dùng, vui lòng chọn mã khác (tài khoản vẫn đã được tạo thành công).`
+              : `Không thể tạo mã phòng: ${classError.message} (tài khoản vẫn đã được tạo thành công).`;
+        }
+      } else {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const { error: classError } = await adminClient.from("classes").insert({
+            name: "Phòng chung",
+            grade: 1,
+            room_code: generateRoomCode(),
+            school_id: schoolId || null,
+            created_by: newUserData.user.id,
+            is_open: true,
+          });
+          if (!classError) break;
+          if (classError.code !== "23505") break; // lỗi khác trùng mã thì không thử lại nữa
+        }
       }
     }
 
     return new Response(
-      JSON.stringify({ userId: newUserData.user.id }),
+      JSON.stringify({ userId: newUserData.user.id, roomCodeError }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {

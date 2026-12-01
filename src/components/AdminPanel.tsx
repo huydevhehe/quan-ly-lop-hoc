@@ -132,6 +132,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newFullName, setNewFullName] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('teacher');
   const [newSchoolId, setNewSchoolId] = useState('');
+  const [newRoomCode, setNewRoomCode] = useState('');
 
   useEffect(() => {
     if (!newSchoolId && schools.length > 0) {
@@ -270,7 +271,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       pwd,
       newFullName.trim(),
       newRole === 'admin' ? 'admin' : 'teacher',
-      newRole === 'teacher' ? newSchoolId || undefined : undefined
+      newRole === 'teacher' ? newSchoolId || undefined : undefined,
+      newRole === 'teacher' ? newRoomCode.trim() || undefined : undefined
     );
 
     if ('error' in result) {
@@ -283,7 +285,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNewUsername('');
     setNewFullName('');
     setNewPassword('123456');
+    setNewRoomCode('');
     soundManager.playStarSound();
+    if (result.roomCodeError) {
+      alert(result.roomCodeError);
+    }
   };
 
 
@@ -920,6 +926,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </select>
                   <p className="text-[11px] text-slate-500 mt-1">
                     Giáo viên chỉ thấy lớp/học sinh của trường này. Tạo trường mới ở thẻ "Quản lý trường".
+                  </p>
+                </div>
+              )}
+
+              {newRole === 'teacher' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Mã phòng học (tuỳ chọn)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Để trống sẽ tự tạo mã ngẫu nhiên, hoặc tự nhập mã tuỳ ý (không giới hạn ký tự/số)"
+                    value={newRoomCode}
+                    onChange={(e) => setNewRoomCode(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl font-mono focus:outline-hidden focus:border-[#60a5fa]"
+                  />
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Giáo viên sẽ có sẵn 1 "Phòng chung" dùng mã này ngay từ lúc tạo tài khoản, có thể đổi lại sau trong mục Mã phòng học.
                   </p>
                 </div>
               )}

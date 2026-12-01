@@ -93,11 +93,12 @@ export const adminService = {
     password: string,
     fullName: string,
     role: 'admin' | 'teacher' = 'teacher',
-    schoolId?: string
-  ): Promise<{ userId: string } | { error: string }> {
-    const attempt = async (): Promise<{ userId: string } | { error: string }> => {
+    schoolId?: string,
+    roomCode?: string
+  ): Promise<{ userId: string; roomCodeError?: string } | { error: string }> {
+    const attempt = async (): Promise<{ userId: string; roomCodeError?: string } | { error: string }> => {
       const { data, error } = await supabase.functions.invoke('create-staff-account', {
-        body: { email, password, fullName, role, schoolId },
+        body: { email, password, fullName, role, schoolId, roomCode },
       });
 
       if (error) {
@@ -122,7 +123,7 @@ export const adminService = {
         return { error: data.error };
       }
 
-      return { userId: data?.userId || '' };
+      return { userId: data?.userId || '', roomCodeError: data?.roomCodeError || undefined };
     };
 
     const result = await attempt();

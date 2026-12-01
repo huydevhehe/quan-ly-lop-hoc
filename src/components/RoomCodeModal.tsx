@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { X, Copy, Check, RefreshCw, Share2, Users, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, Copy, Check, RefreshCw, Share2, Users, ShieldCheck, Pencil } from 'lucide-react';
 
 interface RoomCodeModalProps {
   isOpen: boolean;
   onClose: () => void;
   roomCode: string;
   onRegenerateCode: () => void;
+  onSetCustomCode?: (code: string) => Promise<void> | void;
   teacherName: string;
 }
 
@@ -14,12 +15,37 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
   onClose,
   roomCode,
   onRegenerateCode,
+  onSetCustomCode,
   teacherName,
 }) => {
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [customValue, setCustomValue] = useState(roomCode);
+  const [isSavingCustom, setIsSavingCustom] = useState(false);
+
+  // Dong bo lai gia tri o o nhap moi khi mo modal / ma phong thuc te thay doi (vd sau khi luu xong)
+  useEffect(() => {
+    setCustomValue(roomCode);
+  }, [roomCode, isOpen]);
 
   if (!isOpen) return null;
+
+  const handleSaveCustomCode = async () => {
+    const trimmed = customValue.trim();
+    if (!trimmed) {
+      alert('Vui lòng nhập mã phòng, không được để trống.');
+      return;
+    }
+    if (!onSetCustomCode) return;
+    setIsSavingCustom(true);
+    try {
+      await onSetCustomCode(trimmed);
+      setIsEditing(false);
+    } finally {
+      setIsSavingCustom(false);
+    }
+  };
 
   const joinUrl = `${window.location.origin}/join?code=${roomCode}`;
 
@@ -135,6 +161,50 @@ export const RoomCodeModal: React.FC<RoomCodeModalProps> = ({
               <RefreshCw className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180" />
               Tạo mã phòng học ngẫu nhiên mới
             </button>
+
+            {onSetCustomCode && !isEditing && (
+              <button
+                onClick={() => {
+                  setCustomValue(roomCode);
+                  setIsEditing(true);
+                }}
+                className="group w-full py-2 px-4 bg-white hover:bg-[#eaf2ff] text-[#1d4ed8] border-2 border-[#bfdbfe] hover:border-[#60a5fa] rounded-2xl text-xs font-bold transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                Tự nhập mã phòng theo ý muốn
+              </button>
+            )}
+
+            {onSetCustomCode && isEditing && (
+              <div className="p-3 bg-[#eaf2ff] border-2 border-[#bfdbfe] rounded-2xl space-y-2 text-left">
+                <label className="block text-[11px] font-bold text-[#1d4ed8]">
+                  Nhập mã phòng mới (chữ, số tuỳ ý, không giới hạn độ dài)
+                </label>
+                <input
+                  type="text"
+                  value={customValue}
+                  onChange={(e) => setCustomValue(e.target.value)}
+                  placeholder="Ví dụ: LOP4A hoặc 123abc..."
+                  className="w-full px-3 py-2 text-sm font-mono font-bold border-2 border-[#bfdbfe] rounded-xl focus:outline-hidden focus:border-[#2563eb]"
+                  autoFocus
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleSaveCustomCode}
+                    disabled={isSavingCustom}
+                    className="flex-1 py-2 bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8] text-white rounded-xl text-xs font-extrabold disabled:opacity-50"
+                  >
+                    {isSavingCustom ? 'Đang lưu...' : 'Lưu mã này'}
+                  </button>
+                  <button
+                    onClick={() => setIsEditing(false)}
+                    className="px-3 py-2 bg-white border-2 border-[#bfdbfe] text-slate-600 rounded-xl text-xs font-bold"
+                  >
+                    Huỷ
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-center gap-2 text-xs text-[#047857] font-bold bg-gradient-to-r from-[#d1fae5] to-[#eafff4] border-2 border-[#a7f3d0] py-2 px-3 rounded-2xl">
