@@ -19,17 +19,27 @@ export async function listSchoolYears(): Promise<SchoolYearItem[]> {
     throw new Error(`Lỗi khi lấy danh sách năm học: ${error.message}`);
   }
 
-  return (data || []).map((y: any) => ({
-    id: y.id,
-    name: y.name,
-    isActive: Boolean(y.is_active),
-  }));
+  return (data || [])
+    // "Chưa gán năm học" là nhãn MẶC ĐỊNH ở client cho lớp chưa có school_year_id (xem
+    // classesService.ts) - không phải năm học thật. Một vài tài khoản (do bấm nhầm trước
+    // đây) lại có 1 dòng THẬT trong bảng school_years trùng tên này, khiến app tưởng tài
+    // khoản đã có "năm học thật" trong khi thực chất đó vẫn là nhãn rác. Lọc bỏ ở đây để
+    // mọi nơi gọi listSchoolYears() đều không bị nhầm.
+    .filter((y: any) => y.name?.trim() !== 'Chưa gán năm học')
+    .map((y: any) => ({
+      id: y.id,
+      name: y.name,
+      isActive: Boolean(y.is_active),
+    }));
 }
 
 /**
  * Tạo mới một năm học (chỉ Quản trị viên được tạo theo luật RLS)
  */
 export async function createSchoolYear(name: string): Promise<SchoolYearItem> {
+  if (name.trim() === 'Chưa gán năm học') {
+    throw new Error('"Chưa gán năm học" là nhãn hệ thống dùng riêng, không thể đặt làm tên năm học thật.');
+  }
   const { data, error } = await supabase
     .from('school_years')
     .insert({ name: name.trim() })

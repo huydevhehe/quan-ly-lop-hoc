@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
   BookOpen,
@@ -22,7 +22,7 @@ import {
   DatabaseBackup,
 } from 'lucide-react';
 import { ActiveTab, StudentPermissions, UserAccount } from '../types';
-import { listMyClasses } from '../services/classesService';
+import { listMyClasses, updateClass } from '../services/classesService';
 import { listSchoolYears } from '../services/schoolYearsService';
 
 // Mau sac vui nhon x2 theo tung muc dieu huong, dong bo voi THEME cua HomeDashboard.tsx:
@@ -103,6 +103,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Read years & classes from local storage to keep sidebar updated dynamically
   const [sidebarYears, setSidebarYears] = useState<string[]>(['2026-2027', '2025-2026']);
   const [sidebarClasses, setSidebarClasses] = useState<Array<{ id: string; year: string; name: string; grade: string }>>([]);
+  // True khi tai khoan nay DA TUNG tao >=1 nam hoc that tren server (bang school_years) - dung
+  // de quyet dinh an "Chua gan nam hoc" (xem hasRealSchoolYear ben duoi), KHAC voi sidebarYears
+  // vi sidebarYears co gia tri mac dinh gia luc chua tai xong, de hasRealSchoolYear bi sai.
+  const [hasServerYear, setHasServerYear] = useState(false);
+
+  // Tranh goi updateClass lap lai nhieu lan (useEffect nay chay lai moi khi doi tab/nam hoc)
+  const autoAssignedOrphanRef = useRef(false);
 
   useEffect(() => {
     const updateSidebarData = () => {
@@ -110,7 +117,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
         listMyClasses(),
         listSchoolYears().catch(() => []),
       ])
-        .then(([classes, schoolYears]) => {
+        .then(async ([classes, schoolYears]) => {
+          const serverYears = (schoolYears || []).map((y) => y.name);
+          setHasServerYear(serverYears.length > 0);
+          // Tu dong gan cac lop "mo coi" (chua co nam hoc that) vao nam hoc THAT dang active,
+          // ngay khi tai khoan da tung tao >=1 nam hoc that - theo dung yeu cau: "Chua gan nam
+          // hoc" chi duoc hien khi acc CHUA TUNG tao nam hoc nao; da tao roi thi phai tu dong
+          // gan het vao roi an muc nay di, khong de giao vien thay 1 lua chon thua gay roi mat.
+          const orphanClasses = classes.filter((c) => !c.academicYear || c.academicYear === 'Chưa gán năm học');
+          if (serverYears.length > 0 && orphanClasses.length > 0 && !autoAssignedOrphanRef.current) {
+            autoAssignedOrphanRef.current = true;
+            const activeYear = schoolYears.find((y) => y.isActive) || schoolYears[0];
+            try {
+              await Promise.all(orphanClasses.map((c) => updateClass(c.id, { schoolYearId: activeYear.id })));
+              updateSidebarData();
+              return;
+            } catch {
+              autoAssignedOrphanRef.current = false;
+            }
+          }
+
           const mapped = classes.map((c) => ({
             id: c.id,
             year: c.academicYear || '2026-2027',
@@ -119,7 +145,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }));
           setSidebarClasses(mapped);
           const classYears = mapped.map((c) => c.year);
-          const serverYears = (schoolYears || []).map((y) => y.name);
           const years = Array.from(new Set([...classYears, ...serverYears]));
           if (years.length > 0) {
             setSidebarYears(years);
@@ -142,10 +167,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [activeTab, selectedYear, currentUser?.id, currentUser?.username]);
 
   const userFilteredClasses = sidebarClasses;
-  // An "Chua gan nam hoc" khoi o chon nam hoc neu tai khoan nay KHONG CON lop nao thuoc ve
-  // no nua (da gan het sang nam that) - tranh hien 1 lua chon thua gay roi sau khi da co nam that.
-  const hasOrphanYearClass = userFilteredClasses.some((c) => c.year === 'Chưa gán năm học');
-  const visibleSidebarYears = sidebarYears.filter((y) => y !== 'Chưa gán năm học' || hasOrphanYearClass);
+  // "Chua gan nam hoc" CHI hien trong o chon nam hoc khi tai khoan nay CHUA TUNG tao nam hoc
+  // that nao - da tao >=1 nam hoc that thi an muc nay di luon (lop mo coi da duoc useEffect o
+  // tren tu dong gan vao nam hoc that roi, khong con can giu lai lua chon nay nua).
+  const visibleSidebarYears = sidebarYears.filter((y) => y !== 'Chưa gán năm học' || !hasServerYear);
   const classesInCurrentYear = userFilteredClasses
     .filter((c) => c.year === selectedYear)
     .sort((a, b) => {

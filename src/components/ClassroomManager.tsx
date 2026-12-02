@@ -393,6 +393,26 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     fetchClasses();
   }, [currentUser?.id]);
 
+  // Tu dong gan cac lop "mo coi" (chua co nam hoc that) vao nam hoc THAT dang chon, ngay khi
+  // acc da tung tao >=1 nam hoc that - theo dung yeu cau: "Chua gan nam hoc" chi duoc hien
+  // trong o chon khi acc CHUA TUNG tao nam hoc nao; da tao roi thi phai tu dong gan het vao
+  // roi an muc nay di, khong de giao vien thay 1 lua chon thua gay roi mat.
+  const autoAssignedOrphanRef = useRef(false);
+  useEffect(() => {
+    const realYearIds = Object.values(yearNameToId);
+    if (realYearIds.length === 0) return;
+    const orphanClasses = classesData.filter((c) => c.year === 'Chưa gán năm học');
+    if (orphanClasses.length === 0 || autoAssignedOrphanRef.current) return;
+    autoAssignedOrphanRef.current = true;
+    const targetYearId = yearNameToId[currentYear] || realYearIds[0];
+    Promise.all(orphanClasses.map((c) => updateClass(c.id, { schoolYearId: targetYearId })))
+      .then(() => fetchClasses())
+      .catch((err: any) => {
+        autoAssignedOrphanRef.current = false;
+        console.error('Lỗi tự gán năm học cho lớp mồ côi:', err);
+      });
+  }, [classesData, yearNameToId, currentYear]);
+
   useEffect(() => {
     if (currentClassId) {
       fetchStudents(currentClassId);
@@ -786,12 +806,12 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     return Array.from(map.values());
   }, [visibleClasses, currentYear]);
 
-  // Danh sach nam hoc hien o o chon "NAM HOC HIEN TAI": an "Chua gan nam hoc" di neu tai
-  // khoan nay KHONG CON lop nao thuoc ve no nua (da gan het sang nam that) - tranh giao vien
-  // da gan nam that roi van con thay 1 lua chon thua "Chua gan nam hoc" gay roi mat.
-  const hasOrphanYearClass = visibleClasses.some((c: ClassItem) => c.year === 'Chưa gán năm học');
+  // Danh sach nam hoc hien o o chon "NAM HOC HIEN TAI": "Chua gan nam hoc" CHI hien khi tai
+  // khoan nay CHUA TUNG tao nam hoc that nao (yearNameToId rong) - da tao >=1 nam hoc that thi
+  // an muc nay di luon (lop mo coi da duoc useEffect o tren tu dong gan vao nam hoc that roi).
+  const hasRealSchoolYear = Object.keys(yearNameToId).length > 0;
   const yearsDataForCurrentSelector = yearsData.filter(
-    (y) => y !== 'Chưa gán năm học' || hasOrphanYearClass
+    (y) => y !== 'Chưa gán năm học' || !hasRealSchoolYear
   );
 
   // Danh sách lớp trong năm học
