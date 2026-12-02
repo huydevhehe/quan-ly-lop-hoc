@@ -638,6 +638,10 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   // Import Excel modal state & ref
   const [showImportExcelModal, setShowImportExcelModal] = useState(false);
   const [isExportingComments, setIsExportingComments] = useState(false);
+  // Popup xac nhan truoc khi xuat "Xuat danh gia" - chi de HIEN THI ro Lop/Nam hoc/Tuan dang
+  // sap xuat cho giao vien kiem lai, KHONG cho doi sang nam hoc khac (1 lop chi thuoc dung 1
+  // nam hoc duy nhat trong DB), tranh truong hop xuat nham ma khong de y dang o nam nao.
+  const [showExportEvalConfirm, setShowExportEvalConfirm] = useState(false);
   const excelFileInputRef = useRef<HTMLInputElement>(null);
 
   // Random picker modal state
@@ -2887,7 +2891,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
 
                   <button
                     type="button"
-                    onClick={handleExportStudentCommentsExcel}
+                    onClick={() => setShowExportEvalConfirm(true)}
                     disabled={isExportingComments}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-bold transition flex items-center gap-1.5 text-xs shadow-2xs whitespace-nowrap cursor-pointer active:scale-95 disabled:opacity-60 disabled:cursor-wait"
                   >
@@ -3431,6 +3435,42 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                 className="px-5 py-2 bg-[#0070f3] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs"
               >
                 Thêm năm học
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* MODAL: XÁC NHẬN NĂM HỌC TRƯỚC KHI "XUẤT ĐÁNH GIÁ" */}
+      {/* ======================================================== */}
+      {showExportEvalConfirm && (
+        <div className="fixed inset-0 bg-black/50 z-[100] flex justify-center items-center px-4 backdrop-blur-xs">
+          <div className="bg-white rounded-[1.5rem] shadow-2xl w-full max-w-sm p-6 animate-fadeIn">
+            <h3 className="text-lg font-bold text-slate-900 mb-3">Xác nhận trước khi xuất</h3>
+            <p className="text-sm text-slate-600 mb-5">
+              Sắp xuất đánh giá cho lớp <span className="font-bold text-slate-900">{currentClass?.name || ''}</span> -
+              Năm học <span className="font-bold text-slate-900">{currentYear || ''}</span> -
+              Tuần 1 đến <span className="font-bold text-slate-900">{Math.max(1, currentWeek || 1)}</span>.
+              File Excel chỉ chứa dữ liệu của đúng năm học này.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowExportEvalConfirm(false)}
+                className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExportEvalConfirm(false);
+                  handleExportStudentCommentsExcel();
+                }}
+                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs"
+              >
+                Xác nhận xuất
               </button>
             </div>
           </div>
