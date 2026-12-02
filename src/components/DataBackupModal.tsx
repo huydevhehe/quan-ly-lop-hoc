@@ -269,6 +269,10 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
+  // File sao lưu da chon nhung CHUA xac nhan khoi phuc - hien bang xem truoc (so lop/hoc sinh/
+  // diem...) de giao vien biet chinh xac sap nap gi vao truoc khi bam xac nhan, tranh khoi phuc
+  // nham file cu/sai ma khong hay biet.
+  const [pendingRestore, setPendingRestore] = useState<{ payload: BackupPayload; fileName: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -331,12 +335,13 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
     }
   };
 
+  // Chi doc + validate file, CHUA ghi gi len Supabase - mo bang xem truoc de giao vien xac nhan.
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = async (event) => {
+    reader.onload = (event) => {
       try {
         const content = event.target?.result as string;
         const parsed = JSON.parse(content);
@@ -349,31 +354,44 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
           return;
         }
 
-        setIsRestoring(true);
-        const result = await restoreFromBackupPayload(parsed as BackupPayload);
-        await loadCurrentStats();
-        const hasFailures = result.failedClasses.length > 0;
-        if (!hasFailures) {
-          soundManager.playFanfare();
-          confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
-        }
-        setToastMessage({
-          text: hasFailures
-            ? `Khôi phục xong nhưng có lỗi: ${result.restoredClasses} lớp mới, ${result.skippedClasses} lớp đã có sẵn (bỏ qua), ${result.failedClasses.length} lớp LỖI chưa khôi phục được (${result.failedClasses.join(', ')}) - vui lòng thử khôi phục lại file này.`
-            : `Khôi phục xong: ${result.restoredClasses} lớp mới được tạo, ${result.skippedClasses} lớp đã có sẵn (bỏ qua để tránh trùng lặp, chỉ cập nhật điểm/điểm danh).`,
-          type: hasFailures ? 'error' : 'success',
-        });
+        setPendingRestore({ payload: parsed as BackupPayload, fileName: file.name });
       } catch (err: any) {
         setToastMessage({
-          text: `Lỗi khi khôi phục: ${err?.message || err}`,
+          text: `File không đọc được (không phải JSON hợp lệ): ${err?.message || err}`,
           type: 'error',
         });
-      } finally {
-        setIsRestoring(false);
       }
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!pendingRestore) return;
+    setIsRestoring(true);
+    try {
+      const result = await restoreFromBackupPayload(pendingRestore.payload);
+      await loadCurrentStats();
+      const hasFailures = result.failedClasses.length > 0;
+      if (!hasFailures) {
+        soundManager.playFanfare();
+        confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
+      }
+      setToastMessage({
+        text: hasFailures
+          ? `Khôi phục xong nhưng có lỗi: ${result.restoredClasses} lớp mới, ${result.skippedClasses} lớp đã có sẵn (bỏ qua), ${result.failedClasses.length} lớp LỖI chưa khôi phục được (${result.failedClasses.join(', ')}) - vui lòng thử khôi phục lại file này.`
+          : `Khôi phục xong: ${result.restoredClasses} lớp mới được tạo, ${result.skippedClasses} lớp đã có sẵn (bỏ qua để tránh trùng lặp, chỉ cập nhật điểm/điểm danh).`,
+        type: hasFailures ? 'error' : 'success',
+      });
+    } catch (err: any) {
+      setToastMessage({
+        text: `Lỗi khi khôi phục: ${err?.message || err}`,
+        type: 'error',
+      });
+    } finally {
+      setIsRestoring(false);
+      setPendingRestore(null);
+    }
   };
 
   return (
@@ -506,6 +524,73 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
             </button>
           </div>
         </div>
+
+        {/* Bảng xem trước file sao lưu trước khi xác nhận khôi phục */}
+        {pendingRestore && (() => {
+          const p = pendingRestore.payload;
+          const totalStudents = p.classes.reduce((n, c) => n + c.students.length, 0);
+          const totalScores = p.classes.reduce((n, c) => n + c.scores.length, 0);
+          const totalAttendance = p.classes.reduce((n, c) => n + c.attendance.length, 0);
+          const totalEvaluations = p.classes.reduce((n, c) => n + c.evaluations.length, 0);
+          return (
+            <div className="relative p-4 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 space-y-3">
+              <h4 className="text-sm font-extrabold text-amber-800 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                Xem trước trước khi khôi phục: {pendingRestore.fileName}
+              </h4>
+              <p className="text-xs text-slate-600">
+                Xuất lúc: {p.exportedAt ? new Date(p.exportedAt).toLocaleString('vi-VN') : 'Không rõ'}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="bg-white rounded-xl border border-amber-200 p-2 text-center">
+                  <p className="text-base font-black text-amber-700">{p.classes.length}</p>
+                  <p className="text-[10px] text-slate-500 font-semibold">Lớp</p>
+                </div>
+                <div className="bg-white rounded-xl border border-amber-200 p-2 text-center">
+                  <p className="text-base font-black text-amber-700">{totalStudents}</p>
+                  <p className="text-[10px] text-slate-500 font-semibold">Học sinh</p>
+                </div>
+                <div className="bg-white rounded-xl border border-amber-200 p-2 text-center">
+                  <p className="text-base font-black text-amber-700">{totalScores}</p>
+                  <p className="text-[10px] text-slate-500 font-semibold">Dòng điểm</p>
+                </div>
+                <div className="bg-white rounded-xl border border-amber-200 p-2 text-center">
+                  <p className="text-base font-black text-amber-700">{totalAttendance + totalEvaluations}</p>
+                  <p className="text-[10px] text-slate-500 font-semibold">Điểm danh/Đánh giá</p>
+                </div>
+              </div>
+              <div className="max-h-28 overflow-y-auto bg-white rounded-xl border border-amber-200 p-2 text-[11px] text-slate-600 space-y-0.5">
+                {p.classes.map((c, i) => (
+                  <div key={i} className="flex justify-between">
+                    <span className="font-bold">{c.name} (Khối {c.grade})</span>
+                    <span>{c.students.length} học sinh</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-amber-700 font-semibold">
+                ⚠️ Lớp đã có sẵn (trùng mã phòng) sẽ được GIỮ NGUYÊN, chỉ cập nhật điểm/điểm danh/đánh giá; học sinh đã có sẵn (trùng mã HS) cũng được giữ nguyên, không ghi đè.
+              </p>
+              <div className="flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setPendingRestore(null)}
+                  disabled={isRestoring}
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-white rounded-xl transition-colors disabled:opacity-50"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRestore}
+                  disabled={isRestoring}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-extrabold disabled:opacity-50"
+                >
+                  {isRestoring ? 'Đang khôi phục...' : '✅ Xác nhận khôi phục'}
+                </button>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Action 2: Đám mây Supabase */}
         <div className="relative p-4 rounded-3xl border-2 border-[#a7f3d0] bg-gradient-to-br from-[#d1fae5] to-[#eafff4] space-y-3 overflow-hidden">

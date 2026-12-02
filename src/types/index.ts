@@ -2,7 +2,7 @@ export interface Student {
   id: string;
   code: string;
   name: string;
-  gender: 'Nam' | 'Nữ';
+  gender: 'Nam' | 'Nữ' | '';
   dob: string;
   avatar: string;
   classId: string;

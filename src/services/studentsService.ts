@@ -28,7 +28,10 @@ export async function listStudentsByClass(classId: string): Promise<Student[]> {
     classId: s.class_id,
     code: s.student_code,
     name: s.full_name,
-    gender: (s.gender as 'Nam' | 'Nữ') || 'Nam',
+    // KHONG fabricate gioi tinh "Nam" gia dinh khi chua nhap - cung 1 loi y het dob ben duoi:
+    // hoc sinh CHUA CO gioi tinh that thi de trong ('') de giao vien biet con thieu, tranh viec
+    // sao luu/xuat Excel lai vo tinh ghi "Nam" bia dat vao nhu la du lieu that.
+    gender: (s.gender as 'Nam' | 'Nữ') || '',
     // KHONG fabricate ngay sinh gia dinh - hoc sinh chua co ngay sinh that thi de trong, tranh
     // hien thi 1 ngay bia dat khien giao vien tuong day la du lieu that (xem upsertStudents).
     dob: s.dob || '',
@@ -83,7 +86,7 @@ export async function upsertStudents(classId: string, students: StudentInput[]):
       classId: s.class_id,
       code: s.student_code,
       name: s.full_name,
-      gender: (s.gender as 'Nam' | 'Nữ') || 'Nam',
+      gender: (s.gender as 'Nam' | 'Nữ') || '',
       dob: s.dob || '',
       avatar: s.avatar || '',
       attendance: 'present' as const,

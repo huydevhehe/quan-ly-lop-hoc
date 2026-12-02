@@ -1188,7 +1188,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     const nextIdx = classStudents.length + 1;
     setStudentFormCode(`HS${nextIdx < 10 ? '0' + nextIdx : nextIdx}`);
     setStudentFormDob('');
-    setStudentFormGender('Nam');
+    setStudentFormGender('');
     setStudentFormNote('');
     setShowStudentModal(true);
   };
@@ -1211,7 +1211,7 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
         {
           code: studentFormCode.trim(),
           name: studentFormName.trim(),
-          gender: (studentFormGender as 'Nam' | 'Nữ') || 'Nam',
+          gender: (studentFormGender as 'Nam' | 'Nữ') || undefined,
           dob: studentFormDob || undefined,
         },
       ]);
@@ -1894,7 +1894,9 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
           newStudents.map((s) => ({
             code: s.code,
             name: s.name,
-            gender: (s.gender as 'Nam' | 'Nữ') || 'Nam',
+            // KHONG bia gioi tinh "Nam" khi file khong doc duoc cot Gioi tinh - cung loi y het
+            // dob o tren, de trong that su thay vi ghi nham 1 gioi tinh khong co that vao DB.
+            gender: (s.gender as 'Nam' | 'Nữ') || undefined,
             dob: s.dob || undefined,
             notes: s.note,
           }))
