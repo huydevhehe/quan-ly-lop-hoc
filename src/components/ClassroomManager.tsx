@@ -40,7 +40,7 @@ import {
   saveWeekEvaluation,
   deleteWeekEvaluation,
 } from '../services/attendanceService';
-import { getClassScores, saveScore, saveBulkScores } from '../services/scoresService';
+import { getClassScores, saveBulkScores } from '../services/scoresService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getMyTimetable, saveMyTimetable, deleteMyTimetable } from '../services/timetableService';
 import { registerUnsavedGuard } from '../utils/unsavedGuard';
@@ -619,11 +619,6 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
   const [showImportExcelModal, setShowImportExcelModal] = useState(false);
   const [isExportingComments, setIsExportingComments] = useState(false);
   const excelFileInputRef = useRef<HTMLInputElement>(null);
-  // Debounce lưu điểm theo từng học sinh+học kỳ: mỗi lần gõ phím đều gọi saveScore ngay lập
-  // tức (không chờ) nên 2 request của 2 ký tự gõ liên tiếp chạy đua nhau trên mạng, request
-  // của ký tự gõ dở có thể về sau và đè mất giá trị gõ xong cuối cùng. Debounce lại để chỉ gửi
-  // đúng 1 request sau khi ngừng gõ ~600ms, tránh làm sai điểm đã lưu.
-  const gradeSaveTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   // Random picker modal state
   const [isLocalRandomPickerOpen, setIsLocalRandomPickerOpen] = useState(false);
@@ -1364,23 +1359,11 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
       ...(keyCode ? { [keyCode]: updated } : {}),
     }));
 
-    if (stId) {
-      const ltNum = ltStr !== '' && !isNaN(parseFloat(ltStr)) ? parseFloat(ltStr) : null;
-      const thNum = thStr !== '' && !isNaN(parseFloat(thStr)) ? parseFloat(thStr) : null;
-      if (ltNum !== null || thNum !== null) {
-        const semParam = currentTerm === 'hk1' ? 'hk1' : 'ca_nam';
-        const timerKey = `${stId}_${semParam}`;
-        if (gradeSaveTimersRef.current[timerKey]) {
-          clearTimeout(gradeSaveTimersRef.current[timerKey]);
-        }
-        gradeSaveTimersRef.current[timerKey] = setTimeout(() => {
-          delete gradeSaveTimersRef.current[timerKey];
-          saveScore(stId, semParam, ltNum, thNum).catch((err) =>
-            alert(err.message || 'Không thể lưu điểm, vui lòng thử lại.')
-          );
-        }, 600);
-      }
-    }
+    // KHONG tu dong luu len server khi go - chi cap nhat state tai cho. Truoc day co debounce
+    // tu goi saveScore() sau 600ms ngung go, khien du lieu da duoc luu that du giao vien CHUA
+    // tung bam nut "Luu diem" - dan den canh bao "chua luu, roi se mat du lieu" khi chuyen tab
+    // hien ra nhung thuc ra no van da luu roi (gay hieu lam nguoc lai). Gio CHI handleSaveAllGrades
+    // (bam nut "Luu diem") moi thuc su ghi len server, dung nhu yeu cau.
   };
 
   const handleSaveAllGrades = async () => {
