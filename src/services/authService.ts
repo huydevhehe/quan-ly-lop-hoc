@@ -3,6 +3,17 @@ import { UserAccount } from '../types';
 
 export type AuthResult = { profile: UserAccount } | { error: string };
 export type StudentJoinResult = { classId: string } | { error: string };
+export interface RoomClassOption {
+  id: string;
+  name: string;
+  grade: number;
+}
+export type RoomClassListResult = { classes: RoomClassOption[] } | { error: string };
+
+export const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function generateRandomRoomCode(): string {
+  return Array.from({ length: 6 }, () => ROOM_CODE_CHARS[Math.floor(Math.random() * ROOM_CODE_CHARS.length)]).join('');
+}
 
 export const AUTO_EMAIL_SUFFIX = '@qllh.edu.vn';
 
@@ -88,12 +99,32 @@ export async function signInStaff(usernameOrEmail: string, password: string): Pr
 }
 
 /**
- * Học sinh đăng nhập ẩn danh và tham gia lớp học thông qua mã phòng (roomCode)
+ * Tra cứu danh sách lớp của 1 tài khoản giáo viên theo MÃ PHÒNG CHUNG của tài khoản đó
+ * (không cần đăng nhập ẩn danh trước - chỉ đọc, không tạo phiên). Học sinh sẽ tự bấm chọn
+ * đúng lớp mình trong danh sách này ở bước sau (xem joinClassByRoomCode).
  */
-export async function signInStudentWithRoomCode(
-  roomCode: string,
-  _studentDisplayName?: string
-): Promise<StudentJoinResult> {
+export async function listClassesByRoomCode(roomCode: string): Promise<RoomClassListResult> {
+  const normalizedCode = roomCode.trim().toUpperCase();
+  const { data, error } = await supabase.rpc('list_classes_by_room_code', {
+    p_room_code: normalizedCode,
+  });
+
+  if (error) {
+    return { error: 'Lỗi khi tra cứu mã phòng' };
+  }
+  if (!data || data.length === 0) {
+    return { error: 'Mã phòng không đúng' };
+  }
+
+  return { classes: (data as any[]).map((c) => ({ id: c.id, name: c.name, grade: c.grade })) };
+}
+
+/**
+ * Học sinh đăng nhập ẩn danh và tham gia ĐÚNG 1 lớp cụ thể đã chọn từ danh sách
+ * (trả về bởi listClassesByRoomCode), vẫn phải xác thực lại bằng mã phòng chung thật của
+ * tài khoản để tránh client tự đoán 1 classId không thuộc đúng giáo viên của mã đó.
+ */
+export async function joinClassByRoomCode(roomCode: string, classId: string): Promise<StudentJoinResult> {
   const normalizedCode = roomCode.trim().toUpperCase();
 
   // Đăng nhập Anonymous Auth
@@ -103,32 +134,73 @@ export async function signInStudentWithRoomCode(
     return { error: 'Không thể tạo phiên đăng nhập ẩn danh cho học sinh' };
   }
 
-  // Tra cứu xem có lớp nào khớp với room_code không. Dùng RPC SECURITY DEFINER
-  // (find_class_id_by_room_code) thay vì SELECT thẳng vào bảng classes, vì RLS
-  // "classes_anon_select" chỉ cho phép xem lớp SAU KHI đã có room_sessions —
-  // ở bước tra cứu này thì chưa có, nên SELECT trực tiếp sẽ luôn bị chặn.
-  const { data: classId, error: classError } = await supabase.rpc('find_class_id_by_room_code', {
+  const { data: joinedClassId, error: joinError } = await supabase.rpc('join_class_via_room_code', {
     p_room_code: normalizedCode,
+    p_class_id: classId,
   });
 
-  if (classError || !classId) {
-    // Không tìm thấy phòng -> Hủy phiên anon vừa tạo để tránh rác
+  if (joinError || !joinedClassId) {
     await supabase.auth.signOut();
-    return { error: 'Mã phòng không đúng' };
+    return { error: 'Mã phòng hoặc lớp không hợp lệ' };
   }
 
-  // Lưu phiên vào bảng room_sessions
-  const { error: sessionError } = await supabase.from('room_sessions').insert({
-    auth_uid: authData.user.id,
-    class_id: classId,
-  });
+  return { classId: joinedClassId };
+}
 
-  if (sessionError) {
-    await supabase.auth.signOut();
-    return { error: 'Lỗi khi lưu phiên vào phòng học' };
+/**
+ * Lấy mã phòng chung hiện tại của tài khoản giáo viên/admin đang đăng nhập.
+ */
+export async function getMyRoomCode(): Promise<string> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const uid = session?.user?.id;
+  if (!uid) return '';
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('room_code')
+    .eq('id', uid)
+    .maybeSingle();
+
+  if (error || !data?.room_code) return '';
+  return data.room_code;
+}
+
+/**
+ * Đổi mã phòng chung của tài khoản đang đăng nhập sang 1 mã CỤ THỂ do giáo viên tự nhập
+ * (không giới hạn ký tự/độ dài) - báo lỗi rõ ràng nếu trùng mã tài khoản khác thay vì âm thầm
+ * ghi đè lên dữ liệu thật.
+ */
+export async function updateMyRoomCode(code: string): Promise<string> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const uid = session?.user?.id;
+  if (!uid) throw new Error('Chưa đăng nhập');
+
+  const normalizedCode = code.trim().toUpperCase();
+  const { error } = await supabase.from('profiles').update({ room_code: normalizedCode }).eq('id', uid);
+
+  if (error) {
+    if (error.code === '23505') {
+      throw new Error(`Mã phòng "${normalizedCode}" đã được dùng bởi tài khoản khác, vui lòng chọn mã khác.`);
+    }
+    throw new Error(`Không thể đổi mã phòng: ${error.message}`);
   }
 
-  return { classId };
+  return normalizedCode;
+}
+
+/**
+ * Sinh 1 mã phòng ngẫu nhiên mới cho tài khoản đang đăng nhập (thử tối đa 5 lần nếu trùng).
+ */
+export async function regenerateMyRoomCode(): Promise<string> {
+  let lastErr: any = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await updateMyRoomCode(generateRandomRoomCode());
+    } catch (err: any) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Không thể đổi mã phòng, vui lòng thử lại.');
 }
 
 /**

@@ -22,7 +22,7 @@ import {
 import confetti from 'canvas-confetti';
 import { QuizSubmission, Classroom, Resource, Student } from '../types';
 import { soundManager } from '../utils/audio';
-import { signInStudentWithRoomCode } from '../services/authService';
+import { listClassesByRoomCode, joinClassByRoomCode, RoomClassOption } from '../services/authService';
 import { startExamSession, submitExamSession, ExamQuestion } from '../services/examService';
 import { listTopics, QuizTopicItem } from '../services/quizService';
 import { listResources } from '../services/resourcesService';
@@ -81,14 +81,21 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 }) => {
   // Navigation inside Student Portal:
   // 'code_entry' -> Image 1 (Landing code entry)
+  // 'pick_class' -> Ma phong chung cua ca tai khoan giao vien hop le, hoc sinh tu chon dung
+  //                 lop cua minh trong danh sach cac lop cua giao vien do
   // 'hub' -> Image 2 (Grade selection & hero card)
   // 'quiz_active' -> Doing the quiz
   // 'quiz_result' -> Quiz completed screen
-  const [currentView, setCurrentView] = useState<'code_entry' | 'hub' | 'quiz_active' | 'quiz_result'>('code_entry');
+  const [currentView, setCurrentView] = useState<'code_entry' | 'pick_class' | 'hub' | 'quiz_active' | 'quiz_result'>('code_entry');
 
   // Input code state
   const [enteredCode, setEnteredCode] = useState('');
   const [codeError, setCodeError] = useState('');
+  // Danh sach lop cua giao vien ung voi ma phong CHUNG vua nhap dung - hien o man "pick_class"
+  // de hoc sinh tu bam chon dung lop minh, thay vi ma phong tro thang vao 1 lop cu the nhu truoc.
+  const [classOptions, setClassOptions] = useState<RoomClassOption[]>([]);
+  const [isJoiningClass, setIsJoiningClass] = useState(false);
+  const [joinError, setJoinError] = useState('');
 
   // Lớp thật đã xác nhận qua mã phòng (dùng để lấy đúng danh sách học sinh thật của lớp)
   const [joinedClassId, setJoinedClassId] = useState<string | null>(null);
@@ -152,7 +159,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     }
   }, [isResourcesListOpen, selectedGrade]);
 
-  // Validate room code
+  // Validate room code (ma phong CHUNG cua ca tai khoan giao vien) - chi tra ve danh sach
+  // lop de hoc sinh tu chon o man ke tiep, CHUA join lop nao ca.
   const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setCodeError('');
@@ -163,12 +171,33 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       return;
     }
 
-    // Xác thực qua Supabase Anonymous Auth và kiểm tra room_code thật
     try {
-      const result = await signInStudentWithRoomCode(trimmed);
+      const result = await listClassesByRoomCode(trimmed);
       if ('error' in result) {
         soundManager.playTick();
         setCodeError(result.error || `Mã lớp "${trimmed}" chưa chính xác.`);
+        return;
+      }
+
+      setClassOptions(result.classes);
+      setJoinError('');
+      setCurrentView('pick_class');
+    } catch (err: any) {
+      soundManager.playTick();
+      setCodeError(err.message || 'Lỗi khi tra cứu mã phòng');
+    }
+  };
+
+  // Hoc sinh bam chon DUNG 1 lop cua minh trong danh sach - luc nay moi thuc su dang nhap an
+  // danh + tao room_session cho dung lop do.
+  const handleSelectClass = async (classId: string) => {
+    setIsJoiningClass(true);
+    setJoinError('');
+    try {
+      const result = await joinClassByRoomCode(enteredCode.trim().toUpperCase(), classId);
+      if ('error' in result) {
+        soundManager.playTick();
+        setJoinError(result.error || 'Không thể vào lớp này, vui lòng thử lại.');
         return;
       }
 
@@ -191,7 +220,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       setCurrentView('hub');
     } catch (err: any) {
       soundManager.playTick();
-      setCodeError(err.message || 'Lỗi khi tham gia phòng học');
+      setJoinError(err.message || 'Lỗi khi tham gia phòng học');
+    } finally {
+      setIsJoiningClass(false);
     }
   };
 
@@ -481,6 +512,68 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 </div>
               )}
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* VIEW 1.5: CHỌN ĐÚNG LỚP CỦA MÌNH (sau khi mã phòng chung hợp lệ) */}
+      {/* ======================================================== */}
+      {currentView === 'pick_class' && (
+        <div className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
+          <div className="anim-pop w-full max-w-lg bg-white rounded-3xl shadow-xl border-2 border-[#bfdbfe] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-gradient-to-br from-[#38bdf8] to-[#0ea5e9] text-white p-6 text-center">
+              <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center justify-center gap-2">
+                <span>🏫</span>
+                <span>Em học lớp nào?</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-sky-50 font-semibold mt-1">
+                Bấm chọn đúng lớp của em trong danh sách lớp của {teacherUsername}
+              </p>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-3">
+              {joinError && (
+                <div className="p-3 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-700 text-xs font-bold text-center animate-in shake">
+                  {joinError}
+                </div>
+              )}
+
+              {classOptions.length === 0 ? (
+                <p className="text-center text-sm text-slate-500 font-semibold py-4">
+                  Tài khoản này chưa có lớp học nào.
+                </p>
+              ) : (
+                <div className="max-h-96 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {classOptions.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      disabled={isJoiningClass}
+                      onClick={() => handleSelectClass(c.id)}
+                      className="px-3 py-3 rounded-2xl border-2 border-sky-200 hover:border-sky-500 bg-sky-50 hover:bg-sky-100 text-sky-700 font-extrabold text-sm transition-all disabled:opacity-60 disabled:cursor-wait cursor-pointer"
+                    >
+                      <div>{c.name}</div>
+                      <div className="text-[11px] font-semibold text-sky-500">Khối {c.grade}</div>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentView('code_entry');
+                    setClassOptions([]);
+                    setJoinError('');
+                  }}
+                  className="text-xs text-slate-500 font-bold hover:underline"
+                >
+                  ← Nhập lại mã khác
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

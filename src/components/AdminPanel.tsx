@@ -943,7 +943,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="w-full px-3.5 py-2.5 text-xs border-2 border-slate-200 rounded-xl font-mono focus:outline-hidden focus:border-[#60a5fa]"
                   />
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Giáo viên sẽ có sẵn 1 "Phòng chung" dùng mã này ngay từ lúc tạo tài khoản, có thể đổi lại sau trong mục Mã phòng học.
+                    Giáo viên sẽ có sẵn mã phòng chung này ngay từ lúc tạo tài khoản (dùng cho mọi lớp của giáo viên), có thể đổi lại sau trong mục Mã phòng học.
                   </p>
                 </div>
               )}

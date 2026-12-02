@@ -107,10 +107,11 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 6. Giáo viên mới luôn có sẵn 1 mã phòng học ngay (không cần tự bấm tạo lớp lần đầu).
-    // Dùng service_role nên không bị ảnh hưởng bởi RLS. Admin có thể tự nhập mã phòng tuỳ ý
-    // (không giới hạn ký tự/độ dài, chữ số gì cũng được) ngay lúc tạo tài khoản; nếu để trống
-    // thì random như cũ, thử tối đa 3 lần nếu trùng mã ngẫu nhiên.
+    // 6. Giáo viên mới luôn có sẵn 1 mã phòng CHUNG CHO CẢ TÀI KHOẢN ngay (lưu ở
+    // profiles.room_code, không gắn vào 1 lớp cụ thể nào - học sinh nhập mã này rồi tự chọn
+    // đúng lớp trong danh sách lớp của giáo viên). Dùng service_role nên không bị ảnh hưởng
+    // bởi RLS. Admin có thể tự nhập mã phòng tuỳ ý (không giới hạn ký tự/độ dài) ngay lúc tạo
+    // tài khoản; nếu để trống thì random như cũ, thử tối đa 3 lần nếu trùng mã ngẫu nhiên.
     let roomCodeError: string | null = null;
     if (role === "teacher") {
       const customCode = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : "";
@@ -120,32 +121,24 @@ Deno.serve(async (req: Request) => {
 
       if (customCode) {
         // Admin tự chọn mã cụ thể - khong tu doi sang ma khac neu trung, phai bao loi ro rang.
-        const { error: classError } = await adminClient.from("classes").insert({
-          name: "Phòng chung",
-          grade: 1,
-          room_code: customCode,
-          school_id: schoolId || null,
-          created_by: newUserData.user.id,
-          is_open: true,
-        });
-        if (classError) {
+        const { error: profileCodeError } = await adminClient
+          .from("profiles")
+          .update({ room_code: customCode })
+          .eq("id", newUserData.user.id);
+        if (profileCodeError) {
           roomCodeError =
-            classError.code === "23505"
-              ? `Mã phòng "${customCode}" đã được lớp khác dùng, vui lòng chọn mã khác (tài khoản vẫn đã được tạo thành công).`
-              : `Không thể tạo mã phòng: ${classError.message} (tài khoản vẫn đã được tạo thành công).`;
+            profileCodeError.code === "23505"
+              ? `Mã phòng "${customCode}" đã được tài khoản khác dùng, vui lòng chọn mã khác (tài khoản vẫn đã được tạo thành công).`
+              : `Không thể tạo mã phòng: ${profileCodeError.message} (tài khoản vẫn đã được tạo thành công).`;
         }
       } else {
         for (let attempt = 0; attempt < 3; attempt++) {
-          const { error: classError } = await adminClient.from("classes").insert({
-            name: "Phòng chung",
-            grade: 1,
-            room_code: generateRoomCode(),
-            school_id: schoolId || null,
-            created_by: newUserData.user.id,
-            is_open: true,
-          });
-          if (!classError) break;
-          if (classError.code !== "23505") break; // lỗi khác trùng mã thì không thử lại nữa
+          const { error: profileCodeError } = await adminClient
+            .from("profiles")
+            .update({ room_code: generateRoomCode() })
+            .eq("id", newUserData.user.id);
+          if (!profileCodeError) break;
+          if (profileCodeError.code !== "23505") break; // lỗi khác trùng mã thì không thử lại nữa
         }
       }
     }

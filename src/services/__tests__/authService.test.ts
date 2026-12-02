@@ -17,7 +17,7 @@ vi.mock('../../lib/supabaseClient', () => {
 });
 
 import { supabase } from '../../lib/supabaseClient';
-import { signInStaff, signInStudentWithRoomCode, signOut, getCurrentSession } from '../authService';
+import { signInStaff, listClassesByRoomCode, joinClassByRoomCode, signOut, getCurrentSession } from '../authService';
 
 describe('authService', () => {
   beforeEach(() => {
@@ -37,21 +37,15 @@ describe('authService', () => {
     }
   });
 
-  it('signInStudentWithRoomCode tra loi khi ma phong khong ton tai', async () => {
-    (supabase.auth.signInAnonymously as any).mockResolvedValue({
-      data: { user: { id: 'anon-uid-123' } },
-      error: null,
-    });
+  it('listClassesByRoomCode tra loi khi ma phong khong ton tai', async () => {
+    // Mock RPC tra cứu danh sách lớp trả về mảng rỗng (không tìm thấy phòng)
+    (supabase.rpc as any).mockResolvedValue({ data: [], error: null });
 
-    // Mock RPC tra cứu class id trả về null (không tìm thấy phòng)
-    (supabase.rpc as any).mockResolvedValue({ data: null, error: null });
-
-    const result = await signInStudentWithRoomCode('MA-KHONG-TON-TAI', 'Nguyen Van A');
+    const result = await listClassesByRoomCode('MA-KHONG-TON-TAI');
     expect('error' in result).toBe(true);
     if ('error' in result) {
       expect(result.error).toBe('Mã phòng không đúng');
     }
-    expect(supabase.auth.signOut).toHaveBeenCalled();
   });
 
   it('signInStaff thanh cong tra ve UserAccount', async () => {
@@ -82,7 +76,20 @@ describe('authService', () => {
     }
   });
 
-  it('signInStudentWithRoomCode thanh cong tra ve classId', async () => {
+  it('listClassesByRoomCode thanh cong tra ve danh sach lop', async () => {
+    (supabase.rpc as any).mockResolvedValue({
+      data: [{ id: 'class-uuid-999', name: '3/1', grade: 3 }],
+      error: null,
+    });
+
+    const result = await listClassesByRoomCode('ROOM5A');
+    expect('classes' in result).toBe(true);
+    if ('classes' in result) {
+      expect(result.classes).toEqual([{ id: 'class-uuid-999', name: '3/1', grade: 3 }]);
+    }
+  });
+
+  it('joinClassByRoomCode thanh cong tra ve classId', async () => {
     (supabase.auth.signInAnonymously as any).mockResolvedValue({
       data: { user: { id: 'anon-uid-456' } },
       error: null,
@@ -90,23 +97,14 @@ describe('authService', () => {
 
     (supabase.rpc as any).mockResolvedValue({ data: 'class-uuid-999', error: null });
 
-    const insertMock = vi.fn().mockResolvedValue({ data: null, error: null });
-
-    (supabase.from as any).mockImplementation((table: string) => {
-      if (table === 'room_sessions') {
-        return { insert: insertMock };
-      }
-      return {};
-    });
-
-    const result = await signInStudentWithRoomCode('ROOM5A', 'Nguyen Van A');
+    const result = await joinClassByRoomCode('ROOM5A', 'class-uuid-999');
     expect('classId' in result).toBe(true);
     if ('classId' in result) {
       expect(result.classId).toBe('class-uuid-999');
     }
-    expect(insertMock).toHaveBeenCalledWith({
-      auth_uid: 'anon-uid-456',
-      class_id: 'class-uuid-999',
+    expect(supabase.rpc).toHaveBeenCalledWith('join_class_via_room_code', {
+      p_room_code: 'ROOM5A',
+      p_class_id: 'class-uuid-999',
     });
   });
 });

@@ -31,8 +31,8 @@ import {
 } from './types';
 import { soundManager } from './utils/audio';
 import confetti from 'canvas-confetti';
-import { restoreSession, signOut } from './services/authService';
-import { listMyClasses, updateClass, createClass } from './services/classesService';
+import { restoreSession, signOut, getMyRoomCode, updateMyRoomCode, regenerateMyRoomCode } from './services/authService';
+import { listMyClasses } from './services/classesService';
 import { listStudentsByClass } from './services/studentsService';
 import { confirmLeave } from './utils/unsavedGuard';
 
@@ -214,20 +214,34 @@ export default function App() {
     } catch {}
   }, [selectedClassId]);
   const [students, setStudents] = useState<Student[]>([]);
-  // Mã phòng thật của lớp đang chọn (mỗi lớp 1 mã riêng, lấy từ Supabase), không phải mã giả cố định.
-  // Nếu chưa chọn lớp nào (vd sau khi bấm "về danh sách" rồi F5 lại) vẫn phải hiện được mã phòng
-  // cố định của tài khoản (lớp cũ nhất) thay vì kẹt mãi ở "Đang tải..." dù lớp đã tải xong rồi.
-  const currentRoomCode =
-    classrooms.find((c) => c.id === selectedClassId)?.roomCode ||
-    (classrooms.length > 0 ? classrooms[classrooms.length - 1].roomCode : '') ||
-    '';
+  // Mã phòng CHUNG CO DINH cho ca tai khoan giao vien (luu o profiles.room_code), KHONG con
+  // gan theo tung lop nua - du dang mo lop nao thi ma nay cung giu nguyen, chi doi khi giao
+  // vien chu dong bam "Doi ma phong"/tu nhap ma moi (xem handleRegenerateRoomCode/
+  // handleSetCustomRoomCode). Tai len ngay sau khi dang nhap thanh cong (xem useEffect ben duoi).
+  const [currentRoomCode, setCurrentRoomCode] = useState('');
 
-  // True sau khi lan tai danh sach lop DAU TIEN hoan tat (du thanh cong hay loi). CUC KY QUAN
-  // TRONG cho handleOpenRoomModal: neu bam nut mo ma phong truoc khi lan tai nay xong, classrooms
-  // van con la mang RONG BAN DAU, khien no tuong tai khoan chua co lop nao va tu tao them 1
-  // "Phong chung" MOI - day chinh la nguyen nhan 1 tai khoan bi de ra 5-6 lop "Phong chung"
-  // trung lap rong khong hoc sinh (phat hien qua du lieu that cua acc trungkien).
-  const [isClassroomsLoaded, setIsClassroomsLoaded] = useState(false);
+  useEffect(() => {
+    if (!currentUser.id) {
+      setCurrentRoomCode('');
+      return;
+    }
+    getMyRoomCode()
+      .then(async (code) => {
+        if (code) {
+          setCurrentRoomCode(code);
+          return;
+        }
+        // Tai khoan chua co ma phong (vd tao truoc khi co tinh nang nay) - tu sinh 1 ma moi
+        // ngay de khong bao gio hien trong/"Dang tai..." mai.
+        try {
+          const generated = await regenerateMyRoomCode();
+          setCurrentRoomCode(generated);
+        } catch {
+          setCurrentRoomCode('');
+        }
+      })
+      .catch(() => setCurrentRoomCode(''));
+  }, [currentUser.id]);
 
   useEffect(() => {
     const loadClasses = async () => {
@@ -255,8 +269,6 @@ export default function App() {
         // Phai bao ro day la LOI TAI, khong phai that su mat lop - neu im lang, nguoi dung thay
         // danh sach rong se tuong nham da mat het du lieu (dung kich ban da gay hoang hot truoc day).
         alert(`Không tải được danh sách lớp học (có thể do mất mạng). Đây KHÔNG phải là mất dữ liệu - vui lòng tải lại trang. Chi tiết lỗi: ${err?.message || err}`);
-      } finally {
-        setIsClassroomsLoaded(true);
       }
     };
     loadClasses();
@@ -369,50 +381,13 @@ export default function App() {
   // ngay lúc này để luôn có mã phòng sẵn dùng - học sinh chỉ cần nhập mã, không cần biết gì
   // về khái niệm "lớp học" cả.
   const handleOpenRoomModal = async () => {
-    if (selectedClassId) {
-      setIsRoomModalOpen(true);
-      return;
-    }
-    // Chan tao lop MOI khi danh sach lop that CHUA tai xong - neu khong, classrooms van con
-    // rong ban dau nen se di nham vao nhanh "tai khoan moi" ben duoi va de ra 1 "Phong chung"
-    // trung lap moi lan bam truoc khi kip tai xong (xem giai thich o isClassroomsLoaded).
-    if (!isClassroomsLoaded) {
-      alert('Đang tải danh sách lớp học, vui lòng chờ 1-2 giây rồi bấm lại.');
-      return;
-    }
-    // selectedClassId có thể bị rỗng dù tài khoản đã có lớp (sau khi bấm "về danh sách", đổi
-    // tài khoản...) — luôn tái sử dụng lớp đã có sẵn thay vì tạo mới, tránh đẻ thêm "Phòng chung"
-    // trùng lặp mỗi lần mở modal mã phòng khi chưa chọn lớp nào.
-    if (classrooms.length > 0) {
-      // Cung lay lop CU NHAT (xem giai thich o loadClasses) de mo dung ma phong co dinh cua
-      // tai khoan, khong phai lop vua tao gan nhat.
-      setSelectedClassId(classrooms[classrooms.length - 1].id);
-      setIsRoomModalOpen(true);
-      return;
-    }
-    try {
-      const newClass = await createClass({ name: 'Phòng chung', grade: 1 });
-      const cls = await listMyClasses();
-      setClassrooms(cls);
-      setSelectedClassId(newClass.id);
-    } catch (err: any) {
-      alert(err.message || 'Không thể tạo mã phòng, vui lòng thử lại.');
-      return;
-    }
     setIsRoomModalOpen(true);
   };
 
   const handleRegenerateRoomCode = async () => {
-    if (!selectedClassId) return;
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let newCode = '';
-    for (let i = 0; i < 6; i++) {
-      newCode += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
     try {
-      await updateClass(selectedClassId, { roomCode: newCode });
-      const cls = await listMyClasses();
-      setClassrooms(cls);
+      const newCode = await regenerateMyRoomCode();
+      setCurrentRoomCode(newCode);
       soundManager.playStarSound();
     } catch (err: any) {
       alert(err.message || 'Không thể đổi mã phòng, vui lòng thử lại.');
@@ -420,19 +395,15 @@ export default function App() {
   };
 
   // Cho phep giao vien tu go mot ma phong tuy y (khong gioi han ky tu/do dai) thay vi chi
-  // duoc random - updateClass tu chuan hoa .trim().toUpperCase(), cot room_code la UNIQUE nen
-  // trung ma se bao loi ro rang (vd da bi lop khac dung) thay vi luu de len mat du lieu.
+  // duoc random - updateMyRoomCode tu chuan hoa .trim().toUpperCase(), cot room_code la UNIQUE
+  // nen trung ma se bao loi ro rang (vd da bi tai khoan khac dung) thay vi luu de len mat du lieu.
   const handleSetCustomRoomCode = async (code: string) => {
-    if (!selectedClassId) return;
     try {
-      await updateClass(selectedClassId, { roomCode: code });
-      const cls = await listMyClasses();
-      setClassrooms(cls);
+      const newCode = await updateMyRoomCode(code);
+      setCurrentRoomCode(newCode);
       soundManager.playStarSound();
     } catch (err: any) {
-      alert(err.message?.includes('duplicate') || err.message?.includes('unique')
-        ? `Mã phòng "${code.trim().toUpperCase()}" đã được dùng bởi lớp khác, vui lòng chọn mã khác.`
-        : (err.message || 'Không thể đổi mã phòng, vui lòng thử lại.'));
+      alert(err.message || 'Không thể đổi mã phòng, vui lòng thử lại.');
     }
   };
 
