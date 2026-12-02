@@ -2367,11 +2367,6 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
                         </h4>
                         <div className="flex items-center gap-1.5 mt-1">
                           <p className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${gradeColor.badgeBg} ${gradeColor.badgeText}`}>{cls.grade}</p>
-                          {adminViewAll && cls.createdByName && (
-                            <span className="text-[10px] bg-slate-100 text-slate-600 font-medium px-1.5 py-0.5 rounded">
-                              Tạo: {cls.createdByName}
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>
