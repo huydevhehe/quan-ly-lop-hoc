@@ -699,8 +699,53 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                   </div>
                 ))}
               </div>
+              <div className="bg-white rounded-xl border border-amber-200 overflow-hidden">
+                <table className="w-full text-[11px]">
+                  <thead>
+                    <tr className="bg-amber-100 text-amber-800 font-extrabold">
+                      <th className="p-2 text-left">Dữ liệu</th>
+                      <th className="p-2 text-left">Trùng với dữ liệu hiện tại thì</th>
+                      <th className="p-2 text-left">Luôn ghi đè theo file (kể cả không trùng)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-amber-100 text-slate-600">
+                    <tr>
+                      <td className="p-2 font-bold">Lớp (so trùng mã phòng)</td>
+                      <td className="p-2">Không tạo lớp mới</td>
+                      <td className="p-2">Tên, khối, năm học</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2 font-bold">Học sinh (so trùng mã HS)</td>
+                      <td className="p-2">Không tạo HS mới</td>
+                      <td className="p-2">Tên, ngày sinh, giới tính</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2 font-bold">Điểm / điểm danh / đánh giá / nhận xét tuần / ngày tuần</td>
+                      <td className="p-2" colSpan={2}>Luôn ghi đè theo đúng file (không có khái niệm "trùng")</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2 font-bold">Học liệu (so trùng URL + khối)</td>
+                      <td className="p-2">Không tạo mới</td>
+                      <td className="p-2">Tiêu đề, ảnh, mô tả, bật/tắt</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2 font-bold">Chủ đề trắc nghiệm (so trùng tên + khối)</td>
+                      <td className="p-2">Không tạo mới, KHÔNG đổi trạng thái khóa chủ đề</td>
+                      <td className="p-2">Bật/tắt chủ đề</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2 font-bold">Câu hỏi trắc nghiệm (so trùng nội dung)</td>
+                      <td className="p-2" colSpan={2}>Trùng nội dung thì bỏ qua, khác nội dung thì thêm mới</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2 font-bold">Thời khóa biểu giáo viên (theo năm học)</td>
+                      <td className="p-2" colSpan={2}>Luôn ghi đè theo đúng file</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
               <p className="text-[11px] text-amber-700 font-semibold">
-                ⚠️ Lớp/học sinh/học liệu/chủ đề trắc nghiệm đã có sẵn (trùng mã phòng, mã HS, URL, hoặc tên+khối) sẽ KHÔNG bị tạo trùng, nhưng toàn bộ thông tin của chúng (tên, ngày sinh, giới tính, điểm, điểm danh, đánh giá...) sẽ được ghi đè lại đúng theo file backup này.
+                ⚠️ File backup KHÔNG chứa mật khẩu/tài khoản đăng nhập, mã phòng chung, lịch sử làm trắc nghiệm hay phân quyền học sinh - những mục đó không bị đụng tới khi khôi phục.
               </p>
               <div className="flex gap-2 justify-end">
                 <button
