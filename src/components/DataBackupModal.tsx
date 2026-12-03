@@ -17,13 +17,13 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { soundManager } from '../utils/audio';
-import { listMyClasses, createClass } from '../services/classesService';
+import { listMyClasses, createClass, updateClass } from '../services/classesService';
 import { listSchoolYears, createSchoolYear } from '../services/schoolYearsService';
 import { listStudentsByClass, upsertStudents, updateStudent } from '../services/studentsService';
 import { getClassScores, saveScore, Semester } from '../services/scoresService';
 import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, AttendanceStatus } from '../services/attendanceService';
-import { listResources, createResource } from '../services/resourcesService';
-import { listTopics, listQuestionsByTopic, createTopic, createQuestion, setTopicForced } from '../services/quizService';
+import { listResources, createResource, updateResource, setResourceActive } from '../services/resourcesService';
+import { listTopics, listQuestionsByTopic, createTopic, createQuestion, setTopicForced, setTopicActive } from '../services/quizService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getClassWeeklyNote, saveClassWeeklyNote } from '../services/classWeeklyNoteService';
 import { getMyTimetable, saveMyTimetable } from '../services/timetableService';
@@ -210,25 +210,31 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
     const existing = await listMyClasses();
     const found = existing.find((c) => c.roomCode === clsBackup.roomCode);
 
+    let schoolYearId: string | undefined;
+    if (clsBackup.schoolYear) {
+      schoolYearId = yearNameToId.get(clsBackup.schoolYear);
+      if (!schoolYearId) {
+        // Tai khoan giao vien thuong (khong phai admin) khong co quyen tao nam hoc moi (RLS)
+        // - neu that bai thi lop van duoc tao nhung chua gan nam, con hon la gan nham nam khac.
+        try {
+          const createdYear = await createSchoolYear(clsBackup.schoolYear);
+          schoolYearId = createdYear.id;
+          yearNameToId.set(createdYear.name, createdYear.id);
+        } catch {
+          schoolYearId = undefined;
+        }
+      }
+    }
+
     if (found) {
       classId = found.id;
       skippedClasses++;
-    } else {
-      let schoolYearId: string | undefined;
-      if (clsBackup.schoolYear) {
-        schoolYearId = yearNameToId.get(clsBackup.schoolYear);
-        if (!schoolYearId) {
-          // Tai khoan giao vien thuong (khong phai admin) khong co quyen tao nam hoc moi (RLS)
-          // - neu that bai thi lop van duoc tao nhung chua gan nam, con hon la gan nham nam khac.
-          try {
-            const createdYear = await createSchoolYear(clsBackup.schoolYear);
-            schoolYearId = createdYear.id;
-            yearNameToId.set(createdYear.name, createdYear.id);
-          } catch {
-            schoolYearId = undefined;
-          }
-        }
+      // Khoi phuc nghia la dua du lieu ve DUNG trang thai da luu trong file, khong phai chi
+      // "bo qua neu da co" - nen lop da ton tai van duoc dong bo lai ten/khoi/nam hoc theo file.
+      if (found.name !== clsBackup.name || found.grade !== clsBackup.grade || (clsBackup.schoolYear && found.academicYear !== clsBackup.schoolYear)) {
+        await updateClass(classId, { name: clsBackup.name, grade: clsBackup.grade, schoolYearId });
       }
+    } else {
       const created = await createClass({ name: clsBackup.name, grade: clsBackup.grade, roomCode: clsBackup.roomCode, schoolYearId });
       classId = created.id;
       restoredClasses++;
@@ -308,8 +314,18 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
         existingList = await listResources(r.type as 'video' | 'link' | 'game');
         existingResourcesByType.set(r.type, existingList);
       }
-      const alreadyExists = existingList.some((e) => e.url === r.url && e.grade === r.grade);
-      if (alreadyExists) continue;
+      const existingMatch = existingList.find((e) => e.url === r.url && e.grade === r.grade);
+      if (existingMatch) {
+        // Da ton tai (trung url+khoi) - khong tao trung lap, nhung van dong bo lai tieu
+        // de/thumbnail/mo ta/trang thai theo dung file backup, giong logic hoc sinh o tren.
+        if (existingMatch.title !== r.title || existingMatch.thumbnailUrl !== r.thumbnailUrl || (existingMatch.description || '') !== (r.description || '')) {
+          await updateResource(existingMatch.id, { title: r.title, thumbnailUrl: r.thumbnailUrl, description: r.description });
+        }
+        if (existingMatch.isActive !== r.isActive) {
+          await setResourceActive(existingMatch.id, r.isActive);
+        }
+        continue;
+      }
       await createResource({ type: r.type, grade: r.grade, title: r.title, url: r.url, thumbnailUrl: r.thumbnailUrl, description: r.description, isActive: r.isActive });
     } catch (err: any) {
       console.error('Lỗi khôi phục học liệu:', r.title, err);
@@ -319,12 +335,16 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
   const existingTopics = await listTopics();
   for (const t of payload.quizTopics || []) {
     try {
-      let topicId = existingTopics.find((e) => e.name === t.name && e.grade === t.grade)?.id;
-      const isNewTopic = !topicId;
+      const existingTopic = existingTopics.find((e) => e.name === t.name && e.grade === t.grade);
+      let topicId = existingTopic?.id;
       if (!topicId) {
         topicId = await createTopic(t.grade, t.name);
-        // Chi khoa chu de MOI tao theo dung trang thai da luu - chu de da co san thi GIU
-        // NGUYEN trang thai hien tai, tranh doi khoa/mo khong mong muon cua du lieu dang dung.
+        if (t.isActive) {
+          await setTopicActive(topicId, true);
+        }
+        // Chi khoa chu de MOI tao theo dung trang thai da luu - khong dong bo isForced cho chu
+        // de da co san vi DB chi cho phep TOI DA 1 chu de khoa moi khoi (xem migration 0015),
+        // doi hoi phai tat chu de khoa khac cung khoi truoc - rui ro hon la giu nguyen.
         if (t.isForced) {
           try {
             await setTopicForced(topicId, true);
@@ -332,6 +352,8 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
             console.error('Không thể khóa chủ đề (có thể khối đã có chủ đề khóa khác):', t.name, err);
           }
         }
+      } else if (existingTopic && existingTopic.isActive !== t.isActive) {
+        await setTopicActive(topicId, t.isActive);
       }
       const existingQuestions = await listQuestionsByTopic(topicId);
       const existingContents = new Set(existingQuestions.map((q) => q.question));
@@ -678,7 +700,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                 ))}
               </div>
               <p className="text-[11px] text-amber-700 font-semibold">
-                ⚠️ Lớp đã có sẵn (trùng mã phòng) sẽ không bị tạo trùng, chỉ cập nhật điểm/điểm danh/đánh giá; học sinh đã có sẵn (trùng mã HS) không bị tạo trùng nhưng tên/ngày sinh/giới tính sẽ được cập nhật lại theo đúng file backup.
+                ⚠️ Lớp/học sinh/học liệu/chủ đề trắc nghiệm đã có sẵn (trùng mã phòng, mã HS, URL, hoặc tên+khối) sẽ KHÔNG bị tạo trùng, nhưng toàn bộ thông tin của chúng (tên, ngày sinh, giới tính, điểm, điểm danh, đánh giá...) sẽ được ghi đè lại đúng theo file backup này.
               </p>
               <div className="flex gap-2 justify-end">
                 <button
