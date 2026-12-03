@@ -19,7 +19,7 @@ import confetti from 'canvas-confetti';
 import { soundManager } from '../utils/audio';
 import { listMyClasses, createClass } from '../services/classesService';
 import { listSchoolYears, createSchoolYear } from '../services/schoolYearsService';
-import { listStudentsByClass, upsertStudents } from '../services/studentsService';
+import { listStudentsByClass, upsertStudents, updateStudent } from '../services/studentsService';
 import { getClassScores, saveScore, Semester } from '../services/scoresService';
 import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, AttendanceStatus } from '../services/attendanceService';
 import { listResources, createResource } from '../services/resourcesService';
@@ -183,8 +183,10 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
 /**
  * Khôi phục dữ liệu từ file sao lưu lên Supabase.
  * An toàn khi chạy lại nhiều lần: lớp đã tồn tại (trùng room_code) hoặc học sinh đã tồn tại
- * (trùng mã trong cùng lớp) sẽ được BỎ QUA thay vì tạo trùng lặp — chỉ điểm/điểm danh/nhận xét
- * được ghi đè (upsert) vì những dữ liệu đó vốn đã idempotent theo thiết kế.
+ * (trùng mã trong cùng lớp) sẽ KHÔNG bị tạo trùng lặp — nhưng tên/ngày sinh/giới tính của học
+ * sinh đã có sẵn vẫn được đồng bộ lại theo đúng file backup (không còn "giữ nguyên bỏ qua" như
+ * trước, vì đó là đúng kỳ vọng của việc "khôi phục": đưa dữ liệu về lại trạng thái đã lưu).
+ * Điểm/điểm danh/nhận xét luôn được ghi đè (upsert) vì những dữ liệu đó vốn đã idempotent.
  */
 async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ restoredClasses: number; skippedClasses: number; failedClasses: string[] }> {
   let restoredClasses = 0;
@@ -233,10 +235,22 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
     }
 
     const currentStudents = await listStudentsByClass(classId);
-    const existingCodes = new Set(currentStudents.map((s) => s.code));
-    const newStudents = clsBackup.students.filter((s) => !existingCodes.has(s.code));
+    const existingByCode = new Map(currentStudents.map((s) => [s.code, s]));
+    const newStudents = clsBackup.students.filter((s) => !existingByCode.has(s.code));
     if (newStudents.length > 0) {
       await upsertStudents(classId, newStudents.map((s) => ({ code: s.code, name: s.name, dob: s.dob, gender: s.gender, avatar: s.avatar })));
+    }
+
+    // Hoc sinh da ton tai (trung ma) truoc day bi BO QUA hoan toan - khien "khoi phuc" khong
+    // thuc su dua ten/ngay sinh/gioi tinh ve dung trang thai da luu trong file, du nguoi dung
+    // bam "khoi phuc" voi ky vong file backup se la ban ghi duoc ap dung lai. Gio dong bo lai
+    // ten/ngay sinh/gioi tinh theo dung file backup cho hoc sinh da co san, chi BO QUA viec tao
+    // moi/trung lap (van giu nguyen hanh vi chong trung lap o tren).
+    for (const s of clsBackup.students) {
+      const existing = existingByCode.get(s.code);
+      if (!existing) continue;
+      if (existing.name === s.name && (existing.dob || '') === (s.dob || '') && (existing.gender || '') === (s.gender || '')) continue;
+      await updateStudent(existing.id, { name: s.name, dob: s.dob, gender: s.gender });
     }
 
     const studentsAfter = await listStudentsByClass(classId);
@@ -664,7 +678,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                 ))}
               </div>
               <p className="text-[11px] text-amber-700 font-semibold">
-                ⚠️ Lớp đã có sẵn (trùng mã phòng) sẽ được GIỮ NGUYÊN, chỉ cập nhật điểm/điểm danh/đánh giá; học sinh đã có sẵn (trùng mã HS) cũng được giữ nguyên, không ghi đè.
+                ⚠️ Lớp đã có sẵn (trùng mã phòng) sẽ không bị tạo trùng, chỉ cập nhật điểm/điểm danh/đánh giá; học sinh đã có sẵn (trùng mã HS) không bị tạo trùng nhưng tên/ngày sinh/giới tính sẽ được cập nhật lại theo đúng file backup.
               </p>
               <div className="flex gap-2 justify-end">
                 <button
