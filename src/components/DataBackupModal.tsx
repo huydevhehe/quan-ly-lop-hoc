@@ -180,6 +180,137 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
   };
 }
 
+interface FieldChange {
+  label: string;
+  from: string;
+  to: string;
+}
+interface DiffEntry {
+  label: string;
+  isNew: boolean;
+  changes: FieldChange[];
+}
+interface RestoreDiff {
+  classes: DiffEntry[];
+  students: DiffEntry[];
+  resources: DiffEntry[];
+  quizTopics: DiffEntry[];
+  newQuestionsCount: number;
+}
+
+const showVal = (v: string | null | undefined) => (v && v.trim() ? v : '(trống)');
+
+/**
+ * So sánh file backup với đúng dữ liệu hiện có trên Supabase ngay lúc này (KHÔNG ghi gì cả) để
+ * biết TRƯỚC khi bấm xác nhận: cái gì giống hệt (sẽ bỏ qua, không đụng tới) và cái gì khác
+ * (sẽ bị ghi đè) - thay vì chỉ đoán chung chung "có thể bị đè". Chỉ so các mục có số lượng
+ * nhỏ, dễ đọc (lớp/học sinh/học liệu/chủ đề) - điểm/điểm danh/đánh giá/ngày tuần/thời khóa biểu
+ * không so ở đây vì phải tải lại y hệt toàn bộ dữ liệu tuần của mọi lớp thêm 1 lần nữa (hàng
+ * nghìn dòng), vừa chậm gấp đôi vừa không ai đọc hết nổi danh sách diff dài cỡ đó - các mục này
+ * vẫn ghi đè thẳng theo file khi khôi phục thật (ghi giá trị giống hệt vào đúng chỗ cũ không
+ * làm thay đổi gì, nên không có rủi ro mất dữ liệu dù không so truoc).
+ */
+async function computeRestoreDiff(payload: BackupPayload): Promise<RestoreDiff> {
+  const existingClasses = await listMyClasses();
+  const classesByRoomCode = new Map(existingClasses.map((c) => [c.roomCode, c]));
+
+  const classDiffs: DiffEntry[] = [];
+  const studentDiffs: DiffEntry[] = [];
+
+  for (const clsBackup of payload.classes) {
+    const found = classesByRoomCode.get(clsBackup.roomCode);
+    if (!found) {
+      classDiffs.push({ label: `${clsBackup.name} (Khối ${clsBackup.grade})`, isNew: true, changes: [] });
+      if (clsBackup.students.length > 0) {
+        studentDiffs.push({
+          label: `${clsBackup.students.length} học sinh mới trong lớp "${clsBackup.name}"`,
+          isNew: true,
+          changes: [],
+        });
+      }
+      continue;
+    }
+
+    const classChanges: FieldChange[] = [];
+    if (found.name !== clsBackup.name) classChanges.push({ label: 'Tên lớp', from: found.name, to: clsBackup.name });
+    if (found.grade !== clsBackup.grade) classChanges.push({ label: 'Khối', from: String(found.grade), to: String(clsBackup.grade) });
+    if (clsBackup.schoolYear && found.academicYear !== clsBackup.schoolYear) {
+      classChanges.push({ label: 'Năm học', from: found.academicYear, to: clsBackup.schoolYear });
+    }
+    if (classChanges.length > 0) {
+      classDiffs.push({ label: `${found.name} (Khối ${found.grade})`, isNew: false, changes: classChanges });
+    }
+
+    const currentStudents = await listStudentsByClass(found.id);
+    const existingByCode = new Map(currentStudents.map((s) => [s.code, s]));
+    let newStudentCount = 0;
+    for (const s of clsBackup.students) {
+      const existing = existingByCode.get(s.code);
+      if (!existing) {
+        newStudentCount++;
+        continue;
+      }
+      const changes: FieldChange[] = [];
+      if (existing.name !== s.name) changes.push({ label: 'Tên', from: existing.name, to: s.name });
+      if ((existing.dob || '') !== (s.dob || '')) changes.push({ label: 'Ngày sinh', from: showVal(existing.dob), to: showVal(s.dob) });
+      if ((existing.gender || '') !== (s.gender || '')) changes.push({ label: 'Giới tính', from: showVal(existing.gender), to: showVal(s.gender) });
+      if (changes.length > 0) {
+        studentDiffs.push({ label: `${s.code} - ${s.name} (lớp ${clsBackup.name})`, isNew: false, changes });
+      }
+    }
+    if (newStudentCount > 0) {
+      studentDiffs.push({ label: `${newStudentCount} học sinh mới trong lớp "${clsBackup.name}"`, isNew: true, changes: [] });
+    }
+  }
+
+  const resourceDiffs: DiffEntry[] = [];
+  const existingResourcesByType = new Map<string, Awaited<ReturnType<typeof listResources>>>();
+  for (const r of payload.resources || []) {
+    let existingList = existingResourcesByType.get(r.type);
+    if (!existingList) {
+      existingList = await listResources(r.type as 'video' | 'link' | 'game');
+      existingResourcesByType.set(r.type, existingList);
+    }
+    const existingMatch = existingList.find((e) => e.url === r.url && e.grade === r.grade);
+    if (!existingMatch) {
+      resourceDiffs.push({ label: r.title, isNew: true, changes: [] });
+      continue;
+    }
+    const changes: FieldChange[] = [];
+    if (existingMatch.title !== r.title) changes.push({ label: 'Tiêu đề', from: existingMatch.title, to: r.title });
+    if ((existingMatch.thumbnailUrl || '') !== (r.thumbnailUrl || '')) changes.push({ label: 'Ảnh thumbnail', from: showVal(existingMatch.thumbnailUrl), to: showVal(r.thumbnailUrl) });
+    if ((existingMatch.description || '') !== (r.description || '')) changes.push({ label: 'Mô tả', from: showVal(existingMatch.description), to: showVal(r.description) });
+    if (existingMatch.isActive !== r.isActive) changes.push({ label: 'Trạng thái', from: existingMatch.isActive ? 'Bật' : 'Tắt', to: r.isActive ? 'Bật' : 'Tắt' });
+    if (changes.length > 0) {
+      resourceDiffs.push({ label: r.title, isNew: false, changes });
+    }
+  }
+
+  const quizTopicDiffs: DiffEntry[] = [];
+  let newQuestionsCount = 0;
+  const existingTopics = await listTopics();
+  for (const t of payload.quizTopics || []) {
+    const existingTopic = existingTopics.find((e) => e.name === t.name && e.grade === t.grade);
+    if (!existingTopic) {
+      quizTopicDiffs.push({ label: `${t.name} (Khối ${t.grade})`, isNew: true, changes: [] });
+      newQuestionsCount += t.questions.length;
+      continue;
+    }
+    if (existingTopic.isActive !== t.isActive) {
+      quizTopicDiffs.push({
+        label: `${t.name} (Khối ${t.grade})`,
+        isNew: false,
+        changes: [{ label: 'Trạng thái', from: existingTopic.isActive ? 'Bật' : 'Tắt', to: t.isActive ? 'Bật' : 'Tắt' }],
+      });
+    }
+    const existingQuestions = await listQuestionsByTopic(existingTopic.id);
+    const existingContents = new Set(existingQuestions.map((q) => q.question));
+    newQuestionsCount += t.questions.filter((q) => !existingContents.has(q.content)).length;
+  }
+
+  return { classes: classDiffs, students: studentDiffs, resources: resourceDiffs, quizTopics: quizTopicDiffs, newQuestionsCount };
+}
+
 /**
  * Khôi phục dữ liệu từ file sao lưu lên Supabase.
  * An toàn khi chạy lại nhiều lần: lớp đã tồn tại (trùng room_code) hoặc học sinh đã tồn tại
@@ -405,6 +536,10 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
   // diem...) de giao vien biet chinh xac sap nap gi vao truoc khi bam xac nhan, tranh khoi phuc
   // nham file cu/sai ma khong hay biet.
   const [pendingRestore, setPendingRestore] = useState<{ payload: BackupPayload; fileName: string } | null>(null);
+  // Ket qua so sanh file voi du lieu hien tai tren server (xem comment o computeRestoreDiff) -
+  // tinh rieng, bat dong bo voi pendingRestore vi can doc du lieu tu Supabase nen mat vai giay.
+  const [restoreDiff, setRestoreDiff] = useState<RestoreDiff | null>(null);
+  const [isDiffing, setIsDiffing] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -487,6 +622,14 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
         }
 
         setPendingRestore({ payload: parsed as BackupPayload, fileName: file.name });
+        setRestoreDiff(null);
+        setIsDiffing(true);
+        computeRestoreDiff(parsed as BackupPayload)
+          .then(setRestoreDiff)
+          .catch((err: any) => {
+            console.error('Lỗi khi so sánh file backup với dữ liệu hiện tại:', err);
+          })
+          .finally(() => setIsDiffing(false));
       } catch (err: any) {
         setToastMessage({
           text: `File không đọc được (không phải JSON hợp lệ): ${err?.message || err}`,
@@ -523,6 +666,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
     } finally {
       setIsRestoring(false);
       setPendingRestore(null);
+      setRestoreDiff(null);
     }
   };
 
@@ -699,58 +843,71 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                   </div>
                 ))}
               </div>
-              <div className="bg-white rounded-xl border border-amber-200 overflow-hidden">
-                <table className="w-full text-[11px]">
-                  <thead>
-                    <tr className="bg-amber-100 text-amber-800 font-extrabold">
-                      <th className="p-2 text-left">Dữ liệu</th>
-                      <th className="p-2 text-left">Trùng với dữ liệu hiện tại thì</th>
-                      <th className="p-2 text-left">Luôn ghi đè theo file (kể cả không trùng)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-amber-100 text-slate-600">
-                    <tr>
-                      <td className="p-2 font-bold">Lớp (so trùng mã phòng)</td>
-                      <td className="p-2">Không tạo lớp mới</td>
-                      <td className="p-2">Tên, khối, năm học</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">Học sinh (so trùng mã HS)</td>
-                      <td className="p-2">Không tạo HS mới</td>
-                      <td className="p-2">Tên, ngày sinh, giới tính</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">Điểm / điểm danh / đánh giá / nhận xét tuần / ngày tuần</td>
-                      <td className="p-2" colSpan={2}>Luôn ghi đè theo đúng file (không có khái niệm "trùng")</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">Học liệu (so trùng URL + khối)</td>
-                      <td className="p-2">Không tạo mới</td>
-                      <td className="p-2">Tiêu đề, ảnh, mô tả, bật/tắt</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">Chủ đề trắc nghiệm (so trùng tên + khối)</td>
-                      <td className="p-2">Không tạo mới, KHÔNG đổi trạng thái khóa chủ đề</td>
-                      <td className="p-2">Bật/tắt chủ đề</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">Câu hỏi trắc nghiệm (so trùng nội dung)</td>
-                      <td className="p-2" colSpan={2}>Trùng nội dung thì bỏ qua, khác nội dung thì thêm mới</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">Thời khóa biểu giáo viên (theo năm học)</td>
-                      <td className="p-2" colSpan={2}>Luôn ghi đè theo đúng file</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-[11px] text-amber-700 font-semibold">
-                ⚠️ File backup KHÔNG chứa mật khẩu/tài khoản đăng nhập, mã phòng chung, lịch sử làm trắc nghiệm hay phân quyền học sinh - những mục đó không bị đụng tới khi khôi phục.
-              </p>
+              {isDiffing ? (
+                <div className="bg-white rounded-xl border border-amber-200 p-4 text-center text-[11px] text-slate-500 font-semibold">
+                  ⏳ Đang so sánh file với dữ liệu hiện tại trên server để biết chính xác cái gì sẽ bị ghi đè...
+                </div>
+              ) : restoreDiff ? (
+                <div className="space-y-2">
+                  {([
+                    { key: 'classes', title: '🏫 Lớp', entries: restoreDiff.classes },
+                    { key: 'students', title: '🧒 Học sinh', entries: restoreDiff.students },
+                    { key: 'resources', title: '🎬 Học liệu', entries: restoreDiff.resources },
+                    { key: 'quizTopics', title: '🧠 Chủ đề trắc nghiệm', entries: restoreDiff.quizTopics },
+                  ] as const).map(({ key, title, entries }) => {
+                    const newCount = entries.filter((e) => e.isNew).length;
+                    const changedCount = entries.filter((e) => !e.isNew).length;
+                    if (entries.length === 0) {
+                      return (
+                        <div key={key} className="bg-white rounded-xl border border-emerald-200 p-2 text-[11px] text-emerald-700 font-semibold">
+                          {title}: giống hệt dữ liệu hiện tại, không có gì để ghi đè.
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={key} className="bg-white rounded-xl border border-amber-200 overflow-hidden">
+                        <div className="p-2 bg-amber-100 text-amber-800 font-extrabold text-[11px] flex justify-between">
+                          <span>{title}</span>
+                          <span>{newCount > 0 ? `+${newCount} mới` : ''}{newCount > 0 && changedCount > 0 ? ' · ' : ''}{changedCount > 0 ? `${changedCount} sẽ bị ghi đè` : ''}</span>
+                        </div>
+                        <div className="max-h-32 overflow-y-auto divide-y divide-amber-100 text-[11px]">
+                          {entries.slice(0, 50).map((entry, i) => (
+                            <div key={i} className="p-2">
+                              <div className="font-bold text-slate-700">
+                                {entry.isNew ? '🆕 ' : '✏️ '}
+                                {entry.label}
+                              </div>
+                              {entry.changes.map((c, j) => (
+                                <div key={j} className="pl-4 text-slate-500">
+                                  {c.label}: <span className="text-rose-500">{c.from}</span> → <span className="text-emerald-600 font-semibold">{c.to}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ))}
+                          {entries.length > 50 && (
+                            <div className="p-2 text-slate-400 italic">...và {entries.length - 50} mục khác</div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {restoreDiff.newQuestionsCount > 0 && (
+                    <div className="bg-white rounded-xl border border-amber-200 p-2 text-[11px] text-slate-600">
+                      <span className="font-bold text-amber-800">❓ Câu hỏi trắc nghiệm:</span> +{restoreDiff.newQuestionsCount} câu mới (câu trùng nội dung thì bỏ qua).
+                    </div>
+                  )}
+                  <p className="text-[11px] text-amber-700 font-semibold">
+                    ⚠️ Riêng điểm, điểm danh, đánh giá, nhận xét tuần, ngày tuần và thời khóa biểu: hệ thống luôn ghi lại đúng theo file cho mọi dòng có trong file (dòng nào giống hệt thì ghi lại giá trị y hệt, không đổi gì; dòng nào khác thì cập nhật) - không liệt kê chi tiết ở đây vì có thể tới hàng nghìn dòng. File backup cũng KHÔNG chứa mật khẩu/tài khoản đăng nhập, mã phòng chung, lịch sử làm trắc nghiệm hay phân quyền học sinh - những mục đó không bị đụng tới khi khôi phục.
+                  </p>
+                </div>
+              ) : null}
               <div className="flex gap-2 justify-end">
                 <button
                   type="button"
-                  onClick={() => setPendingRestore(null)}
+                  onClick={() => {
+                    setPendingRestore(null);
+                    setRestoreDiff(null);
+                  }}
                   disabled={isRestoring}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-white rounded-xl transition-colors disabled:opacity-50"
                 >
