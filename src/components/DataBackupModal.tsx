@@ -18,7 +18,7 @@ import {
 import confetti from 'canvas-confetti';
 import { soundManager } from '../utils/audio';
 import { listMyClasses, createClass } from '../services/classesService';
-import { listSchoolYears } from '../services/schoolYearsService';
+import { listSchoolYears, createSchoolYear } from '../services/schoolYearsService';
 import { listStudentsByClass, upsertStudents } from '../services/studentsService';
 import { getClassScores, saveScore, Semester } from '../services/scoresService';
 import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, AttendanceStatus } from '../services/attendanceService';
@@ -37,6 +37,7 @@ interface BackupPayload {
     roomCode: string;
     name: string;
     grade: number;
+    schoolYear?: string;
     students: Array<{ code: string; name: string; dob?: string; gender?: string; avatar?: string }>;
     scores: Array<{ studentCode: string; semester: Semester; theoryScore: number | null; practiceScore: number | null }>;
     attendance: Array<{ studentCode: string; weekNumber: number; status: AttendanceStatus; note?: string }>;
@@ -97,6 +98,7 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
         roomCode: cls.roomCode,
         name: cls.name,
         grade: cls.grade,
+        schoolYear: cls.academicYear && cls.academicYear !== 'Chưa gán năm học' ? cls.academicYear : undefined,
         students: students.map((s) => ({ code: s.code, name: s.name, dob: s.dob, gender: s.gender, avatar: s.avatar })),
         scores,
         attendance,
@@ -153,6 +155,15 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
   let skippedClasses = 0;
   const failedClasses: string[] = [];
 
+  // Tra/tao nam hoc dung theo ten da luu trong file backup, de lop moi tao khi khoi phuc
+  // (lop da bi xoa truoc do) tro ve DUNG nam hoc goc thay vi bi bo trong roi tu dong gan
+  // nham vao nam hoc dang duoc CHON TREN GIAO DIEN luc khoi phuc (xem ClassroomManager/
+  // Sidebar - tu dong gan lop mo coi vao nam "hien tai").
+  const yearNameToId = new Map<string, string>();
+  for (const y of await listSchoolYears()) {
+    yearNameToId.set(y.name, y.id);
+  }
+
   for (const clsBackup of payload.classes) {
     // Boc try/catch rieng tung lop - 1 lop loi (mang chap chon, RLS...) khong duoc lam dung
     // ca qua trinh khoi phuc giua chung ma khong ro da xong bao nhieu / con thieu gi.
@@ -165,7 +176,22 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
       classId = found.id;
       skippedClasses++;
     } else {
-      const created = await createClass({ name: clsBackup.name, grade: clsBackup.grade, roomCode: clsBackup.roomCode });
+      let schoolYearId: string | undefined;
+      if (clsBackup.schoolYear) {
+        schoolYearId = yearNameToId.get(clsBackup.schoolYear);
+        if (!schoolYearId) {
+          // Tai khoan giao vien thuong (khong phai admin) khong co quyen tao nam hoc moi (RLS)
+          // - neu that bai thi lop van duoc tao nhung chua gan nam, con hon la gan nham nam khac.
+          try {
+            const createdYear = await createSchoolYear(clsBackup.schoolYear);
+            schoolYearId = createdYear.id;
+            yearNameToId.set(createdYear.name, createdYear.id);
+          } catch {
+            schoolYearId = undefined;
+          }
+        }
+      }
+      const created = await createClass({ name: clsBackup.name, grade: clsBackup.grade, roomCode: clsBackup.roomCode, schoolYearId });
       classId = created.id;
       restoredClasses++;
     }
