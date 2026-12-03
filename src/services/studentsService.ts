@@ -106,7 +106,9 @@ export async function updateStudent(id: string, fields: Partial<StudentInput>): 
   if (fields.code !== undefined) payload.student_code = fields.code.trim();
   if (fields.name !== undefined) payload.full_name = fields.name.trim();
   if (fields.gender !== undefined) payload.gender = fields.gender;
-  if (fields.dob !== undefined) payload.dob = fields.dob;
+  // Cot dob la kieu date trong Postgres - chuoi rong "" (khi hoc sinh chua co ngay sinh) bi
+  // tu choi voi loi "invalid input syntax for type date" thay vi null, phai doi thanh null.
+  if (fields.dob !== undefined) payload.dob = fields.dob || null;
   if (fields.avatar !== undefined) payload.avatar = fields.avatar;
 
   const { error } = await supabase
