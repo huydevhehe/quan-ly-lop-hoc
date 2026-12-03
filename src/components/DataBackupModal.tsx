@@ -23,7 +23,10 @@ import { listStudentsByClass, upsertStudents } from '../services/studentsService
 import { getClassScores, saveScore, Semester } from '../services/scoresService';
 import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, AttendanceStatus } from '../services/attendanceService';
 import { listResources, createResource } from '../services/resourcesService';
-import { listTopics, listQuestionsByTopic, createTopic, createQuestion } from '../services/quizService';
+import { listTopics, listQuestionsByTopic, createTopic, createQuestion, setTopicForced } from '../services/quizService';
+import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
+import { getClassWeeklyNote, saveClassWeeklyNote } from '../services/classWeeklyNoteService';
+import { getMyTimetable, saveMyTimetable } from '../services/timetableService';
 import { UserAccount } from '../types';
 
 const TOTAL_WEEKS = 35;
@@ -42,14 +45,18 @@ interface BackupPayload {
     scores: Array<{ studentCode: string; semester: Semester; theoryScore: number | null; practiceScore: number | null }>;
     attendance: Array<{ studentCode: string; weekNumber: number; status: AttendanceStatus; note?: string }>;
     evaluations: Array<{ studentCode: string; weekNumber: number; comment: string; rank?: string }>;
+    weekDates: Array<{ weekNumber: number; start: string; end: string }>;
+    weeklyNotes: Array<{ weekNumber: number; note: string }>;
   }>;
-  resources: Array<{ type: 'video' | 'link' | 'game'; grade?: number; title: string; url: string; thumbnailUrl?: string; isActive: boolean }>;
+  resources: Array<{ type: 'video' | 'link' | 'game'; grade?: number; title: string; url: string; thumbnailUrl?: string; description?: string; isActive: boolean }>;
   quizTopics: Array<{
     grade: number;
     name: string;
     isActive: boolean;
-    questions: Array<{ content: string; options: string[]; correctIndex: number }>;
+    isForced: boolean;
+    questions: Array<{ content: string; options: string[]; correctIndex: number; imageUrl?: string }>;
   }>;
+  timetables: Array<{ schoolYear: string; grid: string[][] }>;
 }
 
 /**
@@ -79,10 +86,12 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
 
       const attendance: BackupPayload['classes'][number]['attendance'] = [];
       const evaluations: BackupPayload['classes'][number]['evaluations'] = [];
+      const weeklyNotes: BackupPayload['classes'][number]['weeklyNotes'] = [];
       for (let week = 1; week <= TOTAL_WEEKS; week++) {
-        const [attMap, evalMap] = await Promise.all([
+        const [attMap, evalMap, note] = await Promise.all([
           getWeekAttendance(cls.id, week),
           getWeekEvaluations(cls.id, week),
+          getClassWeeklyNote(cls.id, week),
         ]);
         for (const [studentId, rec] of Object.entries(attMap)) {
           const code = studentCodeById.get(studentId);
@@ -92,7 +101,17 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
           const code = studentCodeById.get(studentId);
           if (code) evaluations.push({ studentCode: code, weekNumber: week, comment: ev.comment, rank: ev.rank });
         }
+        if (note) weeklyNotes.push({ weekNumber: week, note });
       }
+
+      // class_week_dates bi XOA CASCADE theo class_id khi xoa lop (giong students/scores...)
+      // nhung truoc day KHONG duoc dua vao file backup - neu xoa lop roi khoi phuc tu file se
+      // mat han ngay bat dau/ket thuc cac tuan hoc, phai lay rieng vi day la bang rieng (khong
+      // theo hoc sinh nhu attendance/evaluations).
+      const weekDatesMap = await getClassWeekDates(cls.id);
+      const weekDates: BackupPayload['classes'][number]['weekDates'] = Object.entries(weekDatesMap).map(
+        ([key, val]) => ({ weekNumber: Number(key.slice(key.lastIndexOf('_') + 1)), start: val.start, end: val.end })
+      );
 
       return {
         roomCode: cls.roomCode,
@@ -103,6 +122,8 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
         scores,
         attendance,
         evaluations,
+        weekDates,
+        weeklyNotes,
       };
     })
   );
@@ -117,6 +138,7 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
         title: r.title,
         url: r.url,
         thumbnailUrl: r.thumbnailUrl,
+        description: r.description,
         isActive: r.isActive,
       });
     }
@@ -130,10 +152,23 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
         grade: t.grade,
         name: t.name,
         isActive: t.isActive,
-        questions: questions.map((q) => ({ content: q.question, options: q.options, correctIndex: q.correctIndex })),
+        isForced: t.isForced,
+        questions: questions.map((q) => ({ content: q.question, options: q.options, correctIndex: q.correctIndex, imageUrl: q.imageUrl })),
       };
     })
   );
+
+  // Thoi khoa bieu rieng cua giao vien theo TUNG nam hoc (teacher_timetables) - khong gan voi
+  // 1 lop cu the nao nen khong bi xoa khi xoa lop, nhung van la du lieu rieng chua tung duoc
+  // dua vao file backup o cac phien ban truoc.
+  const yearsForTimetable = await listSchoolYears();
+  const timetablesPayload: BackupPayload['timetables'] = [];
+  for (const year of yearsForTimetable) {
+    const grid = await getMyTimetable(year.id);
+    if (grid && grid.length > 0) {
+      timetablesPayload.push({ schoolYear: year.name, grid });
+    }
+  }
 
   return {
     version: '2.0-supabase',
@@ -141,6 +176,7 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
     classes: classesPayload,
     resources: resourcesPayload,
     quizTopics: quizTopicsPayload,
+    timetables: timetablesPayload,
   };
 }
 
@@ -233,6 +269,14 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
         await saveWeekEvaluation(studentId, ev.weekNumber, ev.comment, ev.rank || '');
       }
     }
+
+    for (const wd of clsBackup.weekDates || []) {
+      await saveClassWeekDates(classId, wd.weekNumber, wd.start, wd.end);
+    }
+
+    for (const wn of clsBackup.weeklyNotes || []) {
+      await saveClassWeeklyNote(classId, wn.weekNumber, wn.note);
+    }
     } catch (err: any) {
       console.error('Lỗi khôi phục lớp:', clsBackup.name, err);
       failedClasses.push(clsBackup.name);
@@ -252,7 +296,7 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
       }
       const alreadyExists = existingList.some((e) => e.url === r.url && e.grade === r.grade);
       if (alreadyExists) continue;
-      await createResource({ type: r.type, grade: r.grade, title: r.title, url: r.url, thumbnailUrl: r.thumbnailUrl, isActive: r.isActive });
+      await createResource({ type: r.type, grade: r.grade, title: r.title, url: r.url, thumbnailUrl: r.thumbnailUrl, description: r.description, isActive: r.isActive });
     } catch (err: any) {
       console.error('Lỗi khôi phục học liệu:', r.title, err);
     }
@@ -262,17 +306,43 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
   for (const t of payload.quizTopics || []) {
     try {
       let topicId = existingTopics.find((e) => e.name === t.name && e.grade === t.grade)?.id;
+      const isNewTopic = !topicId;
       if (!topicId) {
         topicId = await createTopic(t.grade, t.name);
+        // Chi khoa chu de MOI tao theo dung trang thai da luu - chu de da co san thi GIU
+        // NGUYEN trang thai hien tai, tranh doi khoa/mo khong mong muon cua du lieu dang dung.
+        if (t.isForced) {
+          try {
+            await setTopicForced(topicId, true);
+          } catch (err: any) {
+            console.error('Không thể khóa chủ đề (có thể khối đã có chủ đề khóa khác):', t.name, err);
+          }
+        }
       }
       const existingQuestions = await listQuestionsByTopic(topicId);
       const existingContents = new Set(existingQuestions.map((q) => q.question));
       for (const q of t.questions) {
         if (existingContents.has(q.content)) continue;
-        await createQuestion({ grade: t.grade, subject: '', topic: topicId, question: q.content, options: q.options, correctIndex: q.correctIndex, explanation: '' });
+        await createQuestion({ grade: t.grade, subject: '', topic: topicId, question: q.content, options: q.options, correctIndex: q.correctIndex, imageUrl: q.imageUrl, explanation: '' });
       }
     } catch (err: any) {
       console.error('Lỗi khôi phục chủ đề trắc nghiệm:', t.name, err);
+    }
+  }
+
+  // Thoi khoa bieu rieng cua giao vien theo tung nam hoc - ghi de truc tiep (upsert) giong
+  // diem/diem danh vi day la du lieu "trang thai hien tai" khong phai ban ghi lich su.
+  for (const tt of payload.timetables || []) {
+    try {
+      let schoolYearId = yearNameToId.get(tt.schoolYear);
+      if (!schoolYearId) {
+        const createdYear = await createSchoolYear(tt.schoolYear);
+        schoolYearId = createdYear.id;
+        yearNameToId.set(createdYear.name, createdYear.id);
+      }
+      await saveMyTimetable(tt.grid, schoolYearId);
+    } catch (err: any) {
+      console.error('Lỗi khôi phục thời khóa biểu:', tt.schoolYear, err);
     }
   }
 
