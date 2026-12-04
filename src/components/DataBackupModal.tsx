@@ -20,8 +20,8 @@ import { soundManager } from '../utils/audio';
 import { listMyClasses, createClass, updateClass } from '../services/classesService';
 import { listSchoolYears, createSchoolYear } from '../services/schoolYearsService';
 import { listStudentsByClass, upsertStudents, updateStudent } from '../services/studentsService';
-import { getClassScores, saveScore, Semester } from '../services/scoresService';
-import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, AttendanceStatus } from '../services/attendanceService';
+import { getClassScores, saveScore, deleteAllScoresForStudents, Semester } from '../services/scoresService';
+import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, deleteAllAttendanceForStudents, deleteAllEvaluationsForStudents, AttendanceStatus } from '../services/attendanceService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getClassWeeklyNote, saveClassWeeklyNote } from '../services/classWeeklyNoteService';
 import { UserAccount } from '../types';
@@ -214,7 +214,9 @@ async function computeRestoreDiff(payload: BackupPayload): Promise<RestoreDiff> 
  * (trùng mã trong cùng lớp) sẽ KHÔNG bị tạo trùng lặp — nhưng tên/ngày sinh/giới tính của học
  * sinh đã có sẵn vẫn được đồng bộ lại theo đúng file backup (không còn "giữ nguyên bỏ qua" như
  * trước, vì đó là đúng kỳ vọng của việc "khôi phục": đưa dữ liệu về lại trạng thái đã lưu).
- * Điểm/điểm danh/nhận xét luôn được ghi đè (upsert) vì những dữ liệu đó vốn đã idempotent.
+ * Điểm/điểm danh/nhận xét được XÓA SẠCH theo từng học sinh trong lớp rồi ghi lại đúng y hệt file
+ * (full reset, không chỉ upsert) - để dữ liệu phát sinh sau lúc backup mà file không có cũng bị
+ * dọn đi, đúng kỳ vọng "khôi phục = trả về chính xác như lúc backup".
  */
 async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ restoredClasses: number; skippedClasses: number; failedClasses: string[] }> {
   let restoredClasses = 0;
@@ -289,6 +291,15 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
 
     const studentsAfter = await listStudentsByClass(classId);
     const studentIdByCode = new Map(studentsAfter.map((s) => [s.code, s.id]));
+    const allStudentIds = studentsAfter.map((s) => s.id);
+
+    // Xoa sach diem/diem danh/nhan xet HIEN TAI cua moi hoc sinh trong lop truoc khi ghi lai tu
+    // file - neu chi upsert nhung dong co trong file thi diem/diem danh moi phat sinh SAU luc
+    // backup (ma file khong co) se khong bi don di, khien khoi phuc khong "full lai nhu cu" dung
+    // nghia nhu mong doi, ma chi la "vang cai nao de lai cai do".
+    await deleteAllScoresForStudents(allStudentIds);
+    await deleteAllAttendanceForStudents(allStudentIds);
+    await deleteAllEvaluationsForStudents(allStudentIds);
 
     for (const score of clsBackup.scores) {
       const studentId = studentIdByCode.get(score.studentCode);
@@ -708,7 +719,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                     );
                   })}
                   <p className="text-[11px] text-amber-700 font-semibold">
-                    ⚠️ Riêng điểm, điểm danh, đánh giá, nhận xét tuần và ngày tuần: hệ thống luôn ghi lại đúng theo file cho mọi dòng có trong file (dòng nào giống hệt thì ghi lại giá trị y hệt, không đổi gì; dòng nào khác thì cập nhật) - không liệt kê chi tiết ở đây vì có thể tới hàng nghìn dòng. File backup chỉ chứa dữ liệu học sinh (lớp, học sinh, điểm, điểm danh, nhận xét) - KHÔNG chứa mật khẩu/tài khoản đăng nhập, học liệu/game, ngân hàng câu hỏi trắc nghiệm, thời khóa biểu giáo viên hay phân quyền - những mục đó không bị đụng tới khi khôi phục.
+                    ⚠️ Riêng điểm, điểm danh, đánh giá: hệ thống sẽ XÓA SẠCH toàn bộ điểm/điểm danh/nhận xét hiện tại của học sinh trong các lớp này rồi ghi lại đúng y hệt theo file - kể cả điểm/điểm danh vừa nhập thêm sau lúc backup mà file chưa có cũng sẽ bị xóa, để khôi phục luôn trả về "full lại như cũ" đúng với file. Nhận xét tuần và ngày tuần vẫn ghi lại theo file như bình thường (không liệt kê chi tiết ở đây vì có thể tới hàng nghìn dòng). File backup chỉ chứa dữ liệu học sinh (lớp, học sinh, điểm, điểm danh, nhận xét) - KHÔNG chứa mật khẩu/tài khoản đăng nhập, học liệu/game, ngân hàng câu hỏi trắc nghiệm, thời khóa biểu giáo viên hay phân quyền - những mục đó không bị đụng tới khi khôi phục.
                   </p>
                 </div>
               ) : null}

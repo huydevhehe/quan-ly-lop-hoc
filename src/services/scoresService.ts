@@ -120,6 +120,19 @@ export async function saveBulkScores(items: BulkScoreInput[]): Promise<void> {
 }
 
 
+/**
+ * Xóa toàn bộ điểm (cả 2 học kỳ) của danh sách học sinh - dùng khi khôi phục từ file backup để
+ * đảm bảo "full lại như cũ": điểm nào phát sinh sau lúc backup mà không có trong file cũng phải
+ * bị xóa, không chỉ ghi đè/chèn thêm những dòng có trong file.
+ */
+export async function deleteAllScoresForStudents(studentIds: string[]): Promise<void> {
+  if (studentIds.length === 0) return;
+  const { error } = await supabase.from('scores').delete().in('student_id', studentIds);
+  if (error) {
+    throw new Error(`Không thể xóa điểm cũ trước khi khôi phục: ${error.message}`);
+  }
+}
+
 export interface ClassStats {
   classificationCounts: { T: number; H: number; C: number; none: number };
   scoreBuckets: { '9-10': number; '7-8': number; '5-6': number; 'duoi-5': number };

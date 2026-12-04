@@ -90,6 +90,18 @@ export async function deleteWeekAttendance(studentId: string, weekNumber: number
   }
 }
 
+/**
+ * Xóa toàn bộ điểm danh (mọi tuần) của danh sách học sinh - dùng khi khôi phục từ file backup
+ * để "full lại như cũ": điểm danh phát sinh sau lúc backup mà file không có cũng phải bị xóa.
+ */
+export async function deleteAllAttendanceForStudents(studentIds: string[]): Promise<void> {
+  if (studentIds.length === 0) return;
+  const { error } = await supabase.from('attendance').delete().in('student_id', studentIds);
+  if (error) {
+    throw new Error(`Không thể xóa điểm danh cũ trước khi khôi phục: ${error.message}`);
+  }
+}
+
 export interface EvaluationRecord {
   comment: string;
   rank: string;
@@ -170,5 +182,17 @@ export async function deleteWeekEvaluation(studentId: string, weekNumber: number
 
   if (error) {
     throw new Error(`Không thể xóa đánh giá tuần ${weekNumber}: ${error.message}`);
+  }
+}
+
+/**
+ * Xóa toàn bộ nhận xét/đánh giá (mọi tuần) của danh sách học sinh - dùng khi khôi phục từ file
+ * backup để "full lại như cũ": nhận xét phát sinh sau lúc backup mà file không có cũng phải xóa.
+ */
+export async function deleteAllEvaluationsForStudents(studentIds: string[]): Promise<void> {
+  if (studentIds.length === 0) return;
+  const { error } = await supabase.from('weekly_evaluations').delete().in('student_id', studentIds);
+  if (error) {
+    throw new Error(`Không thể xóa nhận xét cũ trước khi khôi phục: ${error.message}`);
   }
 }
