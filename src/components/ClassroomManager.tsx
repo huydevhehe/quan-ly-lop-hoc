@@ -29,7 +29,7 @@ import confetti from 'canvas-confetti';
 import { Student, UserAccount } from '../types';
 import { listMyClasses, createClass, updateClass, deleteClass } from '../services/classesService';
 import { listStudentsByClass, upsertStudents, updateStudent, deleteStudent } from '../services/studentsService';
-import { listSchoolYears, createSchoolYear } from '../services/schoolYearsService';
+import { listSchoolYears, createSchoolYear, deleteSchoolYear } from '../services/schoolYearsService';
 import { listSchools } from '../services/schoolsService';
 import { School } from '../types';
 import {
@@ -1231,14 +1231,27 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
     }
 
     try {
-      await upsertStudents(targetClassId, [
-        {
+      // Form nay dung chung cho ca "Them hoc sinh" va "Sua thong tin hoc sinh" (mo tu nut Sua o
+      // khung danh gia tung hoc sinh) - truoc day du dang SUA van goi upsertStudents (insert-only),
+      // nen luon tao insert MOI voi dung ma hoc sinh cu, vi pham unique constraint
+      // (class_id, student_code) va bao loi "duplicate key" thay vi cap nhat duoc.
+      if (editingStudentId) {
+        await updateStudent(editingStudentId, {
           code: studentFormCode.trim(),
           name: studentFormName.trim(),
           gender: (studentFormGender as 'Nam' | 'Nữ') || undefined,
           dob: studentFormDob || undefined,
-        },
-      ]);
+        });
+      } else {
+        await upsertStudents(targetClassId, [
+          {
+            code: studentFormCode.trim(),
+            name: studentFormName.trim(),
+            gender: (studentFormGender as 'Nam' | 'Nữ') || undefined,
+            dob: studentFormDob || undefined,
+          },
+        ]);
+      }
       await fetchStudents(targetClassId);
       setShowStudentModal(false);
       window.dispatchEvent(new CustomEvent('qllh_data_updated', { detail: { source: 'ClassroomManager' } }));
@@ -2020,11 +2033,21 @@ export const ClassroomManager: React.FC<ClassroomManagerProps> = ({
       alert(`Có lỗi khi xóa một số lớp: ${err.message || 'Lỗi không xác định'}. Vui lòng tải lại trang và thử lại.`);
     }
 
-    await fetchClasses();
-    // Năm học thật (có trong school_years) vẫn giữ lại tab dù tạm thời trống lớp; chỉ bỏ tab "mồ côi" khi hết lớp
-    if (!yearNameToId[targetYear]) {
-      setYearsData((prev) => prev.filter((y) => y !== targetYear));
+    // Truoc day chi xoa CAC LOP cua nam hoc nay roi dung lai - neu nam hoc nay la nam hoc THAT
+    // (co dong trong bang school_years) thi dong do van con nguyen, khien tab nam hoc khong bien
+    // mat khoi danh sach du da bam "xoa" (giao vien tuong nut xoa khong hoat dong). Phai xoa
+    // luon dong school_years that thi tab moi thuc su bien mat.
+    const yearIdToDelete = yearNameToId[targetYear];
+    if (yearIdToDelete) {
+      try {
+        await deleteSchoolYear(yearIdToDelete);
+      } catch (err: any) {
+        alert(`Đã xóa lớp nhưng không xóa được năm học: ${err.message || 'Có thể bạn không có quyền (chỉ Quản trị viên được xóa năm học)'}`);
+      }
     }
+
+    await fetchSchoolYears();
+    await fetchClasses();
 
     const nextYear = yearsData.find((y) => y !== targetYear) || Object.keys(yearNameToId)[0];
     setCurrentYear(nextYear || targetYear);

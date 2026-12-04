@@ -56,3 +56,15 @@ export async function createSchoolYear(name: string): Promise<SchoolYearItem> {
     isActive: Boolean(data.is_active),
   };
 }
+
+/**
+ * Xóa hẳn 1 năm học thật khỏi bảng school_years (chỉ Quản trị viên được xóa theo luật RLS).
+ * Lớp học thuộc năm này không bị xóa theo (school_year_id chỉ ON DELETE SET NULL), nên phải
+ * tự xóa/di chuyển lớp của năm học đó TRƯỚC khi gọi hàm này nếu muốn xóa cả lớp.
+ */
+export async function deleteSchoolYear(id: string): Promise<void> {
+  const { error } = await supabase.from('school_years').delete().eq('id', id);
+  if (error) {
+    throw new Error(`Không thể xóa năm học: ${error.message}`);
+  }
+}

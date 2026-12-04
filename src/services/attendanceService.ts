@@ -90,21 +90,46 @@ export async function deleteWeekAttendance(studentId: string, weekNumber: number
   }
 }
 
-/**
- * Xóa toàn bộ điểm danh (mọi tuần) của danh sách học sinh - dùng khi khôi phục từ file backup
- * để "full lại như cũ": điểm danh phát sinh sau lúc backup mà file không có cũng phải bị xóa.
- */
-export async function deleteAllAttendanceForStudents(studentIds: string[]): Promise<void> {
-  if (studentIds.length === 0) return;
-  const { error } = await supabase.from('attendance').delete().in('student_id', studentIds);
-  if (error) {
-    throw new Error(`Không thể xóa điểm danh cũ trước khi khôi phục: ${error.message}`);
-  }
-}
-
 export interface EvaluationRecord {
   comment: string;
   rank: string;
+}
+
+/**
+ * Lấy nhận xét/đánh giá của TẤT CẢ các tuần (1-35) trong 1 lớp CHỈ BẰNG 1 QUERY DUY NHẤT -
+ * dùng khi cần nhận xét cả năm của cả lớp (vd: xuất Excel), thay vì gọi getWeekEvaluations 35
+ * lần (35 round-trip riêng lẻ, rất chậm vì trình duyệt giới hạn số kết nối song song cùng lúc).
+ * Trả về Map 2 lớp: student_id -> week_number -> { comment, rank }.
+ */
+export async function getAllWeeklyEvaluationsForClass(
+  classId: string
+): Promise<Record<string, Record<number, EvaluationRecord>>> {
+  const { data, error } = await supabase
+    .from('weekly_evaluations')
+    .select(`
+      student_id,
+      week_number,
+      comment,
+      rank,
+      students!inner (
+        class_id
+      )
+    `)
+    .eq('students.class_id', classId);
+
+  if (error) {
+    throw new Error(`Lỗi khi tải nhận xét cả năm: ${error.message}`);
+  }
+
+  const result: Record<string, Record<number, EvaluationRecord>> = {};
+  for (const item of (data as any[]) || []) {
+    if (!result[item.student_id]) result[item.student_id] = {};
+    result[item.student_id][item.week_number] = {
+      comment: item.comment || '',
+      rank: item.rank || '',
+    };
+  }
+  return result;
 }
 
 /**
@@ -182,17 +207,5 @@ export async function deleteWeekEvaluation(studentId: string, weekNumber: number
 
   if (error) {
     throw new Error(`Không thể xóa đánh giá tuần ${weekNumber}: ${error.message}`);
-  }
-}
-
-/**
- * Xóa toàn bộ nhận xét/đánh giá (mọi tuần) của danh sách học sinh - dùng khi khôi phục từ file
- * backup để "full lại như cũ": nhận xét phát sinh sau lúc backup mà file không có cũng phải xóa.
- */
-export async function deleteAllEvaluationsForStudents(studentIds: string[]): Promise<void> {
-  if (studentIds.length === 0) return;
-  const { error } = await supabase.from('weekly_evaluations').delete().in('student_id', studentIds);
-  if (error) {
-    throw new Error(`Không thể xóa nhận xét cũ trước khi khôi phục: ${error.message}`);
   }
 }
