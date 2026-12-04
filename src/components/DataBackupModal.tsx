@@ -22,16 +22,12 @@ import { listSchoolYears, createSchoolYear } from '../services/schoolYearsServic
 import { listStudentsByClass, upsertStudents, updateStudent } from '../services/studentsService';
 import { getClassScores, saveScore, Semester } from '../services/scoresService';
 import { getWeekAttendance, saveWeekAttendance, getWeekEvaluations, saveWeekEvaluation, AttendanceStatus } from '../services/attendanceService';
-import { listResources, createResource, updateResource, setResourceActive } from '../services/resourcesService';
-import { listTopics, listQuestionsByTopic, createTopic, createQuestion, setTopicForced, setTopicActive } from '../services/quizService';
 import { getClassWeekDates, saveClassWeekDates } from '../services/weekDatesService';
 import { getClassWeeklyNote, saveClassWeeklyNote } from '../services/classWeeklyNoteService';
-import { getMyTimetable, saveMyTimetable } from '../services/timetableService';
 import { UserAccount } from '../types';
 
 const TOTAL_WEEKS = 35;
 const SEMESTERS: Semester[] = ['hk1', 'ca_nam'];
-const RESOURCE_TYPES: Array<'video' | 'link' | 'game'> = ['video', 'link', 'game'];
 
 interface BackupPayload {
   version: '2.0-supabase';
@@ -48,20 +44,14 @@ interface BackupPayload {
     weekDates: Array<{ weekNumber: number; start: string; end: string }>;
     weeklyNotes: Array<{ weekNumber: number; note: string }>;
   }>;
-  resources: Array<{ type: 'video' | 'link' | 'game'; grade?: number; title: string; url: string; thumbnailUrl?: string; description?: string; isActive: boolean }>;
-  quizTopics: Array<{
-    grade: number;
-    name: string;
-    isActive: boolean;
-    isForced: boolean;
-    questions: Array<{ content: string; options: string[]; correctIndex: number; imageUrl?: string }>;
-  }>;
-  timetables: Array<{ schoolYear: string; grid: string[][] }>;
 }
 
 /**
- * Lấy toàn bộ dữ liệu thật từ Supabase (không phải localStorage) để xuất thành 1 file sao lưu
- * đầy đủ: lớp, học sinh, điểm, điểm danh, nhận xét tuần, học liệu/game, ngân hàng câu hỏi.
+ * Lấy toàn bộ dữ liệu LIÊN QUAN TỚI HỌC SINH từ Supabase (không phải localStorage) để xuất thành
+ * 1 file sao lưu: lớp (chỉ để biết học sinh thuộc lớp nào), học sinh, điểm, điểm danh, nhận xét
+ * tuần, ngày tuần. KHÔNG lưu học liệu/game, ngân hàng câu hỏi trắc nghiệm, thời khóa biểu giáo
+ * viên - các mục đó không gắn với class_id/student_id (không bị mất khi xóa lớp/học sinh) và
+ * không phải dữ liệu học sinh, nên cố ý loại ra khỏi phạm vi file sao lưu này.
  */
 async function buildFullBackupPayload(): Promise<BackupPayload> {
   const classes = await listMyClasses();
@@ -128,55 +118,10 @@ async function buildFullBackupPayload(): Promise<BackupPayload> {
     })
   );
 
-  const resourcesPayload: BackupPayload['resources'] = [];
-  for (const type of RESOURCE_TYPES) {
-    const items = await listResources(type);
-    for (const r of items) {
-      resourcesPayload.push({
-        type: r.type,
-        grade: r.grade,
-        title: r.title,
-        url: r.url,
-        thumbnailUrl: r.thumbnailUrl,
-        description: r.description,
-        isActive: r.isActive,
-      });
-    }
-  }
-
-  const topics = await listTopics();
-  const quizTopicsPayload = await Promise.all(
-    topics.map(async (t) => {
-      const questions = await listQuestionsByTopic(t.id);
-      return {
-        grade: t.grade,
-        name: t.name,
-        isActive: t.isActive,
-        isForced: t.isForced,
-        questions: questions.map((q) => ({ content: q.question, options: q.options, correctIndex: q.correctIndex, imageUrl: q.imageUrl })),
-      };
-    })
-  );
-
-  // Thoi khoa bieu rieng cua giao vien theo TUNG nam hoc (teacher_timetables) - khong gan voi
-  // 1 lop cu the nao nen khong bi xoa khi xoa lop, nhung van la du lieu rieng chua tung duoc
-  // dua vao file backup o cac phien ban truoc.
-  const yearsForTimetable = await listSchoolYears();
-  const timetablesPayload: BackupPayload['timetables'] = [];
-  for (const year of yearsForTimetable) {
-    const grid = await getMyTimetable(year.id);
-    if (grid && grid.length > 0) {
-      timetablesPayload.push({ schoolYear: year.name, grid });
-    }
-  }
-
   return {
     version: '2.0-supabase',
     exportedAt: new Date().toISOString(),
     classes: classesPayload,
-    resources: resourcesPayload,
-    quizTopics: quizTopicsPayload,
-    timetables: timetablesPayload,
   };
 }
 
@@ -193,9 +138,6 @@ interface DiffEntry {
 interface RestoreDiff {
   classes: DiffEntry[];
   students: DiffEntry[];
-  resources: DiffEntry[];
-  quizTopics: DiffEntry[];
-  newQuestionsCount: number;
 }
 
 const showVal = (v: string | null | undefined) => (v && v.trim() ? v : '(trống)');
@@ -263,52 +205,7 @@ async function computeRestoreDiff(payload: BackupPayload): Promise<RestoreDiff> 
     }
   }
 
-  const resourceDiffs: DiffEntry[] = [];
-  const existingResourcesByType = new Map<string, Awaited<ReturnType<typeof listResources>>>();
-  for (const r of payload.resources || []) {
-    let existingList = existingResourcesByType.get(r.type);
-    if (!existingList) {
-      existingList = await listResources(r.type as 'video' | 'link' | 'game');
-      existingResourcesByType.set(r.type, existingList);
-    }
-    const existingMatch = existingList.find((e) => e.url === r.url && e.grade === r.grade);
-    if (!existingMatch) {
-      resourceDiffs.push({ label: r.title, isNew: true, changes: [] });
-      continue;
-    }
-    const changes: FieldChange[] = [];
-    if (existingMatch.title !== r.title) changes.push({ label: 'Tiêu đề', from: existingMatch.title, to: r.title });
-    if ((existingMatch.thumbnailUrl || '') !== (r.thumbnailUrl || '')) changes.push({ label: 'Ảnh thumbnail', from: showVal(existingMatch.thumbnailUrl), to: showVal(r.thumbnailUrl) });
-    if ((existingMatch.description || '') !== (r.description || '')) changes.push({ label: 'Mô tả', from: showVal(existingMatch.description), to: showVal(r.description) });
-    if (existingMatch.isActive !== r.isActive) changes.push({ label: 'Trạng thái', from: existingMatch.isActive ? 'Bật' : 'Tắt', to: r.isActive ? 'Bật' : 'Tắt' });
-    if (changes.length > 0) {
-      resourceDiffs.push({ label: r.title, isNew: false, changes });
-    }
-  }
-
-  const quizTopicDiffs: DiffEntry[] = [];
-  let newQuestionsCount = 0;
-  const existingTopics = await listTopics();
-  for (const t of payload.quizTopics || []) {
-    const existingTopic = existingTopics.find((e) => e.name === t.name && e.grade === t.grade);
-    if (!existingTopic) {
-      quizTopicDiffs.push({ label: `${t.name} (Khối ${t.grade})`, isNew: true, changes: [] });
-      newQuestionsCount += t.questions.length;
-      continue;
-    }
-    if (existingTopic.isActive !== t.isActive) {
-      quizTopicDiffs.push({
-        label: `${t.name} (Khối ${t.grade})`,
-        isNew: false,
-        changes: [{ label: 'Trạng thái', from: existingTopic.isActive ? 'Bật' : 'Tắt', to: t.isActive ? 'Bật' : 'Tắt' }],
-      });
-    }
-    const existingQuestions = await listQuestionsByTopic(existingTopic.id);
-    const existingContents = new Set(existingQuestions.map((q) => q.question));
-    newQuestionsCount += t.questions.filter((q) => !existingContents.has(q.content)).length;
-  }
-
-  return { classes: classDiffs, students: studentDiffs, resources: resourceDiffs, quizTopics: quizTopicDiffs, newQuestionsCount };
+  return { classes: classDiffs, students: studentDiffs };
 }
 
 /**
@@ -431,85 +328,6 @@ async function restoreFromBackupPayload(payload: BackupPayload): Promise<{ resto
     } catch (err: any) {
       console.error('Lỗi khôi phục lớp:', clsBackup.name, err);
       failedClasses.push(clsBackup.name);
-    }
-  }
-
-  // Chong trung lap khi phuc hoi cung 1 file backup nhieu lan: kiem tra da ton tai (theo
-  // url cho tai nguyen, theo ten+khoi cho chu de, theo noi dung cau hoi cho cau hoi) truoc khi
-  // tao moi - truoc day tao vo dieu kien nen chay lai se nhan doi toan bo hoc lieu/cau hoi.
-  const existingResourcesByType = new Map<string, Awaited<ReturnType<typeof listResources>>>();
-  for (const r of payload.resources || []) {
-    try {
-      let existingList = existingResourcesByType.get(r.type);
-      if (!existingList) {
-        existingList = await listResources(r.type as 'video' | 'link' | 'game');
-        existingResourcesByType.set(r.type, existingList);
-      }
-      const existingMatch = existingList.find((e) => e.url === r.url && e.grade === r.grade);
-      if (existingMatch) {
-        // Da ton tai (trung url+khoi) - khong tao trung lap, nhung van dong bo lai tieu
-        // de/thumbnail/mo ta/trang thai theo dung file backup, giong logic hoc sinh o tren.
-        if (existingMatch.title !== r.title || existingMatch.thumbnailUrl !== r.thumbnailUrl || (existingMatch.description || '') !== (r.description || '')) {
-          await updateResource(existingMatch.id, { title: r.title, thumbnailUrl: r.thumbnailUrl, description: r.description });
-        }
-        if (existingMatch.isActive !== r.isActive) {
-          await setResourceActive(existingMatch.id, r.isActive);
-        }
-        continue;
-      }
-      await createResource({ type: r.type, grade: r.grade, title: r.title, url: r.url, thumbnailUrl: r.thumbnailUrl, description: r.description, isActive: r.isActive });
-    } catch (err: any) {
-      console.error('Lỗi khôi phục học liệu:', r.title, err);
-    }
-  }
-
-  const existingTopics = await listTopics();
-  for (const t of payload.quizTopics || []) {
-    try {
-      const existingTopic = existingTopics.find((e) => e.name === t.name && e.grade === t.grade);
-      let topicId = existingTopic?.id;
-      if (!topicId) {
-        topicId = await createTopic(t.grade, t.name);
-        if (t.isActive) {
-          await setTopicActive(topicId, true);
-        }
-        // Chi khoa chu de MOI tao theo dung trang thai da luu - khong dong bo isForced cho chu
-        // de da co san vi DB chi cho phep TOI DA 1 chu de khoa moi khoi (xem migration 0015),
-        // doi hoi phai tat chu de khoa khac cung khoi truoc - rui ro hon la giu nguyen.
-        if (t.isForced) {
-          try {
-            await setTopicForced(topicId, true);
-          } catch (err: any) {
-            console.error('Không thể khóa chủ đề (có thể khối đã có chủ đề khóa khác):', t.name, err);
-          }
-        }
-      } else if (existingTopic && existingTopic.isActive !== t.isActive) {
-        await setTopicActive(topicId, t.isActive);
-      }
-      const existingQuestions = await listQuestionsByTopic(topicId);
-      const existingContents = new Set(existingQuestions.map((q) => q.question));
-      for (const q of t.questions) {
-        if (existingContents.has(q.content)) continue;
-        await createQuestion({ grade: t.grade, subject: '', topic: topicId, question: q.content, options: q.options, correctIndex: q.correctIndex, imageUrl: q.imageUrl, explanation: '' });
-      }
-    } catch (err: any) {
-      console.error('Lỗi khôi phục chủ đề trắc nghiệm:', t.name, err);
-    }
-  }
-
-  // Thoi khoa bieu rieng cua giao vien theo tung nam hoc - ghi de truc tiep (upsert) giong
-  // diem/diem danh vi day la du lieu "trang thai hien tai" khong phai ban ghi lich su.
-  for (const tt of payload.timetables || []) {
-    try {
-      let schoolYearId = yearNameToId.get(tt.schoolYear);
-      if (!schoolYearId) {
-        const createdYear = await createSchoolYear(tt.schoolYear);
-        schoolYearId = createdYear.id;
-        yearNameToId.set(createdYear.name, createdYear.id);
-      }
-      await saveMyTimetable(tt.grid, schoolYearId);
-    } catch (err: any) {
-      console.error('Lỗi khôi phục thời khóa biểu:', tt.schoolYear, err);
     }
   }
 
@@ -852,8 +670,6 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                   {([
                     { key: 'classes', title: '🏫 Lớp', entries: restoreDiff.classes },
                     { key: 'students', title: '🧒 Học sinh', entries: restoreDiff.students },
-                    { key: 'resources', title: '🎬 Học liệu', entries: restoreDiff.resources },
-                    { key: 'quizTopics', title: '🧠 Chủ đề trắc nghiệm', entries: restoreDiff.quizTopics },
                   ] as const).map(({ key, title, entries }) => {
                     const newCount = entries.filter((e) => e.isNew).length;
                     const changedCount = entries.filter((e) => !e.isNew).length;
@@ -891,13 +707,8 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({ isOpen, onClos
                       </div>
                     );
                   })}
-                  {restoreDiff.newQuestionsCount > 0 && (
-                    <div className="bg-white rounded-xl border border-amber-200 p-2 text-[11px] text-slate-600">
-                      <span className="font-bold text-amber-800">❓ Câu hỏi trắc nghiệm:</span> +{restoreDiff.newQuestionsCount} câu mới (câu trùng nội dung thì bỏ qua).
-                    </div>
-                  )}
                   <p className="text-[11px] text-amber-700 font-semibold">
-                    ⚠️ Riêng điểm, điểm danh, đánh giá, nhận xét tuần, ngày tuần và thời khóa biểu: hệ thống luôn ghi lại đúng theo file cho mọi dòng có trong file (dòng nào giống hệt thì ghi lại giá trị y hệt, không đổi gì; dòng nào khác thì cập nhật) - không liệt kê chi tiết ở đây vì có thể tới hàng nghìn dòng. File backup cũng KHÔNG chứa mật khẩu/tài khoản đăng nhập, mã phòng chung, lịch sử làm trắc nghiệm hay phân quyền học sinh - những mục đó không bị đụng tới khi khôi phục.
+                    ⚠️ Riêng điểm, điểm danh, đánh giá, nhận xét tuần và ngày tuần: hệ thống luôn ghi lại đúng theo file cho mọi dòng có trong file (dòng nào giống hệt thì ghi lại giá trị y hệt, không đổi gì; dòng nào khác thì cập nhật) - không liệt kê chi tiết ở đây vì có thể tới hàng nghìn dòng. File backup chỉ chứa dữ liệu học sinh (lớp, học sinh, điểm, điểm danh, nhận xét) - KHÔNG chứa mật khẩu/tài khoản đăng nhập, học liệu/game, ngân hàng câu hỏi trắc nghiệm, thời khóa biểu giáo viên hay phân quyền - những mục đó không bị đụng tới khi khôi phục.
                   </p>
                 </div>
               ) : null}
