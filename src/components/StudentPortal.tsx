@@ -673,7 +673,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               </div>
               <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>📝</span>
-                <span>Số câu: tối đa 10 câu</span>
+                <span>Số câu: theo chủ đề</span>
               </div>
               <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs flex items-center gap-1.5 text-white">
                 <span>⏱️</span>

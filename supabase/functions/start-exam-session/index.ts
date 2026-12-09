@@ -58,9 +58,8 @@ Deno.serve(async (req: Request) => {
     }
 
     // 1. Xáo trộn thứ tự các câu hỏi bằng Fisher-Yates (crypto.getRandomValues)
-    const shuffledPool = shuffleArray(rawQuestions);
-    // Giới hạn tối đa 10 câu hỏi cho 1 bài thi
-    const selectedQuestions = shuffledPool.slice(0, 10);
+    // Lấy toàn bộ câu hỏi của chủ đề, không giới hạn số câu
+    const selectedQuestions = shuffleArray(rawQuestions);
 
     const questionOrder: Array<{ questionId: string; correctShuffledIndex: number }> = [];
     const clientQuestions: Array<{

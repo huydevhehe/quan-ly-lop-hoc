@@ -333,18 +333,21 @@ export const QuizTopicActivationPanel: React.FC<QuizTopicActivationPanelProps> =
                       <button
                         type="button"
                         onClick={(e) => handleToggleOne(e, topic)}
-                        className={`p-1.5 rounded-xl border-2 transition-all cursor-pointer ${
+                        className={`px-2 py-1.5 rounded-xl border-2 transition-all cursor-pointer flex items-center gap-1 ${
                           topic.isActive
                             ? 'bg-[#059669] text-white border-[#047857] shadow-[0_2px_0_0_rgba(0,0,0,0.15)]'
                             : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-100'
                         }`}
-                        title={topic.isActive ? 'Đang mở cho học sinh thi' : 'Đang đóng'}
+                        title={topic.isActive ? 'Học sinh đang thấy chủ đề này - Bấm để ẩn đi' : 'Học sinh đang không thấy chủ đề này - Bấm để hiện ra'}
                       >
                         {topic.isActive ? (
                           <CheckSquare className="w-4 h-4" />
                         ) : (
                           <Square className="w-4 h-4 text-slate-400" />
                         )}
+                        <span className="text-[10px] font-extrabold whitespace-nowrap">
+                          {topic.isActive ? 'Hiện' : 'Ẩn'}
+                        </span>
                       </button>
                     </div>
                   </div>
